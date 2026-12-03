@@ -3,9 +3,6 @@
 (function () {
   const PRODUCTS = [
     // [emoji, nombre, categoría, costo, precio, stock, mínimo, popularidad]
-    ['🥤', 'Gaseosa amarilla 500 ml', 'Bebidas', 1.80, 2.50, 34, 12, 9],
-    ['🥤', 'Gaseosa negra 500 ml', 'Bebidas', 1.80, 2.50, 28, 12, 7],
-    ['🍾', 'Gaseosa 1.5 L', 'Bebidas', 4.50, 6.00, 9, 6, 5],
     ['💧', 'Agua mineral 625 ml', 'Bebidas', 0.90, 1.50, 40, 15, 8],
     ['🍺', 'Cerveza 630 ml', 'Bebidas', 5.20, 7.00, 22, 12, 6],
     ['🧃', 'Bebida rehidratante', 'Bebidas', 2.20, 3.00, 5, 6, 3],
@@ -32,6 +29,15 @@
     ['🕯️', 'Velas (paquete)', 'Otros', 1.20, 2.00, 10, 4, 1],
   ];
 
+  // Gaseosas que la bodega de demo tiene a la venta: [sku del catálogo, stock, mínimo, popularidad]
+  const SODAS = [
+    ['ik-500', 34, 12, 9], ['ik-600', 18, 8, 5], ['ik-1l', 10, 6, 4], ['ik-15l', 9, 6, 5], ['ik-3l', 4, 4, 3],
+    ['ik-lata', 12, 6, 2], ['iksa-500', 8, 6, 2], ['cc-500', 28, 12, 7], ['cc-600', 14, 8, 4], ['cc-1l', 7, 6, 3],
+    ['cc-15l', 6, 6, 4], ['cc-3l', 3, 4, 3], ['ccsa-500', 10, 6, 2], ['cc-lata', 12, 6, 2], ['sp-500', 15, 8, 3],
+    ['sp-3l', 4, 3, 1], ['pp-500', 12, 8, 2], ['pp-3l', 3, 3, 1], ['7up-500', 10, 6, 2], ['7up-3l', 2, 3, 1],
+    ['fk-500', 8, 6, 2], ['big-400', 20, 10, 3],
+  ];
+
   function rng(seed) {
     return function () {
       seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
@@ -42,10 +48,15 @@
   }
 
   function buildDemo() {
-    const r = rng(20261203);
-    const products = PRODUCTS.map((p, i) => ({
+    const r = rng(20261204);
+    const cat = (window.CASERITO_CATALOGO || []);
+    const products = SODAS.map(([sku, stock, min, pop], i) => {
+      const c = cat.find(x => x.sku === sku);
+      return c && { id: 'pg' + (i + 1), sku, name: c.name, size: c.size, brand: c.brand, img: c.img, barcode: c.barcode,
+        cat: 'Gaseosas', cost: c.cost, price: c.price, stock, min, pop };
+    }).filter(Boolean).concat(PRODUCTS.map((p, i) => ({
       id: 'p' + (i + 1), emoji: p[0], name: p[1], cat: p[2], cost: p[3], price: p[4], stock: p[5], min: p[6], pop: p[7],
-    }));
+    })));
     const totalPop = products.reduce((s, p) => s + p.pop, 0);
     function pick() {
       let x = r() * totalPop;
@@ -113,7 +124,7 @@
       add(20, 'Internet / recarga', 60);
     }
     return {
-      version: 1,
+      version: 1, demo: 2,
       shopName: 'Bodega Doña Rosa',
       mode: 'simple',
       products: products.map(({ pop, ...p }) => p),
