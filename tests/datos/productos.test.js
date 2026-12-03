@@ -31,6 +31,14 @@ test('guardarProducto: actualiza uno existente sin perder campos', () => {
   assert.equal(datos.listarProductos({ categoria: 'Bebidas' })[0].price, 2.8);
 });
 
+test('guardarProducto: conserva los campos opcionales (sub, brand, size, img, barcode)', () => {
+  const { datos } = nuevaApi();
+  const extra = { sub: 'Gaseosas', brand: 'Marca X', size: '500 ml', img: 'img/x.webp', barcode: '7750000000000' };
+  const p = datos.guardarProducto({ name: 'Gaseosa X', cat: 'Bebidas', cost: 1.8, price: 2.5, stock: 5, min: 2, ...extra });
+  const guardado = datos.listarProductos().find(x => x.id === p.id);
+  for (const k of Object.keys(extra)) assert.equal(guardado[k], extra[k]);
+});
+
 test('guardarProducto: redondea el dinero a céntimos', () => {
   const { datos } = nuevaApi();
   assert.equal(datos.guardarProducto({ id: 'p1', price: 2.499999 }).price, 2.5);
