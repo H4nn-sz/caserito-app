@@ -40,7 +40,13 @@ Destino (fase 1): SQLite en el celular con las mismas entidades, más sincroniza
 | `price` | number | precio de venta unitario |
 | `stock` | integer | unidades actuales |
 | `min` | integer | por debajo o igual → "por acabarse" |
-| `barcode`? | string | *(fase 2)* código de barras |
+| `sub`? | string | subcategoría, ej. "Gaseosas" |
+| `brand`? | string | marca |
+| `size`? | string | presentación, ej. "500 ml" |
+| `img`? | string | ruta relativa a la imagen, ej. `img/…` |
+| `barcode`? | string | código de barras |
+
+Los campos opcionales se guardan tal cual con `guardarProducto` y se devuelven en `listarProductos`.
 
 ### Venta
 | Campo | Tipo | Notas |
