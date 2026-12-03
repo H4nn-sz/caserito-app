@@ -49,6 +49,17 @@ Sin frameworks ni build: abrir `index.html` con cualquier servidor estático.
 python -m http.server 5173
 ```
 
+## Equipo de agentes
+
+El proyecto se construye con un equipo de agentes de IA (Claude Code), cada uno con su área y sus archivos:
+**producto-ux, frontend, datos, ia, qa, release y revisor**, coordinados por un orquestador.
+
+- Reglas comunes: [`CLAUDE.md`](CLAUDE.md)
+- Cómo trabajan y en qué orden: [`docs/flujo-de-trabajo.md`](docs/flujo-de-trabajo.md)
+- Contrato de datos entre agentes: [`docs/modelo-datos.md`](docs/modelo-datos.md)
+- Definición de cada agente: [`.claude/agents/`](.claude/agents/)
+- Tareas: [issues](https://github.com/H4nn-sz/caserito-app/issues) con etiquetas `agente:*` y `fase-*`
+
 ## Hoja de ruta
 
 1. **Validar con 3 a 5 bodegueros** usando este prototipo (¿entienden el flujo de venta en menos de 1 minuto?).
