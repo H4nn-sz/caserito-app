@@ -37,6 +37,10 @@
   const DINERO_MAX = 1e7; // S/ 10 millones: tope razonable para una bodega
   const esDineroValido = n => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n < DINERO_MAX;
   const texto = v => (typeof v === 'string' ? v.trim() : '');
+  const OPCIONALES_PRODUCTO = ['sku', 'brand', 'size', 'img', 'barcode'];
+  // Foto: ruta local (img/…) o foto tomada en el celular (data:image/…). Nada de enlaces externos:
+  // la app funciona sin internet y no debe cargar nada de fuera.
+  const esImagenValida = v => /^data:image\//i.test(v) || !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(v);
 
   function estadoVacio() {
     return { version: VERSION, shopName: 'Mi bodega', mode: 'simple', products: [], sales: [], moves: [], expenses: [] };
@@ -159,9 +163,15 @@
       if (!datos || typeof datos !== 'object') throw error('DATO_INVALIDO', 'Faltan los datos del producto.');
       const existente = datos.id ? producto(datos.id) : null;
       if (datos.id && !existente) throw error('NO_EXISTE', 'Ese producto no existe.');
-      const p = Object.assign({ emoji: '📦', cat: 'Otros', min: 0, stock: 0 }, copia(existente), copia(datos));
+      const p = Object.assign({ cat: 'Otros', min: 0, stock: 0 }, copia(existente), copia(datos));
       p.name = texto(p.name);
       p.cat = texto(p.cat) || 'Otros';
+      for (const k of OPCIONALES_PRODUCTO) {
+        if (p[k] === undefined || p[k] === null || p[k] === '') { delete p[k]; continue; }
+        if (typeof p[k] !== 'string') throw error('DATO_INVALIDO', `El campo ${k} debe ser texto.`);
+        if (k !== 'img') p[k] = p[k].trim();
+      }
+      if (p.img && !esImagenValida(p.img)) throw error('DATO_INVALIDO', 'La foto debe ser de la galería o una imagen de la app.');
       if (!p.name) throw error('DATO_INVALIDO', 'Escribe el nombre del producto.');
       if (!esDineroValido(p.cost)) throw error('DATO_INVALIDO', 'El costo debe ser un número de 0 a más.');
       if (!esDineroValido(p.price)) throw error('DATO_INVALIDO', 'El precio debe ser un número de 0 a más.');
@@ -170,6 +180,7 @@
       p.cost = aSoles(aCent(p.cost));
       p.price = aSoles(aCent(p.price));
       if (existente) {
+        for (const k of Object.keys(existente)) if (!(k in p)) delete existente[k];
         Object.assign(existente, p);
       } else {
         p.id = uid('p');

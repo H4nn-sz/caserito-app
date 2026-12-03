@@ -70,9 +70,21 @@ test('carga: funciona con la demo real de data.js', () => {
   const path = require('node:path');
   const vm = require('node:vm');
   const ctx = { window: {} };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../data.js'), 'utf8'), ctx);
-  const datos = crearDatos({ storage: almacenFalso(), semilla: ctx.window.CASERITO_DEMO });
+  for (const f of ['catalogo.js', 'data.js']) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'), ctx);
+  const storage = almacenFalso();
+  const datos = crearDatos({ storage, semilla: ctx.window.CASERITO_DEMO });
   const r = datos.resumen();
   assert.ok(r.count > 1000);
   assert.ok(r.profit > 0);
+  const guardado = JSON.parse(storage.getItem('caserito_v1'));
+  assert.equal(guardado.version, 2);
+  assert.equal(guardado.demo, 2); // la marca de la demo se conserva
+  assert.ok(guardado.sales.every(s => s.voided === false));
+  // Las gaseosas del catálogo pasan con sus campos y se pueden volver a guardar tal cual.
+  const gaseosas = datos.listarProductos({ categoria: 'Gaseosas' });
+  assert.ok(gaseosas.length > 0);
+  assert.ok(gaseosas.every(p => p.sku && p.img && p.brand && p.size));
+  // (un opcional vacío, como barcode: '' en las latas, se quita al guardar)
+  const sinVacios = p => Object.fromEntries(Object.entries(p).filter(([, v]) => v !== ''));
+  for (const p of datos.listarProductos()) assert.deepEqual(datos.guardarProducto(p), sinVacios(p));
 });

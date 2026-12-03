@@ -20,6 +20,7 @@ Destino (fase 1): SQLite en el celular con las mismas entidades, más sincroniza
 ```js
 {
   version: 2,              // sube cuando cambia el esquema (requiere migración)
+  demo?: 2,                // solo en datos de demostración: qué versión de la demo generó data.js
   shopName: "Bodega Doña Rosa",
   mode: "simple" | "completo",
   products: Producto[],
@@ -33,20 +34,21 @@ Destino (fase 1): SQLite en el celular con las mismas entidades, más sincroniza
 | Campo | Tipo | Notas |
 |---|---|---|
 | `id` | string | `p…` |
-| `emoji` | string | ícono visible |
+| `emoji`? | string | ícono visible si no hay foto |
 | `name` | string | "Leche evaporada tarro" |
 | `cat` | string | Bebidas, Abarrotes, Panadería, Snacks, Limpieza, Cuidado, Otros |
 | `cost` | number | costo unitario (último conocido) |
 | `price` | number | precio de venta unitario |
 | `stock` | integer | unidades actuales |
 | `min` | integer | por debajo o igual → "por acabarse" |
-| `sub`? | string | subcategoría, ej. "Gaseosas" |
+| `sku`? | string | código del catálogo (`catalogo.js`), ej. `"ik-500"`; une el producto con su ficha del catálogo |
 | `brand`? | string | marca |
 | `size`? | string | presentación, ej. "500 ml" |
-| `img`? | string | ruta relativa a la imagen, ej. `img/…` |
+| `img`? | string | foto: ruta relativa (`img/productos/…`) o foto del celular como dataURL (`data:image/…`). No se aceptan enlaces externos (`http…`). Ojo: una dataURL ocupa espacio en el almacenamiento |
 | `barcode`? | string | código de barras |
 
-Los campos opcionales se guardan tal cual con `guardarProducto` y se devuelven en `listarProductos`.
+Los campos opcionales (`sku`, `brand`, `size`, `img`, `barcode`) son texto; `guardarProducto` los guarda y `listarProductos` los devuelve.
+Enviar uno vacío (`""` o `null`) lo quita del producto.
 
 ### Venta
 | Campo | Tipo | Notas |
