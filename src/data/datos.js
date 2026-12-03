@@ -34,7 +34,8 @@
   }
   const esEnteroNoNeg = n => Number.isInteger(n) && n >= 0;
   const esEnteroPos = n => Number.isInteger(n) && n > 0;
-  const esDineroValido = n => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  const DINERO_MAX = 1e7; // S/ 10 millones: tope razonable para una bodega
+  const esDineroValido = n => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n < DINERO_MAX;
   const texto = v => (typeof v === 'string' ? v.trim() : '');
 
   function estadoVacio() {
@@ -82,19 +83,35 @@
     const ahora = opciones.ahora || Date.now;
     if (!storage) throw error('SIN_ALMACEN', 'No hay dónde guardar los datos.');
 
+    // S es una caché del JSON guardado. `ultimoRaw` es el texto del que salió S: si el almacén
+    // cambió (otra pestaña u otra instancia escribió), se vuelve a leer antes de usarlo.
     let S = null;
+    let ultimoRaw = null;
 
-    function guardar() { storage.setItem(CLAVE, JSON.stringify(S)); }
+    function escribir(clave, valor) {
+      try { storage.setItem(clave, valor); } catch (e) {
+        throw error('SIN_ESPACIO', 'No se pudo guardar: el celular no tiene espacio para más datos.');
+      }
+    }
+
+    // Si no se puede guardar, se descarta lo cambiado en memoria: la próxima lectura
+    // vuelve a lo último que sí quedó guardado.
+    function guardar() {
+      const raw = JSON.stringify(S);
+      try { escribir(CLAVE, raw); } catch (e) { S = null; ultimoRaw = null; throw e; }
+      ultimoRaw = raw;
+    }
+
+    const esEstado = e => e !== null && typeof e === 'object' && !Array.isArray(e);
 
     function cargar() {
-      if (S) return S;
       const raw = storage.getItem(CLAVE);
+      if (S && raw === ultimoRaw) return S;
       let estado = null;
       if (raw) {
-        try { estado = JSON.parse(raw); } catch (e) {
-          // No perder nada: se guarda lo ilegible aparte antes de empezar de nuevo.
-          storage.setItem(CLAVE + '_corrupto_' + ahora(), raw);
-        }
+        try { estado = JSON.parse(raw); } catch (e) { estado = null; }
+        // No perder nada: lo ilegible se guarda aparte antes de empezar de nuevo.
+        if (!esEstado(estado)) { escribir(CLAVE + '_corrupto_' + ahora(), raw); estado = null; }
       }
       if (!estado) {
         S = migrar(semilla());
@@ -102,11 +119,15 @@
         return S;
       }
       const versionAntes = estado.version === undefined ? 1 : estado.version;
-      S = migrar(estado);
-      if (versionAntes !== S.version) {
+      const migrado = migrar(estado);
+      if (versionAntes !== migrado.version) {
         // Respaldo antes de migrar (se conserva uno por versión de origen).
-        storage.setItem(CLAVE + '_respaldo_v' + versionAntes, raw);
+        escribir(CLAVE + '_respaldo_v' + versionAntes, raw);
+        S = migrado;
         guardar();
+      } else {
+        S = migrado;
+        ultimoRaw = raw;
       }
       return S;
     }
@@ -114,13 +135,20 @@
     const producto = id => cargar().products.find(p => p.id === id);
     const venta = id => cargar().sales.find(s => s.id === id);
     const entre = (ts, desde, hasta) => ts >= desde && ts < hasta;
-    function rango({ desde, hasta } = {}) {
-      return [desde === undefined ? -Infinity : Number(desde), hasta === undefined ? Infinity : Number(hasta)];
+    function limite(v, siFalta, nombre) {
+      if (v === undefined || v === null) return siFalta;
+      if (typeof v !== 'number' || !Number.isFinite(v)) throw error('DATO_INVALIDO', `La fecha "${nombre}" no es válida.`);
+      return v;
+    }
+    function rango(periodo) {
+      const { desde, hasta } = periodo || {};
+      return [limite(desde, -Infinity, 'desde'), limite(hasta, Infinity, 'hasta')];
     }
     const ventasValidas = (desde, hasta) => cargar().sales.filter(s => !s.voided && entre(s.ts, desde, hasta));
 
     // ---------- Productos ----------
-    function listarProductos({ categoria, soloStockBajo } = {}) {
+    function listarProductos(filtro) {
+      const { categoria, soloStockBajo } = filtro || {};
       let lista = cargar().products;
       if (categoria) lista = lista.filter(p => p.cat === categoria);
       if (soloStockBajo) lista = lista.filter(p => p.stock <= p.min);
@@ -152,7 +180,8 @@
     }
 
     // ---------- Ventas ----------
-    function registrarVenta({ items, method, customer } = {}) {
+    function registrarVenta(datos) {
+      const { items, method, customer } = datos || {};
       if (!METODOS.includes(method)) throw error('DATO_INVALIDO', 'Elige cómo te pagaron: efectivo, Yape, Plin o fiado.');
       if (!Array.isArray(items) || !items.length) throw error('DATO_INVALIDO', 'La venta no tiene productos.');
       const cliente = texto(customer);
@@ -178,7 +207,8 @@
       });
       const totalCent = lineas.reduce((s, it) => s + it.qty * aCent(it.price), 0);
       const sale = { id: uid('s'), ts: ahora(), items: lineas, total: aSoles(totalCent), method, voided: false };
-      if (method === 'fiado') { sale.customer = cliente; sale.paid = false; }
+      if (cliente) sale.customer = cliente;
+      if (method === 'fiado') sale.paid = false;
 
       for (const it of lineas) producto(it.pid).stock -= it.qty;
       cargar().sales.push(sale);
@@ -209,7 +239,8 @@
     }
 
     // ---------- Inventario y gastos ----------
-    function registrarMovimiento({ pid, type, qty, note, cost } = {}) {
+    function registrarMovimiento(datos) {
+      const { pid, type, qty, note, cost } = datos || {};
       const p = producto(pid);
       if (!p) throw error('NO_EXISTE', 'Ese producto no existe.');
       if (!TIPOS_MOV.includes(type)) throw error('DATO_INVALIDO', 'El movimiento debe ser entrada o salida.');
@@ -227,7 +258,8 @@
       return copia(m);
     }
 
-    function registrarGasto({ concept, amount } = {}) {
+    function registrarGasto(datos) {
+      const { concept, amount } = datos || {};
       const c = texto(concept);
       if (!c) throw error('DATO_INVALIDO', 'Escribe en qué gastaste.');
       if (!esDineroValido(amount) || aCent(amount) <= 0) throw error('DATO_INVALIDO', 'El monto debe ser mayor a 0.');

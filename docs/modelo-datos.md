@@ -56,7 +56,7 @@ Los campos opcionales se guardan tal cual con `guardarProducto` y se devuelven e
 | `items` | `{ pid, qty, price, cost }[]` | precio y costo **congelados** al momento de vender |
 | `total` | number | suma de `qty × price` |
 | `method` | `"efectivo" \| "yape" \| "plin" \| "fiado"` | |
-| `customer`? | string | obligatorio si `method = "fiado"` |
+| `customer`? | string | obligatorio si `method = "fiado"`; opcional en los demás métodos |
 | `paid`? | boolean | solo fiado: `false` = te deben |
 | `voided` | boolean | `true` = venta anulada (no cuenta en reportes y devolvió su stock). Desde `version: 2` |
 
@@ -130,8 +130,27 @@ Reglas de la API:
 - `anularVenta` y `cobrarFiado` repetidos no hacen nada (no devuelven stock dos veces).
 - `registrarMovimiento` con `cost` solo se acepta en entradas (`type: "in"`) y actualiza el costo del producto.
 - `resumen` y `estadisticasProductos` ignoran ventas anuladas; `fiadosPendientes` también.
+- Los parámetros opcionales aceptan `undefined` o `null`. En un periodo, `desde`/`hasta` deben ser números (ms Unix);
+  cualquier otra cosa da `DATO_INVALIDO` (nunca un resumen en cero sin aviso).
+- Montos de dinero: número ≥ 0 y menor a S/ 10 000 000.
+- Si no se puede guardar (almacén lleno), la operación falla con `SIN_ESPACIO` y **no queda nada a medias**.
+- Antes de usar los datos se vuelve a leer la clave si cambió (otra pestaña u otra instancia), para no pisar cambios ajenos.
+  Aun así, **nadie más debe escribir `caserito_v1`**: mientras `app.js` guarde por su cuenta (hasta el issue #5),
+  no se deben usar las dos cosas a la vez sobre los mismos datos.
 - Los errores se lanzan como `Error` con `name = "ErrorDatos"`, un `codigo` y un `message` en español listo para mostrar:
-  `DATO_INVALIDO`, `NO_EXISTE`, `SIN_STOCK`, `NO_ES_FIADO`, `ANULADA`, `VERSION_FUTURA`.
+
+  | `codigo` | Cuándo |
+  |---|---|
+  | `DATO_INVALIDO` | faltan datos o tienen un formato incorrecto |
+  | `NO_EXISTE` | el producto o la venta no existe |
+  | `SIN_STOCK` | se quiere vender o sacar más de lo que hay |
+  | `NO_ES_FIADO` | se quiere cobrar como fiado una venta que no lo es |
+  | `ANULADA` | se quiere cobrar una venta anulada |
+  | `SIN_ESPACIO` | el almacenamiento está lleno |
+  | `VERSION_FUTURA` | los datos son de una versión más nueva de la app |
+  | `SIN_MIGRACION` | falta un paso de migración (error de programación) |
+  | `ESTADO_INVALIDO` | se pasó a `migrar()` algo que no es un estado |
+  | `SIN_ALMACEN` | no hay `localStorage` ni almacén inyectado |
 
 ### Migraciones
 
@@ -139,7 +158,7 @@ Al cargar, si los datos tienen una `version` menor a la actual, la capa de datos
 1. guarda el JSON original tal cual en `caserito_v1_respaldo_v<versión anterior>`;
 2. aplica los pasos de migración en orden y guarda el resultado.
 
-Si el JSON está dañado, se guarda aparte en `caserito_v1_corrupto_<ts>` y se empieza con los datos de demostración.
+Si el JSON está dañado o no es un objeto de estado, se guarda aparte en `caserito_v1_corrupto_<ts>` y se empieza con los datos de demostración.
 Si la versión es mayor a la que conoce la app, no toca nada y lanza `VERSION_FUTURA`.
 
 | De → a | Cambio |
