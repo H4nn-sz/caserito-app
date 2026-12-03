@@ -1,0 +1,57 @@
+# Caserito — reglas del proyecto
+
+App móvil para **bodegas peruanas**: ventas, inventario, ganancias, fiados y asistente con IA.
+Hoy es una web mobile-first (GitHub Pages) que se empaquetará como **APK con Capacitor**.
+
+Todo agente (sesión principal o subagente) lee este archivo antes de trabajar.
+
+## Usuario final
+
+Bodeguero/a de barrio, 30–60 años, usa el celular con una mano mientras atiende. Poco tiempo, poca paciencia con pantallas complejas.
+Si una acción frecuente necesita más de 3 toques, está mal diseñada.
+
+## Reglas de producto
+
+- Textos en **español peruano**, simples y cálidos: "Llegó mercadería", "fiado", "merma", "vuelto", "caserito". Nada de jerga técnica.
+- Dinero siempre en soles con el formato `S/ 12.50` (usar la función `money()` de `app.js`).
+- Métodos de pago: efectivo, Yape, Plin, fiado.
+- **Mobile-first**: se diseña para 360–430 px de ancho. Botones y zonas táctiles de **48 px como mínimo**.
+- Cumplir las 10 heurísticas de Nielsen. Mínimo obligatorio:
+  - toda acción que cambia datos muestra un aviso y, si se puede, **Deshacer**;
+  - prevenir errores (no vender más del stock, avisar si el precio es menor al costo);
+  - confirmar antes de borrar.
+- Vista **simple** para el día a día, vista **completa** para análisis. Lo nuevo entra primero a la vista completa.
+- Debe funcionar **sin internet**. La nube es solo respaldo y sincronización.
+
+## Reglas técnicas
+
+- Sin frameworks ni paso de build por ahora: HTML + CSS + JavaScript (ES2020) puros. Si un agente cree que hace falta un framework, lo propone en un issue y no lo introduce por su cuenta.
+- El modelo de datos está en [`docs/modelo-datos.md`](docs/modelo-datos.md). **Es el contrato entre agentes**: no se cambia sin actualizar ese documento en el mismo PR.
+- Las claves de APIs (IA, nube) **nunca** van en el código de la app ni en el APK. Van en el backend (`server/`) como variables de entorno.
+- Los datos del bodeguero son privados: no se mandan a ningún servicio externo sin que el usuario lo active.
+- Probar localmente con `python -m http.server 5173` y abrir en tamaño celular (375×812).
+
+## Organización del equipo de agentes
+
+Ver [`docs/flujo-de-trabajo.md`](docs/flujo-de-trabajo.md). Resumen:
+
+| Agente | Archivo | Es dueño de |
+|---|---|---|
+| Orquestador | sesión principal | issues, `CLAUDE.md`, merges |
+| producto-ux | `.claude/agents/producto-ux.md` | `docs/` (excepto `modelo-datos.md`) |
+| frontend | `.claude/agents/frontend.md` | `index.html`, `styles.css`, `app.js`, `src/ui/` |
+| datos | `.claude/agents/datos.md` | `data.js`, `src/data/`, `docs/modelo-datos.md` |
+| ia | `.claude/agents/ia.md` | `src/ia/`, `server/` |
+| qa | `.claude/agents/qa.md` | `tests/` |
+| release | `.claude/agents/release.md` | `android/`, `capacitor.config.*`, `.github/workflows/`, `sw.js`, `manifest.json` |
+| revisor | `.claude/agents/revisor.md` | solo lectura |
+
+**Regla de oro: un archivo, un dueño.** Si un agente necesita cambiar algo que no es suyo, lo pide en el issue o el PR, no lo edita.
+
+## Flujo de trabajo
+
+1. Cada tarea es un issue de GitHub con etiqueta de agente (`agente:frontend`, etc.) y de fase (`fase-1`…).
+2. Una rama por issue: `tipo/numero-descripcion` (ej. `feat/3-sqlite-local`).
+3. Commits pequeños en español: `feat: registrar venta en SQLite (#3)`.
+4. PR que cierra el issue (`Closes #3`), con capturas si cambia la UI.
+5. Antes del merge: **qa** prueba y **revisor** revisa. Nada entra a `main` sin eso.
