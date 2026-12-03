@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b6e4f">
+  <meta name="theme-color" content="#05603a">
   <meta name="description" content="Caserito: inventario, ventas y ganancias para bodegas peruanas. Prototipo.">
   <title>Caserito · Tu bodega en orden</title>
   <link rel="manifest" href="manifest.json">
@@ -15,26 +15,26 @@
   <div class="phone">
     <header class="topbar">
       <div class="brand">
-        <img src="icon.svg" alt="" width="32" height="32">
+        <img class="logo" src="icon.svg" alt="" width="34" height="34">
         <div>
           <div class="brand-name">Caserito</div>
           <div class="brand-sub" id="shopName">Bodega Doña Rosa</div>
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" data-action="help" aria-label="Ayuda">?</button>
-        <button class="icon-btn" data-action="settings" aria-label="Ajustes">⚙</button>
+        <button class="icon-btn" data-action="help" aria-label="Ayuda" data-ic="help"></button>
+        <button class="icon-btn" data-action="settings" aria-label="Ajustes" data-ic="gear"></button>
       </div>
     </header>
 
     <main id="view" tabindex="-1"></main>
 
     <nav class="tabbar" aria-label="Navegación principal">
-      <button data-tab="inicio" class="tab active"><span class="ti">🏠</span><span>Inicio</span></button>
-      <button data-tab="inventario" class="tab"><span class="ti">📦</span><span>Inventario</span></button>
-      <button data-tab="vender" class="tab tab-main"><span class="ti">🛒</span><span>Vender</span></button>
-      <button data-tab="calcular" class="tab"><span class="ti">🧮</span><span>Calcular</span></button>
-      <button data-tab="ia" class="tab"><span class="ti">✨</span><span>Asistente</span></button>
+      <button data-tab="inicio" class="tab active"><span data-ic="home"></span><span>Inicio</span></button>
+      <button data-tab="inventario" class="tab"><span data-ic="box"></span><span>Inventario</span></button>
+      <button data-tab="vender" class="tab tab-main"><span class="tm" data-ic="cart"></span><span>Vender</span></button>
+      <button data-tab="calcular" class="tab"><span data-ic="calc"></span><span>Calcular</span></button>
+      <button data-tab="ia" class="tab"><span data-ic="spark"></span><span>Asistente</span></button>
     </nav>
 
     <div id="sheetWrap" class="sheet-wrap" hidden>
@@ -43,7 +43,7 @@
         <div class="sheet-grip"></div>
         <div class="sheet-head">
           <h2 id="sheetTitle"></h2>
-          <button class="icon-btn" data-action="close-sheet" aria-label="Cerrar">✕</button>
+          <button class="icon-btn" data-action="close-sheet" aria-label="Cerrar" data-ic="x"></button>
         </div>
         <div id="sheetBody" class="sheet-body"></div>
       </section>
@@ -53,6 +53,7 @@
     <div id="tip" class="chart-tip" hidden></div>
   </div>
 
+  <script src="catalogo.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
