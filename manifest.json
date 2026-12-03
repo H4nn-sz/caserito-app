@@ -1,0 +1,13 @@
+{
+  "name": "Caserito · Tu bodega en orden",
+  "short_name": "Caserito",
+  "description": "Inventario, ventas y ganancias para bodegas peruanas.",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f4f0",
+  "theme_color": "#0b6e4f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

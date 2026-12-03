@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6e4f">
+  <meta name="description" content="Caserito: inventario, ventas y ganancias para bodegas peruanas. Prototipo.">
+  <title>Caserito · Tu bodega en orden</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="phone">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon.svg" alt="" width="32" height="32">
+        <div>
+          <div class="brand-name">Caserito</div>
+          <div class="brand-sub" id="shopName">Bodega Doña Rosa</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" data-action="help" aria-label="Ayuda">?</button>
+        <button class="icon-btn" data-action="settings" aria-label="Ajustes">⚙</button>
+      </div>
+    </header>
+
+    <main id="view" tabindex="-1"></main>
+
+    <nav class="tabbar" aria-label="Navegación principal">
+      <button data-tab="inicio" class="tab active"><span class="ti">🏠</span><span>Inicio</span></button>
+      <button data-tab="inventario" class="tab"><span class="ti">📦</span><span>Inventario</span></button>
+      <button data-tab="vender" class="tab tab-main"><span class="ti">🛒</span><span>Vender</span></button>
+      <button data-tab="calcular" class="tab"><span class="ti">🧮</span><span>Calcular</span></button>
+      <button data-tab="ia" class="tab"><span class="ti">✨</span><span>Asistente</span></button>
+    </nav>
+
+    <div id="sheetWrap" class="sheet-wrap" hidden>
+      <div class="sheet-backdrop" data-action="close-sheet"></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-grip"></div>
+        <div class="sheet-head">
+          <h2 id="sheetTitle"></h2>
+          <button class="icon-btn" data-action="close-sheet" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="sheetBody" class="sheet-body"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="tip" class="chart-tip" hidden></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
