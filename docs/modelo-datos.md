@@ -3,7 +3,8 @@
 Dueño: agente **datos**. Cualquier cambio a este documento va en el mismo PR que el cambio de código,
 y frontend + ia deben revisarlo.
 
-Estado actual: todo se guarda como un solo objeto JSON en `localStorage` con la clave `caserito_v1`.
+Estado actual: todo se guarda como un solo objeto JSON en `localStorage` con la clave `caserito_v1`,
+siempre a través de la API de `src/data/datos.js` (ver abajo).
 Destino (fase 1): SQLite en el celular con las mismas entidades, más sincronización opcional en la nube.
 
 ## Convenciones
@@ -11,14 +12,14 @@ Destino (fase 1): SQLite en el celular con las mismas entidades, más sincroniza
 - Dinero: número en soles con 2 decimales (`2.5` = S/ 2.50). En SQLite se guardará como **céntimos enteros** (`250`) para evitar errores de redondeo.
 - Fechas: `ts` = milisegundos Unix (`Date.now()`), hora local de Lima.
 - IDs: texto único con prefijo por entidad (`p…`, `s…`, `m…`, `g…`). En la nube se usarán UUID.
-- Nada se borra físicamente de ventas: anular = marcar (a partir de la fase 1, campo `voided`).
+- Nada se borra físicamente de ventas: anular = marcar con `voided: true`.
 
 ## Entidades
 
 ### Estado raíz
 ```js
 {
-  version: 1,              // sube cuando cambia el esquema (requiere migración)
+  version: 2,              // sube cuando cambia el esquema (requiere migración)
   shopName: "Bodega Doña Rosa",
   mode: "simple" | "completo",
   products: Producto[],
@@ -51,9 +52,10 @@ Destino (fase 1): SQLite en el celular con las mismas entidades, más sincroniza
 | `method` | `"efectivo" \| "yape" \| "plin" \| "fiado"` | |
 | `customer`? | string | obligatorio si `method = "fiado"` |
 | `paid`? | boolean | solo fiado: `false` = te deben |
-| `voided`? | boolean | *(fase 1)* venta anulada |
+| `voided` | boolean | `true` = venta anulada (no cuenta en reportes y devolvió su stock). Desde `version: 2` |
 
 Ganancia de una venta = `Σ qty × (price − cost)`.
+Toda venta registrada **descuenta stock** del producto; anularla lo devuelve (una sola vez).
 
 ### Movimiento de inventario
 | Campo | Tipo | Notas |
@@ -77,13 +79,15 @@ Las ventas **no** generan movimiento: el stock vendido se calcula desde `sales`.
 
 ## Cálculos oficiales (usar siempre estos)
 
+- Todas las sumas de dinero se hacen en **céntimos enteros** y se devuelven en soles con 2 decimales.
+- Un periodo `{ desde, hasta }` incluye `desde` y excluye `hasta` (`desde ≤ ts < hasta`). Sin periodo = todo.
 - **Ganancia bruta** (periodo) = Σ ganancia de ventas no anuladas.
 - **Ganancia neta** = ganancia bruta − gastos del periodo.
-- **Ticket promedio** = ventas / número de ventas.
+- **Ticket promedio** = ventas / número de ventas (no anuladas).
 - **Días que alcanza el stock** = `stock / (unidades vendidas últimos 30 días / 30)`.
 - **Pedido sugerido** = `max(min × 2 − stock, ceil(venta diaria 14d × 7) − stock, 1)`.
 
-## API de datos (objetivo de fase 1)
+## API de datos
 
 El agente **datos** expone estas funciones en `src/data/`. Frontend e IA usan **solo estas**, nunca leen el almacenamiento directo:
 
@@ -101,4 +105,41 @@ stockBajo() → Producto[]
 fiadosPendientes() → Venta[]
 ```
 
+Cómo usarla:
+
+```js
+// Navegador (después de data.js):  <script src="src/data/datos.js"></script>
+const datos = CaseritoDatos.crearDatos();          // usa localStorage y CASERITO_DEMO si no hay datos
+// Node / pruebas:
+const { crearDatos } = require('./src/data/datos.js');
+const datos = crearDatos({ storage, semilla, ahora }); // almacén, estado inicial y reloj inyectables
+```
+
+Reglas de la API:
+
+- Todo lo que devuelve es **copia**: cambiar el objeto devuelto no cambia los datos guardados.
+- `items` de `registrarVenta` es `{ pid, qty }[]`; precio y costo los pone la capa de datos desde el producto.
+  Líneas repetidas del mismo producto se juntan.
+- `guardarProducto` sin `id` crea; con `id` actualiza solo los campos enviados.
+- `anularVenta` y `cobrarFiado` repetidos no hacen nada (no devuelven stock dos veces).
+- `registrarMovimiento` con `cost` solo se acepta en entradas (`type: "in"`) y actualiza el costo del producto.
+- `resumen` y `estadisticasProductos` ignoran ventas anuladas; `fiadosPendientes` también.
+- Los errores se lanzan como `Error` con `name = "ErrorDatos"`, un `codigo` y un `message` en español listo para mostrar:
+  `DATO_INVALIDO`, `NO_EXISTE`, `SIN_STOCK`, `NO_ES_FIADO`, `ANULADA`, `VERSION_FUTURA`.
+
+### Migraciones
+
+Al cargar, si los datos tienen una `version` menor a la actual, la capa de datos:
+1. guarda el JSON original tal cual en `caserito_v1_respaldo_v<versión anterior>`;
+2. aplica los pasos de migración en orden y guarda el resultado.
+
+Si el JSON está dañado, se guarda aparte en `caserito_v1_corrupto_<ts>` y se empieza con los datos de demostración.
+Si la versión es mayor a la que conoce la app, no toca nada y lanza `VERSION_FUTURA`.
+
+| De → a | Cambio |
+|---|---|
+| 1 → 2 | Cada venta recibe `voided: false` (si no lo tenía). |
+
 Estas mismas funciones serán las **herramientas del agente de IA** (ver `docs/flujo-de-trabajo.md`).
+
+Pruebas: `node --test "tests/datos/*.test.js"` (Node 20 o más, sin dependencias).
