@@ -52,6 +52,21 @@ Ninguna de las 4 tiendas vende lata peruana (`775…`) de esas marcas. Sí hay l
 **Vidrio:** solo aparece **Inca Kola y Coca-Cola de 300 ml en vidrio** (normal y sin azúcar), en cajas de 12 en Makro.
 No hay vidrio de 625 ml ni de 1 L, ni botellas retornables. Esas se venden por distribuidor directo a bodegas, no en supermercados. Para incluirlas hace falta otra fuente: foto propia, la lista de precios del distribuidor o la app de pedidos de la embotelladora.
 
+## Cómo se arma el catálogo de la app (`catalogo.js`)
+
+`catalogo.js` se genera con `tools/catalogo/elegir.py` y `tools/catalogo/escribir_js.py`. **No se edita a mano.**
+
+| Regla | Detalle |
+|---|---|
+| Qué entra | Solo gaseosas que aparecen en **2 o más** de las 4 tiendas. Hoy son 139 productos de 23 marcas. |
+| Precio sugerido | El precio más bajo de **una unidad** en supermercado, redondeado a 10 céntimos. Si solo se vende en paquete: costo por unidad × 1.25. |
+| Costo | El precio por unidad del **paquete** más barato (casi siempre Makro), si sale menor que el precio. Si no hay paquete, o el paquete sale más caro, se usa el 80 % del precio y el producto queda marcado `costoEstimado: true`. |
+| Envase | "Lata importada" cuando el código de barras de la lata no es peruano (no empieza con `775`). |
+| Fotos | Se usa la foto de la tienda, en este orden: Wong, Metro, Plaza Vea, Makro. Se quita el cartel del costado y el fondo (`tools/catalogo/fotos.py` + `tools/fotos/procesar.py`). Sin foto de una unidad sola, el producto muestra sus iniciales. |
+| Orden de marcas | Primero las que más se ven en bodegas (Inca Kola, Coca-Cola, Sprite, Fanta, Pepsi, 7Up…), después las demás. |
+
+El precio de supermercado **no es** el precio de bodega: es la referencia más confiable que hay en línea. Cada bodeguero ajusta su precio en la app.
+
 ## Cómo volver a sacar los datos
 
 ```bash
@@ -61,6 +76,11 @@ python ../tools/catalogo/normalizar.py     # una fila por producto: marca, ml, u
 python ../tools/catalogo/agrupar.py -v     # junta por marca + sabor + envase + tamaño
 python ../tools/catalogo/resumen.py ../docs/catalogo/gaseosas.md
 cp presentaciones.json ../docs/catalogo/gaseosas-peru.json
+cd ..
+python tools/catalogo/elegir.py            # qué entra a la app, con precio y costo
+python tools/catalogo/fotos.py fotos-originales/tiendas   # baja solo las fotos que faltan
+python tools/fotos/procesar.py --entrada fotos-originales/tiendas --sin-bordes-suaves
+python tools/catalogo/escribir_js.py       # escribe catalogo.js e img/productos/CREDITOS.md
 ```
 
 Solo usa la librería estándar de Python. Los precios cambian cada semana: la fecha de extracción va en `gaseosas.md`.

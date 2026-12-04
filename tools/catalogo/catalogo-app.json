@@ -1,0 +1,2787 @@
+[
+ {
+  "sku": "ik-500",
+  "brand": "Inca Kola",
+  "name": "Inca Kola",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 3.0,
+  "cost_estimado": false,
+  "price": 3.6,
+  "ml": 500,
+  "barcode": "",
+  "foto": "inca-kola-500",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/33481461/497497.jpg?v=639041739056370000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "ik-600",
+  "brand": "Inca Kola",
+  "name": "Inca Kola",
+  "size": "600 ml",
+  "envase": "Botella",
+  "cost": 3.0,
+  "cost_estimado": false,
+  "price": 3.8,
+  "ml": 600,
+  "barcode": "7750182006088",
+  "foto": "inca-kola-600",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/852339/Gaseosa-Inca-Kola-Botella-PET-600-ml-1-158401099.jpg?v=639264946731170000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "ik-1l",
+  "brand": "Inca Kola",
+  "name": "Inca Kola",
+  "size": "1 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": false,
+  "price": 4.9,
+  "ml": 1000,
+  "barcode": "7750182003339",
+  "foto": "inca-kola-1l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/681529/534755-01-33581.jpg?v=638381183587300000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "ik-15l",
+  "brand": "Inca Kola",
+  "name": "Inca Kola",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 6.45,
+  "cost_estimado": false,
+  "price": 7.5,
+  "ml": 1500,
+  "barcode": "7750236016711",
+  "foto": "inca-kola-1-5l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/727398/59538001-01-4598.jpg?v=638633469939570000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "ik-225l",
+  "brand": "Inca Kola",
+  "name": "Inca Kola",
+  "size": "2.25 L",
+  "envase": "Botella",
+  "cost": 8.2,
+  "cost_estimado": false,
+  "price": 9.0,
+  "ml": 2250,
+  "barcode": "7750236000246",
+  "foto": "inca-kola-2-25l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/473735/11556-01-4842.jpg?v=637680478536330000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "ik-25l",
+  "brand": "Inca Kola",
+  "name": "Inca Kola",
+  "size": "2.5 L",
+  "envase": "Botella",
+  "cost": 9.3,
+  "cost_estimado": false,
+  "price": 10.2,
+  "ml": 2500,
+  "barcode": "7750182007474",
+  "foto": "inca-kola-2-5l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36303044/20256774.jpg?v=639264188849270000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "ik-3l",
+  "brand": "Inca Kola",
+  "name": "Inca Kola",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 12.2,
+  "cost_estimado": false,
+  "price": 12.4,
+  "ml": 3000,
+  "barcode": "7750182001243",
+  "foto": "inca-kola-3l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/696284/45190-01-4833.jpg?v=638469960738370000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "inca-kola-vidrio-300-ml",
+  "brand": "Inca Kola",
+  "name": "Inca Kola",
+  "size": "300 ml",
+  "envase": "Vidrio",
+  "cost": 2.3,
+  "cost_estimado": false,
+  "price": 2.9,
+  "ml": 300,
+  "barcode": "",
+  "foto": "inca-kola-vidrio-300-ml",
+  "foto_fuente": null,
+  "foto_url": null,
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "ik-lata",
+  "brand": "Inca Kola",
+  "name": "Inca Kola",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "49000009866",
+  "foto": "inca-kola-lata-355",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/461138/Gaseosa-Inca-Kola-Lata-355-ml-1-144330818.jpg?v=637638900001500000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "inca-kola-sin-azucar-300-ml",
+  "brand": "Inca Kola",
+  "name": "Inca Kola Sin azúcar",
+  "size": "300 ml",
+  "envase": "Botella",
+  "cost": 1.15,
+  "cost_estimado": false,
+  "price": 1.4,
+  "ml": 300,
+  "barcode": "",
+  "foto": "inca-kola-sin-azucar-300-ml",
+  "foto_fuente": null,
+  "foto_url": null,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "iksa-500",
+  "brand": "Inca Kola",
+  "name": "Inca Kola Sin azúcar",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 3.0,
+  "cost_estimado": false,
+  "price": 3.6,
+  "ml": 500,
+  "barcode": "7750182003322",
+  "foto": "inca-kola-sin-azucar-500",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/24844467/20099163.jpg?v=638090214327170000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "iksa-600",
+  "brand": "Inca Kola",
+  "name": "Inca Kola Sin azúcar",
+  "size": "600 ml",
+  "envase": "Botella",
+  "cost": 2.82,
+  "cost_estimado": false,
+  "price": 3.8,
+  "ml": 600,
+  "barcode": "7750182006194",
+  "foto": "inca-kola-sin-azucar-600",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/447451/Gaseosa-Inca-Kola-Zero-Botella-PET-600-ml-1-158401101.jpg?v=637599844715230000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "iksa-1l",
+  "brand": "Inca Kola",
+  "name": "Inca Kola Sin azúcar",
+  "size": "1 L",
+  "envase": "Botella",
+  "cost": 4.83,
+  "cost_estimado": false,
+  "price": 4.9,
+  "ml": 1000,
+  "barcode": "7750182005463",
+  "foto": "inca-kola-sin-azucar-1l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/609338/Gaseosa-Inca-Kola-Sin-Az-car-Botella-1L-1-219874.jpg?v=638089911467770000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "iksa-15l",
+  "brand": "Inca Kola",
+  "name": "Inca Kola Sin azúcar",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 5.82,
+  "cost_estimado": false,
+  "price": 7.5,
+  "ml": 1500,
+  "barcode": "7750182001809",
+  "foto": "inca-kola-sin-azucar-1-5l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/588252/418033-01-4733.jpg?v=638016480529700000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "iksa-225l",
+  "brand": "Inca Kola",
+  "name": "Inca Kola Sin azúcar",
+  "size": "2.25 L",
+  "envase": "Botella",
+  "cost": 7.2,
+  "cost_estimado": true,
+  "price": 9.0,
+  "ml": 2250,
+  "barcode": "7750182003933",
+  "foto": "inca-kola-sin-azucar-2-25l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/344253/546085-01-34397.jpg?v=637153129699700000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "cc-500",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 3.0,
+  "cost_estimado": false,
+  "price": 3.6,
+  "ml": 500,
+  "barcode": "7750182155656",
+  "foto": "coca-cola-500-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/33481459/281027.jpg?v=639041739038030000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cc-600",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola",
+  "size": "600 ml",
+  "envase": "Botella",
+  "cost": 3.0,
+  "cost_estimado": false,
+  "price": 3.8,
+  "ml": 600,
+  "barcode": "7750182006095",
+  "foto": "coca-cola-600-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302937/20200390.jpg?v=639264188396070000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "cc-1l",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola",
+  "size": "1 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": false,
+  "price": 4.9,
+  "ml": 1000,
+  "barcode": "7750182001236",
+  "foto": "coca-cola-1-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/727409/358463-01-33580.jpg?v=638633469985000000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "cc-15l",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 6.45,
+  "cost_estimado": false,
+  "price": 7.5,
+  "ml": 1500,
+  "barcode": "7750182102766",
+  "foto": "coca-cola-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/727399/59536002-01-4599.jpg?v=638633469945030000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "cc-225l",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola",
+  "size": "2.25 L",
+  "envase": "Botella",
+  "cost": 8.2,
+  "cost_estimado": false,
+  "price": 9.0,
+  "ml": 2250,
+  "barcode": "7750182000796",
+  "foto": "coca-cola-2-25-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/473742/frontal1-40085.jpg?v=637680478556670000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "coca-cola-2-5-l",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola",
+  "size": "2.5 L",
+  "envase": "Botella",
+  "cost": 9.3,
+  "cost_estimado": false,
+  "price": 10.2,
+  "ml": 2500,
+  "barcode": "7750182001687",
+  "foto": "coca-cola-2-5-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302707/20016507.jpg?v=639264187477900000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cc-3l",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 12.2,
+  "cost_estimado": false,
+  "price": 12.4,
+  "ml": 3000,
+  "barcode": "7750182001250",
+  "foto": "coca-cola-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/696277/45035-01-7.jpg?v=638469960710230000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "coca-cola-lata-350-ml",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola",
+  "size": "350 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 350,
+  "barcode": "2050044381229",
+  "foto": "coca-cola-lata-importada-350-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/747028/GASEOSA-COCA-COLA-REGULAR-LATA-350ML-1-351690743.jpg?v=638720517663670000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "cc-lata",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.8,
+  "cost_estimado": false,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "67000010118",
+  "foto": "coca-cola-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/722042/Gaseosa-Coca-Cola-Clasica-Lata-355ml-1-30792726.jpg?v=638605500681800000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "coca-cola-cherry-lata-355-ml",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Cherry",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "49000000504",
+  "foto": "coca-cola-cherry-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/341848/749652-1.jpg?v=637141909120970000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "ccsa-300",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Sin azúcar",
+  "size": "300 ml",
+  "envase": "Botella",
+  "cost": 1.15,
+  "cost_estimado": false,
+  "price": 1.4,
+  "ml": 300,
+  "barcode": "",
+  "foto": "coca-cola-sin-azucar-300-ml",
+  "foto_fuente": null,
+  "foto_url": null,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "ccsa-500",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Sin azúcar",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 3.0,
+  "cost_estimado": false,
+  "price": 3.6,
+  "ml": 500,
+  "barcode": "7750182000697",
+  "foto": "coca-cola-sin-azucar-500-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/33481465/987050.jpg?v=639041739086930000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "coca-cola-sin-azucar-600-ml",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Sin azúcar",
+  "size": "600 ml",
+  "envase": "Botella",
+  "cost": 2.82,
+  "cost_estimado": false,
+  "price": 3.8,
+  "ml": 600,
+  "barcode": "7750182006200",
+  "foto": "coca-cola-sin-azucar-600-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/447452/Gaseosa-Coca-Cola-Zero-Botella-PET-600-ml-1-158401102.jpg?v=637599844717900000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "coca-cola-sin-azucar-1-l",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Sin azúcar",
+  "size": "1 L",
+  "envase": "Botella",
+  "cost": 4.83,
+  "cost_estimado": false,
+  "price": 4.9,
+  "ml": 1000,
+  "barcode": "7750182005456",
+  "foto": "coca-cola-sin-azucar-1-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/729276/716269-1.jpg?v=638646237796700000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "ccsa-15l",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Sin azúcar",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 6.45,
+  "cost_estimado": false,
+  "price": 7.5,
+  "ml": 1500,
+  "barcode": "7750182000703",
+  "foto": "coca-cola-sin-azucar-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/729275/203646-1.jpg?v=638646235902270000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "coca-cola-sin-azucar-2-25-l",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Sin azúcar",
+  "size": "2.25 L",
+  "envase": "Botella",
+  "cost": 7.2,
+  "cost_estimado": true,
+  "price": 9.0,
+  "ml": 2250,
+  "barcode": "7750182003919",
+  "foto": "coca-cola-sin-azucar-2-25-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/472299/546078-01-34395.jpg?v=637674324801300000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "coca-cola-sin-azucar-lata-350-ml",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Sin azúcar",
+  "size": "350 ml",
+  "envase": "Lata importada",
+  "cost": 5.2,
+  "cost_estimado": true,
+  "price": 6.5,
+  "ml": 350,
+  "barcode": "2050044381212",
+  "foto": "coca-cola-sin-azucar-lata-importada-350-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/747027/GASEOSA-COCA-COLA-SIN-AZ-CAR-LATA-350ML-1-351690742.jpg?v=638720517660700000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "coca-cola-sin-azucar-lata-355-ml",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Sin azúcar",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "49000042566",
+  "foto": "coca-cola-sin-azucar-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/434626/Gaseosa-Coca-Cola-Zero-Lata-355-ml-1-40480781.jpg?v=637557113814230000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "coca-cola-vainilla-lata-355-ml",
+  "brand": "Coca-Cola",
+  "name": "Coca-Cola Vainilla",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "49000003659",
+  "foto": "coca-cola-vainilla-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/341851/749660-1.jpg?v=637141909932400000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "sp-500",
+  "brand": "Sprite",
+  "name": "Sprite",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 2.08,
+  "cost_estimado": false,
+  "price": 2.7,
+  "ml": 500,
+  "barcode": "7750182000321",
+  "foto": "sprite-500-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/694304/frontal-4840.jpg?v=638458833872900000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "sprite-2-25-l",
+  "brand": "Sprite",
+  "name": "Sprite",
+  "size": "2.25 L",
+  "envase": "Botella",
+  "cost": 4.96,
+  "cost_estimado": true,
+  "price": 6.2,
+  "ml": 2250,
+  "barcode": "7750182187848",
+  "foto": "sprite-2-25-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/694307/Gaseosa-Sprite-Lima-Lim-n-Botella-2-25L-1-74283.jpg?v=638458833883930000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "sp-3l",
+  "brand": "Sprite",
+  "name": "Sprite",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 4.72,
+  "cost_estimado": true,
+  "price": 5.9,
+  "ml": 3000,
+  "barcode": "7750182000222",
+  "foto": "sprite-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/694303/159727-01-4816.jpg?v=638458833869000000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "sprite-lata-350-ml",
+  "brand": "Sprite",
+  "name": "Sprite",
+  "size": "350 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 350,
+  "barcode": "2050044381243",
+  "foto": "sprite-lata-importada-350-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/747030/GASEOSA-SPRITE-LATA-350ML-1-351690745.jpg?v=638720517669130000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "sprite-lata-355-ml",
+  "brand": "Sprite",
+  "name": "Sprite",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.8,
+  "cost_estimado": false,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "49000001327",
+  "foto": "sprite-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/726340/Gaseosa-Sprite-Lata-355ml-1-30792727.jpg?v=638629151555300000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "sprite-cereza-chill-lata-355-ml",
+  "brand": "Sprite",
+  "name": "Sprite Cereza chill",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "49000555318",
+  "foto": "sprite-cereza-chill-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/852580/Gaseosa-Sabor-Cereza-y-Lima-Sprite-Chill-Lata-355ml-GAS-SPRITE-CHILL-CHERRY-LIME-LATA-355ML-1-351724901.jpg?v=639266133716170000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-fresa-lata-355-ml",
+  "brand": "Fanta",
+  "name": "Fanta Fresa",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "49000014266",
+  "foto": "fanta-fresa-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/852438/Gaseosa-Fanta-Strawberry-Lata-355-ml-1-30792732.jpg?v=639264947175770000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fk-500",
+  "brand": "Fanta",
+  "name": "Fanta Kola inglesa",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 2.25,
+  "cost_estimado": false,
+  "price": 2.7,
+  "ml": 500,
+  "barcode": "7750182002363",
+  "foto": "fanta-kola-inglesa-500-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/796734/frontal-4719.jpg?v=638972049665200000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-kola-inglesa-2-25-l",
+  "brand": "Fanta",
+  "name": "Fanta Kola inglesa",
+  "size": "2.25 L",
+  "envase": "Botella",
+  "cost": 4.96,
+  "cost_estimado": true,
+  "price": 6.2,
+  "ml": 2250,
+  "barcode": "7750182005609",
+  "foto": "fanta-kola-inglesa-2-25-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/609332/Gaseosa-Fanta-Kola-Inglesa-Botella-2-25L-1-7986594.jpg?v=638089911445230000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-kola-inglesa-3-l",
+  "brand": "Fanta",
+  "name": "Fanta Kola inglesa",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 4.72,
+  "cost_estimado": true,
+  "price": 5.9,
+  "ml": 3000,
+  "barcode": "7750182002394",
+  "foto": "fanta-kola-inglesa-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/694301/447276-01-4718.jpg?v=638458833861630000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-naranja-500-ml",
+  "brand": "Fanta",
+  "name": "Fanta Naranja",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 2.08,
+  "cost_estimado": false,
+  "price": 2.7,
+  "ml": 500,
+  "barcode": "7750182220378",
+  "foto": "fanta-naranja-500-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/796735/frontal-4841.jpg?v=638972049688430000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-naranja-2-25-l",
+  "brand": "Fanta",
+  "name": "Fanta Naranja",
+  "size": "2.25 L",
+  "envase": "Botella",
+  "cost": 4.96,
+  "cost_estimado": true,
+  "price": 6.2,
+  "ml": 2250,
+  "barcode": "7750182132138",
+  "foto": "fanta-naranja-2-25-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/609333/Gaseosa-Fanta-Botella-2-25L-1-154020.jpg?v=638089911447730000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-naranja-3-l",
+  "brand": "Fanta",
+  "name": "Fanta Naranja",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 4.72,
+  "cost_estimado": true,
+  "price": 5.9,
+  "ml": 3000,
+  "barcode": "7750182495301",
+  "foto": "fanta-naranja-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/727406/62288-01-4831.jpg?v=638633469973930000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-naranja-lata-350-ml",
+  "brand": "Fanta",
+  "name": "Fanta Naranja",
+  "size": "350 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 350,
+  "barcode": "7801610002193",
+  "foto": "fanta-naranja-lata-importada-350-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/747029/GASEOSA-FANTA-NARANJA-LATA-350ML-1-351690744.jpg?v=638720517666470000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-naranja-lata-355-ml",
+  "brand": "Fanta",
+  "name": "Fanta Naranja",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.8,
+  "cost_estimado": false,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "67000011559",
+  "foto": "fanta-naranja-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/349478/Gaseosa-Fanta-Original-Lata-355-ml-1-120335414.jpg?v=637183476666870000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-pina-lata-355-ml",
+  "brand": "Fanta",
+  "name": "Fanta Piña",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "67000011061",
+  "foto": "fanta-pina-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/341860/753898-1.jpg?v=637141910938800000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-uva-300-ml",
+  "brand": "Fanta",
+  "name": "Fanta Uva",
+  "size": "300 ml",
+  "envase": "Botella",
+  "cost": 1.2,
+  "cost_estimado": false,
+  "price": 2.2,
+  "ml": 300,
+  "barcode": "7750182009119",
+  "foto": "fanta-uva-300-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36303629/20621705.jpg?v=639264191365670000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "fanta-uva-500-ml",
+  "brand": "Fanta",
+  "name": "Fanta Uva",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 2.6,
+  "cost_estimado": false,
+  "price": 2.7,
+  "ml": 500,
+  "barcode": "7750182009126",
+  "foto": "fanta-uva-500-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/823770/FANTA-UVA-X-500ML-PET-1-351721563.jpg?v=639101111541170000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "fanta-uva-lata-355-ml",
+  "brand": "Fanta",
+  "name": "Fanta Uva",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "49000014242",
+  "foto": "fanta-uva-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/733875/Gaseosa-Fanta-Uva-Lata-355ml-1-120335415.jpg?v=638659281799400000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "pepsi-355-ml",
+  "brand": "Pepsi",
+  "name": "Pepsi",
+  "size": "355 ml",
+  "envase": "Botella",
+  "cost": 0.88,
+  "cost_estimado": false,
+  "price": 1.0,
+  "ml": 355,
+  "barcode": "7401005914614",
+  "foto": "pepsi-355-ml",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/585098/700983-1-74188.jpg?v=638814477697830000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "pepsi-450-ml",
+  "brand": "Pepsi",
+  "name": "Pepsi",
+  "size": "450 ml",
+  "envase": "Botella",
+  "cost": 1.5,
+  "cost_estimado": false,
+  "price": 2.4,
+  "ml": 450,
+  "barcode": "7401016716153",
+  "foto": "pepsi-450-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36303133/20465049.jpg?v=639264189178130000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "pepsi-750-ml",
+  "brand": "Pepsi",
+  "name": "Pepsi",
+  "size": "750 ml",
+  "envase": "Botella",
+  "cost": 2.02,
+  "cost_estimado": false,
+  "price": 2.8,
+  "ml": 750,
+  "barcode": "7751580000364",
+  "foto": "pepsi-750-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/767419/422251-01-4732.jpg?v=638814478834730000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "pepsi-1-l",
+  "brand": "Pepsi",
+  "name": "Pepsi",
+  "size": "1 L",
+  "envase": "Botella",
+  "cost": 2.65,
+  "cost_estimado": false,
+  "price": 3.5,
+  "ml": 1000,
+  "barcode": "7401005914652",
+  "foto": "pepsi-1-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36303293/20426705.jpg?v=639264190023170000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "pp-15l",
+  "brand": "Pepsi",
+  "name": "Pepsi",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 3.25,
+  "cost_estimado": false,
+  "price": 5.0,
+  "ml": 1500,
+  "barcode": "7751912101264",
+  "foto": "pepsi-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/767421/3824-01-4849.jpg?v=638814479452700000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "pepsi-2-l",
+  "brand": "Pepsi",
+  "name": "Pepsi",
+  "size": "2 L",
+  "envase": "Botella",
+  "cost": 4.47,
+  "cost_estimado": false,
+  "price": 6.0,
+  "ml": 2000,
+  "barcode": "7751580000883",
+  "foto": "pepsi-2-l",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/585095/3818-01-38208.jpg?v=638814477683330000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "pp-3l",
+  "brand": "Pepsi",
+  "name": "Pepsi",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 7.13,
+  "cost_estimado": false,
+  "price": 7.9,
+  "ml": 3000,
+  "barcode": "7751580000968",
+  "foto": "pepsi-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/767420/63807-01-4829.jpg?v=638814479447170000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "pp-lata",
+  "brand": "Pepsi",
+  "name": "Pepsi",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 3.6,
+  "cost_estimado": true,
+  "price": 4.5,
+  "ml": 355,
+  "barcode": "7401005904011",
+  "foto": "pepsi-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/767428/Gaseosa-Pepsi-Lata-355-ml-1-76843.jpg?v=638814479478500000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "pepsi-black-sin-azucar-355-ml",
+  "brand": "Pepsi",
+  "name": "Pepsi Black (sin azúcar)",
+  "size": "355 ml",
+  "envase": "Botella",
+  "cost": 1.0,
+  "cost_estimado": false,
+  "price": 1.5,
+  "ml": 355,
+  "barcode": "7401005909054",
+  "foto": "pepsi-black-sin-azucar-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/767429/Pepsi-Black-Botella-355ml-1-156113.jpg?v=638814479484130000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "pepsi-black-sin-azucar-3-l",
+  "brand": "Pepsi",
+  "name": "Pepsi Black (sin azúcar)",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 6.8,
+  "cost_estimado": true,
+  "price": 8.5,
+  "ml": 3000,
+  "barcode": "7401005909078",
+  "foto": "pepsi-black-sin-azucar-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/767426/710504-01-156115.jpg?v=638814479471500000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "7up-355-ml",
+  "brand": "7Up",
+  "name": "7Up",
+  "size": "355 ml",
+  "envase": "Botella",
+  "cost": 0.8,
+  "cost_estimado": true,
+  "price": 1.0,
+  "ml": 355,
+  "barcode": "7751580001040",
+  "foto": "7up-355-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302741/20073450.jpg?v=639264187625200000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "7up-450-ml",
+  "brand": "7Up",
+  "name": "7Up",
+  "size": "450 ml",
+  "envase": "Botella",
+  "cost": 1.6,
+  "cost_estimado": true,
+  "price": 2.0,
+  "ml": 450,
+  "barcode": "7401005917370",
+  "foto": "7up-450-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36796290/20716998.jpg?v=639299389865870000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "7up-3l",
+  "brand": "7Up",
+  "name": "7Up",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 5.3,
+  "cost_estimado": false,
+  "price": 6.5,
+  "ml": 3000,
+  "barcode": "7751580000982",
+  "foto": "7up-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/353706/134963-01-4820.jpg?v=637226144510870000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "guarana-300-ml",
+  "brand": "Guaraná",
+  "name": "Guaraná",
+  "size": "300 ml",
+  "envase": "Botella",
+  "cost": 0.96,
+  "cost_estimado": true,
+  "price": 1.2,
+  "ml": 300,
+  "barcode": "7753749003117",
+  "foto": "guarana-300-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/450743/Gaseosa-Guaranita-Botella-300-ml-1-151232.jpg?v=637606668167730000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "gb-450",
+  "brand": "Guaraná",
+  "name": "Guaraná",
+  "size": "450 ml",
+  "envase": "Botella",
+  "cost": 1.4,
+  "cost_estimado": false,
+  "price": 2.2,
+  "ml": 450,
+  "barcode": "7753749003186",
+  "foto": "guarana-450-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/353229/749566-1.jpg?v=637219037786730000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "guarana-2-l",
+  "brand": "Guaraná",
+  "name": "Guaraná",
+  "size": "2 L",
+  "envase": "Botella",
+  "cost": 4.72,
+  "cost_estimado": true,
+  "price": 5.9,
+  "ml": 2000,
+  "barcode": "7753749001632",
+  "foto": "guarana-2-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/353195/92577-1.jpg?v=637219022852130000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "guarana-3-l",
+  "brand": "Guaraná",
+  "name": "Guaraná",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 6.4,
+  "cost_estimado": false,
+  "price": 7.1,
+  "ml": 3000,
+  "barcode": "7753749001649",
+  "foto": "guarana-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/353194/65761-1.jpg?v=637219022481400000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "guarana-fresa-3-l",
+  "brand": "Guaraná",
+  "name": "Guaraná Fresa",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 5.68,
+  "cost_estimado": true,
+  "price": 7.1,
+  "ml": 3000,
+  "barcode": "7753749009478",
+  "foto": "guarana-fresa-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/845130/BEBIDA-GASIFICADA-GUARAN-FRESA-3L-1-351726953.jpg?v=639220017963100000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "guarana-pina-3-l",
+  "brand": "Guaraná",
+  "name": "Guaraná Piña",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 6.32,
+  "cost_estimado": true,
+  "price": 7.9,
+  "ml": 3000,
+  "barcode": "7753749009225",
+  "foto": "guarana-pina-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/784742/Gaseosa-Guaran-Sabor-Pi-a-Botella-3L-1-351703140.jpg?v=638906462220300000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "guarana-pina-3-1-l",
+  "brand": "Guaraná",
+  "name": "Guaraná Piña",
+  "size": "3.1 L",
+  "envase": "Botella",
+  "cost": 5.68,
+  "cost_estimado": true,
+  "price": 7.1,
+  "ml": 3100,
+  "barcode": "7753749009225",
+  "foto": "guarana-pina-3-1-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36303564/20561322.jpg?v=639264191038500000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "concordia-fresa-500-ml",
+  "brand": "Concordia",
+  "name": "Concordia Fresa",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 1.76,
+  "cost_estimado": true,
+  "price": 2.2,
+  "ml": 500,
+  "barcode": "7751912000109",
+  "foto": "concordia-fresa-500-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/353728/Gaseosa-Concordia-Sabor-Fresa-Botella-500-ml-1-183401.jpg?v=637226144678630000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "concordia-fresa-3-l",
+  "brand": "Concordia",
+  "name": "Concordia Fresa",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": true,
+  "price": 5.5,
+  "ml": 3000,
+  "barcode": "7751580001019",
+  "foto": "concordia-fresa-3-l",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/282654/Concordia-Fresa-Botella-3-L-1-151995.jpg?v=638179309331500000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "concordia-naranja-500-ml",
+  "brand": "Concordia",
+  "name": "Concordia Naranja",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 1.2,
+  "cost_estimado": true,
+  "price": 1.5,
+  "ml": 500,
+  "barcode": "7751912000130",
+  "foto": "concordia-naranja-500-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/353723/Concordia-Naranja-Botella-500-ml-1-83299.jpg?v=637226144663000000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "concordia-naranja-3-l",
+  "brand": "Concordia",
+  "name": "Concordia Naranja",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": true,
+  "price": 5.5,
+  "ml": 3000,
+  "barcode": "7401005913037",
+  "foto": "concordia-naranja-3-l",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/282651/Concordia-Naranja-Botella-3-L-1-151994.jpg?v=638179309328700000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "concordia-pina-355-ml",
+  "brand": "Concordia",
+  "name": "Concordia Piña",
+  "size": "355 ml",
+  "envase": "Botella",
+  "cost": 0.8,
+  "cost_estimado": true,
+  "price": 1.0,
+  "ml": 355,
+  "barcode": "7401005912863",
+  "foto": "concordia-pina-355-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302971/20213114.jpg?v=639264188526700000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "concordia-pina-450-ml",
+  "brand": "Concordia",
+  "name": "Concordia Piña",
+  "size": "450 ml",
+  "envase": "Botella",
+  "cost": 1.6,
+  "cost_estimado": true,
+  "price": 2.0,
+  "ml": 450,
+  "barcode": "7401005917363",
+  "foto": "concordia-pina-450-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36966272/20716999.jpg?v=639313176479370000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "concordia-pina-3-l",
+  "brand": "Concordia",
+  "name": "Concordia Piña",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": true,
+  "price": 5.5,
+  "ml": 3000,
+  "barcode": "7751580001026",
+  "foto": "concordia-pina-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/353725/Concordia-Pilña-Botella-3-L-1-32025.jpg?v=637226144669270000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "crush-fresa-lata-355-ml",
+  "brand": "Crush",
+  "name": "Crush Fresa",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "78000009132",
+  "foto": "crush-fresa-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/286215/Gaeosa-Crush-Fresa-Lata-355-ml-1-30792724.jpg?v=636904404902830000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "crush-naranja-3-l",
+  "brand": "Crush",
+  "name": "Crush Naranja",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 4.72,
+  "cost_estimado": true,
+  "price": 5.9,
+  "ml": 3000,
+  "barcode": "7750182000567",
+  "foto": "crush-naranja-3-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/609311/62760-01-4830.jpg?v=638089911351300000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "crush-naranja-lata-355-ml",
+  "brand": "Crush",
+  "name": "Crush Naranja",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.8,
+  "cost_estimado": false,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "78000009118",
+  "foto": "crush-naranja-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/722040/Gaseosa-Crush-Orange-Lata-355ml-1-30792722.jpg?v=638605500676970000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "crush-uva-lata-355-ml",
+  "brand": "Crush",
+  "name": "Crush Uva",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.8,
+  "cost_estimado": false,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "78000009125",
+  "foto": "crush-uva-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/341850/749659-1.jpg?v=637141909589200000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "kola-real-1-7-l",
+  "brand": "Kola Real",
+  "name": "Kola Real",
+  "size": "1.7 L",
+  "envase": "Botella",
+  "cost": 3.44,
+  "cost_estimado": true,
+  "price": 4.3,
+  "ml": 1700,
+  "barcode": "7750670019873",
+  "foto": "kola-real-1-7-l",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/545672/KOLA-REAL-KOLITA-1-7L-1-280653.jpg?v=638628071730870000",
+  "tiendas": [
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "kola-real-guarana-400-ml",
+  "brand": "Kola Real",
+  "name": "Kola Real Guaraná",
+  "size": "400 ml",
+  "envase": "Botella",
+  "cost": 1.0,
+  "cost_estimado": false,
+  "price": 1.2,
+  "ml": 400,
+  "barcode": "7750670014892",
+  "foto": "kola-real-guarana-400-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36303056/20279644.jpg?v=639264188886730000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "kola-real-lima-limon-3-03-l",
+  "brand": "Kola Real",
+  "name": "Kola Real Lima limón",
+  "size": "3.03 L",
+  "envase": "Botella",
+  "cost": 4.0,
+  "cost_estimado": true,
+  "price": 5.0,
+  "ml": 3030,
+  "barcode": "7750670016155",
+  "foto": "kola-real-lima-limon-3-03-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/29322653/20251487.jpg?v=638593276613200000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "kola-real-naranja-3-03-l",
+  "brand": "Kola Real",
+  "name": "Kola Real Naranja",
+  "size": "3.03 L",
+  "envase": "Botella",
+  "cost": 4.0,
+  "cost_estimado": true,
+  "price": 5.0,
+  "ml": 3030,
+  "barcode": "7750670016162",
+  "foto": "kola-real-naranja-3-03-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/29322652/20251474.jpg?v=638593276571330000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "kola-real-pina-400-ml",
+  "brand": "Kola Real",
+  "name": "Kola Real Piña",
+  "size": "400 ml",
+  "envase": "Botella",
+  "cost": 0.85,
+  "cost_estimado": false,
+  "price": 1.2,
+  "ml": 400,
+  "barcode": "7750670013451",
+  "foto": "kola-real-pina-400-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302843/20129524.jpg?v=639264188030430000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "kola-real-pina-3-03-l",
+  "brand": "Kola Real",
+  "name": "Kola Real Piña",
+  "size": "3.03 L",
+  "envase": "Botella",
+  "cost": 4.0,
+  "cost_estimado": true,
+  "price": 5.0,
+  "ml": 3030,
+  "barcode": "7750670016179",
+  "foto": "kola-real-pina-3-03-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36303036/20251477.jpg?v=639264188828800000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "big-400",
+  "brand": "Big Cola",
+  "name": "Big Cola",
+  "size": "400 ml",
+  "envase": "Botella",
+  "cost": 0.85,
+  "cost_estimado": false,
+  "price": 1.3,
+  "ml": 400,
+  "barcode": "7750670007047",
+  "foto": "big-cola-400-ml",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/613780/Gaseosa-Big-Cola-Botella-500ml-1-39362.jpg?v=638979718902870000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "big-cola-1-035-l",
+  "brand": "Big Cola",
+  "name": "Big Cola",
+  "size": "1.035 L",
+  "envase": "Botella",
+  "cost": 1.9,
+  "cost_estimado": false,
+  "price": 3.2,
+  "ml": 1035,
+  "barcode": "7750670015042",
+  "foto": "big-cola-1-035-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302929/20200191.jpg?v=639264188376030000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "big-cola-1-7-l",
+  "brand": "Big Cola",
+  "name": "Big Cola",
+  "size": "1.7 L",
+  "envase": "Botella",
+  "cost": 3.25,
+  "cost_estimado": false,
+  "price": 4.3,
+  "ml": 1700,
+  "barcode": "7750670003520",
+  "foto": "big-cola-1-7-l",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/613771/Gaseosa-Big-Cola-Botella-1-7L-1-240152.jpg?v=638979718851630000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "big-cola-3-03-l",
+  "brand": "Big Cola",
+  "name": "Big Cola",
+  "size": "3.03 L",
+  "envase": "Botella",
+  "cost": 4.72,
+  "cost_estimado": true,
+  "price": 5.9,
+  "ml": 3030,
+  "barcode": "7750670016193",
+  "foto": "big-cola-3-03-l",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/613726/754132-01-76704.jpg?v=638979718632530000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "big-cola-lata-355-ml",
+  "brand": "Big Cola",
+  "name": "Big Cola",
+  "size": "355 ml",
+  "envase": "Lata",
+  "cost": 2.08,
+  "cost_estimado": false,
+  "price": 2.9,
+  "ml": 355,
+  "barcode": "7750670015882",
+  "foto": "big-cola-lata-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/755649/Gaseosa-Big-Cola-Lata-355ml-1-351692922.jpg?v=638761773827630000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "oro-3-03-l",
+  "brand": "Oro",
+  "name": "Oro",
+  "size": "3.03 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": true,
+  "price": 5.5,
+  "ml": 3030,
+  "barcode": "7750670000574",
+  "foto": "oro-3-03-l",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/282261/Gaseosa-Oro-Botella-3-3000-Litros-1-88676.jpg?v=638179308986970000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "oro-vainilla-lata-355-ml",
+  "brand": "Oro",
+  "name": "Oro Vainilla",
+  "size": "355 ml",
+  "envase": "Lata",
+  "cost": 2.0,
+  "cost_estimado": true,
+  "price": 2.5,
+  "ml": 355,
+  "barcode": "7750670015394",
+  "foto": "oro-vainilla-lata-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/760035/GASEOSA-ORO-LATA-355-ML-1-351693728.jpg?v=638785533801630000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "kola-escocesa-600-ml",
+  "brand": "Kola Escocesa",
+  "name": "Kola Escocesa",
+  "size": "600 ml",
+  "envase": "Botella",
+  "cost": 3.8,
+  "cost_estimado": false,
+  "price": 4.0,
+  "ml": 600,
+  "barcode": "7751184000371",
+  "foto": "kola-escocesa-600-ml",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/383855/KOLA-ESCOCESA-600-ML-CLASICA-1-16559028.jpg?v=638180595221130000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "kola-escocesa-1-5-l",
+  "brand": "Kola Escocesa",
+  "name": "Kola Escocesa",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 6.0,
+  "cost_estimado": true,
+  "price": 7.5,
+  "ml": 1500,
+  "barcode": "7751184000210",
+  "foto": "kola-escocesa-1-5-l",
+  "foto_fuente": "metro",
+  "foto_url": "https://metroio.vteximg.com.br/arquivos/ids/383860/KOLA-ESCOCESA-1-1-2-ML-CLASICA-1-16559030.jpg?v=638180595225200000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "hey-fit-black-fizz-600-ml",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Black fizz",
+  "size": "600 ml",
+  "envase": "Botella",
+  "cost": 1.65,
+  "cost_estimado": false,
+  "price": 2.7,
+  "ml": 600,
+  "barcode": "7750670022101",
+  "foto": "hey-fit-black-fizz-600-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/836615/Gaseosa-Hey-Fit-Black-Fizz-Botella-600ml-1-351724234.jpg?v=639171419163500000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "hey-fit-black-fizz-1-5-l",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Black fizz",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": true,
+  "price": 5.5,
+  "ml": 1500,
+  "barcode": "7750670022316",
+  "foto": "hey-fit-black-fizz-1-5-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36870678/20659475.jpg?v=639306966789600000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "hey-fit-black-fizz-lata-355-ml",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Black fizz",
+  "size": "355 ml",
+  "envase": "Lata",
+  "cost": 2.4,
+  "cost_estimado": false,
+  "price": 3.5,
+  "ml": 355,
+  "barcode": "7750670022095",
+  "foto": "hey-fit-black-fizz-lata-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/836614/Gaseosa-Hey-Fit-Black-Fizz-Lata-355ml-1-351724232.jpg?v=639171419152470000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "hey-fit-golden-fizz-600-ml",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Golden fizz",
+  "size": "600 ml",
+  "envase": "Botella",
+  "cost": 1.65,
+  "cost_estimado": false,
+  "price": 2.4,
+  "ml": 600,
+  "barcode": "7750670021869",
+  "foto": "hey-fit-golden-fizz-600-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/828908/GASEOSA-HEY-FIT-PET-600-ML-Cola-A-1-351722963.jpg?v=639130165052230000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "hey-fit-golden-fizz-1-5-l",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Golden fizz",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": true,
+  "price": 5.5,
+  "ml": 1500,
+  "barcode": "7750670022309",
+  "foto": "hey-fit-golden-fizz-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/848001/Gaseosa-Hey-Fit-Golden-Fizz-1-5L-1-351729780.jpg?v=639238489859300000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "hey-fit-golden-fizz-lata-355-ml",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Golden fizz",
+  "size": "355 ml",
+  "envase": "Lata",
+  "cost": 2.4,
+  "cost_estimado": false,
+  "price": 3.5,
+  "ml": 355,
+  "barcode": "7750670021845",
+  "foto": "hey-fit-golden-fizz-lata-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/828907/GASEOSA-HEY-FIT-LT-355-ML-Cola-A-1-351722962.jpg?v=639130165047870000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "hey-fit-summer-breeze-600-ml",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Summer breeze",
+  "size": "600 ml",
+  "envase": "Botella",
+  "cost": 1.67,
+  "cost_estimado": false,
+  "price": 2.4,
+  "ml": 600,
+  "barcode": "7750670021876",
+  "foto": "hey-fit-summer-breeze-600-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/823900/GASEOSA-HEY-FIT-PET-600-ML-Pi-a-1-351721860.jpg?v=639101973691930000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "hey-fit-summer-breeze-1-5-l",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Summer breeze",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": true,
+  "price": 5.5,
+  "ml": 1500,
+  "barcode": "7750670022293",
+  "foto": "hey-fit-summer-breeze-1-5-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36631726/20659477.jpg?v=639289042524900000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "hey-fit-summer-breeze-lata-355-ml",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Summer breeze",
+  "size": "355 ml",
+  "envase": "Lata",
+  "cost": 2.4,
+  "cost_estimado": false,
+  "price": 3.5,
+  "ml": 355,
+  "barcode": "7750670021821",
+  "foto": "hey-fit-summer-breeze-lata-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/823898/GASEOSA-HEY-FIT-LT-355-ML-Pi-a-1-351721858.jpg?v=639101973683400000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "hey-fit-tango-twist-600-ml",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Tango twist",
+  "size": "600 ml",
+  "envase": "Botella",
+  "cost": 2.25,
+  "cost_estimado": false,
+  "price": 2.4,
+  "ml": 600,
+  "barcode": "7750670021852",
+  "foto": "hey-fit-tango-twist-600-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/823899/GASEOSA-HEY-FIT-PET-600-ML-Camu-1-351721859.jpg?v=639101973687870000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "hey-fit-tango-twist-1-5-l",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Tango twist",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 4.4,
+  "cost_estimado": true,
+  "price": 5.5,
+  "ml": 1500,
+  "barcode": "7750670022286",
+  "foto": "hey-fit-tango-twist-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/848000/Gaseosa-Hey-Fit-Tango-Twist-Botella-1-5-L-1-351729779.jpg?v=639238489800400000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "hey-fit-tango-twist-lata-355-ml",
+  "brand": "Hey Fit",
+  "name": "Hey Fit Tango twist",
+  "size": "355 ml",
+  "envase": "Lata",
+  "cost": 3.48,
+  "cost_estimado": false,
+  "price": 3.5,
+  "ml": 355,
+  "barcode": "7750670021814",
+  "foto": "hey-fit-tango-twist-lata-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/823897/GASEOSA-HEY-FIT-LT-355-ML-Camu-1-351721857.jpg?v=639101973649570000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "schweppes-agua-tonica-lata-310-ml",
+  "brand": "Schweppes",
+  "name": "Schweppes Agua tónica",
+  "size": "310 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 310,
+  "barcode": "7801610333167",
+  "foto": "schweppes-agua-tonica-lata-importada-310-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/731780/Agua-T-nica-Schweppes-Lata-310ml-1-351684799.jpg?v=638653150708900000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "schweppes-citrus-500-ml",
+  "brand": "Schweppes",
+  "name": "Schweppes Citrus",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 2.39,
+  "cost_estimado": false,
+  "price": 2.9,
+  "ml": 500,
+  "barcode": "7750182002691",
+  "foto": "schweppes-citrus-500-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/724501/465552-01-4697.jpg?v=638621051055270000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "schweppes-citrus-1-5-l",
+  "brand": "Schweppes",
+  "name": "Schweppes Citrus",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 4.6,
+  "cost_estimado": false,
+  "price": 6.5,
+  "ml": 1500,
+  "barcode": "7750182002684",
+  "foto": "schweppes-citrus-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/724500/465585-01-4696.jpg?v=638621051052770000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "schweppes-ginger-ale-500-ml",
+  "brand": "Schweppes",
+  "name": "Schweppes Ginger ale",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 2.39,
+  "cost_estimado": false,
+  "price": 2.9,
+  "ml": 500,
+  "barcode": "7750182002707",
+  "foto": "schweppes-ginger-ale-500-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/724499/465586-01-4695.jpg?v=638621051049900000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "schweppes-ginger-ale-1-5-l",
+  "brand": "Schweppes",
+  "name": "Schweppes Ginger ale",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 4.6,
+  "cost_estimado": false,
+  "price": 6.5,
+  "ml": 1500,
+  "barcode": "7750182002196",
+  "foto": "schweppes-ginger-ale-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/724502/436342-01-4728.jpg?v=638621051058900000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "schweppes-ginger-ale-lata-310-ml",
+  "brand": "Schweppes",
+  "name": "Schweppes Ginger ale",
+  "size": "310 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 310,
+  "barcode": "7801610310465",
+  "foto": "schweppes-ginger-ale-lata-importada-310-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/735891/GINGER-ALE-SCHWEPPES-LATA-X-310ML-1-351684800.jpg?v=638669759803600000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "evervess-ginger-ale-500-ml",
+  "brand": "Evervess",
+  "name": "Evervess Ginger ale",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 2.24,
+  "cost_estimado": true,
+  "price": 2.8,
+  "ml": 500,
+  "barcode": "7751912000352",
+  "foto": "evervess-ginger-ale-500-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/507326/118190-01-4822.jpg?v=637762341664530000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "evervess-ginger-ale-1-5-l",
+  "brand": "Evervess",
+  "name": "Evervess Ginger ale",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 5.45,
+  "cost_estimado": false,
+  "price": 6.0,
+  "ml": 1500,
+  "barcode": "7751580001101",
+  "foto": "evervess-ginger-ale-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/507323/470198-01-4680.jpg?v=637762341657170000",
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "canada-dry-agua-tonica-lata-355-ml",
+  "brand": "Canada Dry",
+  "name": "Canada Dry Agua tónica",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "78000001242",
+  "foto": "canada-dry-agua-tonica-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/286217/Agua-Tonica-Canada-Dry-Lata-355-ml-1-30792733.jpg?v=636904404907370000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "canada-dry-ginger-ale-lata-355-ml",
+  "brand": "Canada Dry",
+  "name": "Canada Dry Ginger ale",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "78000001143",
+  "foto": "canada-dry-ginger-ale-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/722041/Gaseosa-Canada-Dry-Ginger-Ale-Lata-355ml-1-30792725.jpg?v=638605500679300000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "dr-pepper-lata-355-ml",
+  "brand": "Dr Pepper",
+  "name": "Dr Pepper",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.44,
+  "cost_estimado": true,
+  "price": 6.8,
+  "ml": 355,
+  "barcode": "78000003154",
+  "foto": "dr-pepper-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/722151/Gaseosa-Dr-Pepper-Lata-355ml-1-30792735.jpg?v=638605713859270000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "sunkist-naranja-lata-355-ml",
+  "brand": "Sunkist",
+  "name": "Sunkist Naranja",
+  "size": "355 ml",
+  "envase": "Lata importada",
+  "cost": 5.52,
+  "cost_estimado": true,
+  "price": 6.9,
+  "ml": 355,
+  "barcode": "78000002744",
+  "foto": "sunkist-naranja-lata-importada-355-ml",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/722054/Gaseosa-Sunkist-Orange-Lata-355ml-1-351674207.jpg?v=638605500722200000",
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "sku": "britvic-ginger-ale-lata-150-ml",
+  "brand": "Britvic",
+  "name": "Britvic Ginger ale",
+  "size": "150 ml",
+  "envase": "Lata",
+  "cost": 4.62,
+  "cost_estimado": false,
+  "price": 5.8,
+  "ml": 150,
+  "barcode": "",
+  "foto": "britvic-ginger-ale-lata-150-ml",
+  "foto_fuente": null,
+  "foto_url": null,
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-champagne-1-5-l",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Champagne",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 3.29,
+  "cost_estimado": false,
+  "price": 3.5,
+  "ml": 1500,
+  "barcode": "7750031106181",
+  "foto": "cassinelli-champagne-1-5-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302758/20082653.jpg?v=639264187684900000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-champagne-3-l",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Champagne",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 5.49,
+  "cost_estimado": false,
+  "price": 5.6,
+  "ml": 3000,
+  "barcode": "7750031000731",
+  "foto": "cassinelli-champagne-3-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302773/20092889.jpg?v=639264187751770000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-cola-3-l",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Cola",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 5.49,
+  "cost_estimado": false,
+  "price": 5.6,
+  "ml": 3000,
+  "barcode": "7750031000755",
+  "foto": "cassinelli-cola-3-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302772/20092887.jpg?v=639264187748330000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-cola-negra-500-ml",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Cola negra",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 1.29,
+  "cost_estimado": false,
+  "price": 1.4,
+  "ml": 500,
+  "barcode": "7750031000595",
+  "foto": "cassinelli-cola-negra-500-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302973/20219503.jpg?v=639264188543200000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-kola-amarilla-500-ml",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Kola amarilla",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 1.29,
+  "cost_estimado": false,
+  "price": 1.5,
+  "ml": 500,
+  "barcode": "7750031000601",
+  "foto": "cassinelli-kola-amarilla-500-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302770/20092882.jpg?v=639264187740730000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-kola-amarilla-1-5-l",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Kola amarilla",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 3.29,
+  "cost_estimado": false,
+  "price": 3.5,
+  "ml": 1500,
+  "barcode": "7750031101292",
+  "foto": "cassinelli-kola-amarilla-1-5-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302759/20082650.jpg?v=639264187688700000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-limon-300-ml",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Limón",
+  "size": "300 ml",
+  "envase": "Botella",
+  "cost": 0.8,
+  "cost_estimado": true,
+  "price": 1.0,
+  "ml": 300,
+  "barcode": "7750031000861",
+  "foto": "cassinelli-limon-300-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36303410/20463579.jpg?v=639264190448570000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-naranja-300-ml",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Naranja",
+  "size": "300 ml",
+  "envase": "Botella",
+  "cost": 0.8,
+  "cost_estimado": true,
+  "price": 1.0,
+  "ml": 300,
+  "barcode": "7750031000472",
+  "foto": "cassinelli-naranja-300-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36303455/20463578.jpg?v=639264190672200000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-pina-500-ml",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Piña",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 1.29,
+  "cost_estimado": false,
+  "price": 1.4,
+  "ml": 500,
+  "barcode": "7750031000625",
+  "foto": "cassinelli-pina-500-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302771/20092884.jpg?v=639264187744500000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-pina-1-5-l",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Piña",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 3.29,
+  "cost_estimado": false,
+  "price": 3.4,
+  "ml": 1500,
+  "barcode": "7750031122921",
+  "foto": "cassinelli-pina-1-5-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302966/20213999.jpg?v=639264188513330000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-pina-3-l",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Piña",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 5.49,
+  "cost_estimado": false,
+  "price": 6.2,
+  "ml": 3000,
+  "barcode": "7750031000786",
+  "foto": "cassinelli-pina-3-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302775/20092890.jpg?v=639264187759270000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cassinelli-roja-500-ml",
+  "brand": "Cassinelli",
+  "name": "Cassinelli Roja",
+  "size": "500 ml",
+  "envase": "Botella",
+  "cost": 1.3,
+  "cost_estimado": false,
+  "price": 1.4,
+  "ml": 500,
+  "barcode": "7750031000588",
+  "foto": "cassinelli-roja-500-ml",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302769/20092880.jpg?v=639264187734530000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "sku": "cuisine-co-ginger-ale-1-5-l",
+  "brand": "Cuisine & Co",
+  "name": "Cuisine & Co Ginger ale",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 2.8,
+  "cost_estimado": true,
+  "price": 3.5,
+  "ml": 1500,
+  "barcode": "2050044470718",
+  "foto": "cuisine-co-ginger-ale-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/844456/Ginger-Ale-Regular-Cuisine-Co-Botella-1-5L-1-351718997.jpg?v=639215482358870000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "cuisine-co-ginger-ale-sin-azucar-1-5-l",
+  "brand": "Cuisine & Co",
+  "name": "Cuisine & Co Ginger ale sin azúcar",
+  "size": "1.5 L",
+  "envase": "Botella",
+  "cost": 2.8,
+  "cost_estimado": true,
+  "price": 3.5,
+  "ml": 1500,
+  "barcode": "2050044470701",
+  "foto": "cuisine-co-ginger-ale-sin-azucar-1-5-l",
+  "foto_fuente": "wong",
+  "foto_url": "https://wongfood.vteximg.com.br/arquivos/ids/844455/Ginger-Ale-Cero-Az-car-Cuisine-Co-Botella-1-5L-1-351718996.jpg?v=639215482354030000",
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "sku": "triple-kola-3-l",
+  "brand": "Triple Kola",
+  "name": "Triple Kola",
+  "size": "3 L",
+  "envase": "Botella",
+  "cost": 3.2,
+  "cost_estimado": true,
+  "price": 4.0,
+  "ml": 3000,
+  "barcode": "7751580001002",
+  "foto": "triple-kola-3-l",
+  "foto_fuente": "plazavea",
+  "foto_url": "https://plazavea.vteximg.com.br/arquivos/ids/36302751/20073984.jpg?v=639264187663030000",
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ }
+]

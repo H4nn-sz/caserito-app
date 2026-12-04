@@ -1,2 +1,4 @@
 .venv-fotos/
 __pycache__/
+img/productos/*.png
+fotos-originales/tiendas/

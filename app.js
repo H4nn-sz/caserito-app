@@ -56,9 +56,16 @@
         const d = JSON.parse(raw);
         // Datos de demo antiguos (sin catálogo de gaseosas) → reemplazar por la demo nueva
         if (!d.demo && d.products.some(p => p.name === 'Gaseosa amarilla 500 ml')) return window.CASERITO_DEMO();
-        // Las fotos del catálogo se renuevan solas (salvo las que el bodeguero tomó con su cámara)
+        // Demo con gaseosas que no existen en tiendas (antes del catálogo verificado) → demo nueva
+        if (d.demo && d.demo < 3) return window.CASERITO_DEMO();
+        // Las fotos del catálogo se renuevan solas (salvo las que el bodeguero tomó con su cámara).
+        // Si el producto ya no está en el catálogo, su foto vieja se quitó: se muestran sus iniciales.
         const CAT = window.CASERITO_CATALOGO || [];
-        d.products.forEach(p => { const c = p.sku && CAT.find(x => x.sku === p.sku); if (c && !String(p.img || '').startsWith('data:')) p.img = c.img; });
+        d.products.forEach(p => {
+          if (!p.sku || String(p.img || '').startsWith('data:')) return;
+          const c = CAT.find(x => x.sku === p.sku);
+          p.img = c ? c.img : '';
+        });
         return d;
       }
     } catch (e) {}
@@ -693,7 +700,7 @@
   }
   function openAddMenu() {
     sheet('Agregar producto', `
-      <button class="alert-row" data-action="catalog"><span class="ai brand">${ic('grid', 'sm')}</span><span class="t"><b>Elegir del catálogo de gaseosas</b><span>Inca Kola, Coca-Cola, Sprite, Pepsi, 7Up y más, con foto y precio sugerido</span></span>${ic('chev', 'sm')}</button>
+      <button class="alert-row" data-action="catalog"><span class="ai brand">${ic('grid', 'sm')}</span><span class="t"><b>Elegir del catálogo de gaseosas</b><span>${(window.CASERITO_CATALOGO || []).length} gaseosas que se venden en el Perú, con foto y precio de referencia</span></span>${ic('chev', 'sm')}</button>
       <button class="alert-row" data-action="new-product"><span class="ai warn">${ic('edit', 'sm')}</span><span class="t"><b>Crear producto propio</b><span>Cualquier producto, con tu propia foto</span></span>${ic('chev', 'sm')}</button>`);
   }
 
@@ -712,7 +719,7 @@
         const brands = [...new Set(items.map(c => c.brand))];
         $('#ctL').innerHTML = brands.map(br => `<div class="subgroup-h">${esc(br)}</div>` + items.filter(c => c.brand === br).map(c => {
           const have = S.products.some(p => p.sku === c.sku);
-          return `<div class="li">${pimg(c)}<div class="main"><div class="name">${esc(c.name)} ${esc(c.size)}</div><div class="meta">${esc(c.envase)} · sugerido ${money(c.price)}</div></div>
+          return `<div class="li">${pimg(c)}<div class="main"><div class="name">${esc(c.name)} ${esc(c.size)}</div><div class="meta">${esc(c.envase)} · en súper ${money(c.price)}</div></div>
             ${have ? `<span class="badge good">${ic('check', 'xs')} En tu lista</span>` : `<button class="btn sm ghost" data-sku="${c.sku}">${ic('plus', 'xs')} Agregar</button>`}</div>`;
         }).join('')).join('') || `<div class="empty">Sin resultados</div>`;
         body.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { b = x.dataset.b; paint(); });
