@@ -43,6 +43,7 @@
     folder: '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
     back: '<path d="M21 5H9l-6 7 6 7h12z"/><path d="m12 9 6 6M18 9l-6 6"/>',
     download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
   };
   const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
   document.querySelectorAll('[data-ic]').forEach(el => { el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)); });
@@ -212,7 +213,8 @@
     'cart-inc': v => { addToCart(v, true); openCart(); },
     'cart-dec': v => { ui.cart[v]--; if (ui.cart[v] <= 0) delete ui.cart[v]; renderPOS(); Object.keys(ui.cart).length ? openCart() : closeSheet(); },
     'cart-clear': () => { ui.cart = {}; closeSheet(); renderPOS(); },
-    checkout: openCheckout,
+    checkout: () => openCheckout(),
+    voice: openVoice,
     // Inventario
     'inv-filter': v => { ui.invFilter = v; renderInventory(); },
     'toggle-group': v => { ui.invClosed[v] = !ui.invClosed[v]; renderInventory(); },
@@ -546,7 +548,8 @@
     }
     view.innerHTML = `
       <h1>Vender</h1>
-      <div class="muted" style="margin-bottom:12px">Toca un producto para sumarlo a la canasta.</div>
+      <div class="muted" style="margin-bottom:12px">Toca un producto para sumarlo a la canasta, o díctala.</div>
+      <button class="btn ghost block voz-btn" data-action="voice">${ic('mic')} Dictar venta <span class="badge neutral">Nuevo</span></button>
       <div class="search">${ic('search', 'sm')}<input id="posQ" class="input" placeholder="Buscar producto o marca" value="${esc(ui.posQuery)}" aria-label="Buscar producto"></div>
       <div class="chips">${['Todas', ...allCats].map(c => `<button class="chip ${ui.posCat === c ? 'on' : ''}" data-action="pos-cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       ${ui.posCat === 'Gaseosas' && brands.length > 1 ? `<div class="chips">${['Todas', ...brands].map(b => `<button class="chip ${ui.posBrand === b ? 'on' : ''}" data-action="pos-brand" data-v="${esc(b)}">${b === 'Todas' ? 'Todas las marcas' : esc(b)}</button>`).join('')}</div>` : ''}
@@ -575,9 +578,10 @@
       <div class="spacer"></div>
       <div class="grid2"><button class="btn light" data-action="cart-clear">Vaciar</button><button class="btn" data-action="checkout">Cobrar</button></div>`);
   }
-  function openCheckout() {
+  // pre: { metodo, cliente } cuando la venta viene dictada por voz
+  function openCheckout(pre = {}) {
     const total = cartTotal();
-    let method = 'efectivo';
+    let method = METHODS[pre.metodo] ? pre.metodo : 'efectivo';
     sheet('Cobrar', `
       <div class="total-box"><div class="muted">Total a cobrar</div><div class="amt num">${money(total)}</div></div>
       <div class="pay-methods" role="radiogroup" aria-label="Método de pago">
@@ -610,6 +614,7 @@
       }
       body.querySelectorAll('.pay').forEach(b => b.onclick = () => { method = b.dataset.m; paint(); });
       paint();
+      if (method === 'fiado' && pre.cliente) $('#cust').value = pre.cliente;
       $('#btnConfirm').onclick = () => {
         if (method === 'fiado' && !$('#cust').value.trim()) { $('#cust').focus(); toast('Escribe el nombre para el cuaderno de fiados'); return; }
         const items = Object.entries(ui.cart).map(([pid, qty]) => { const p = prod(pid); return { pid, qty, price: p.price, cost: p.cost }; });
@@ -623,6 +628,104 @@
           S.sales = S.sales.filter(x => x !== sale); items.forEach(it => { prod(it.pid).stock += it.qty; }); save(); render();
         });
       };
+    });
+  }
+
+  // ---------- Venta por voz ----------
+  // Solo escucha mientras el bodeguero aprieta el botón. El texto lo interpreta src/ui/voz.js
+  // dentro del celular; el bodeguero revisa la canasta antes de cobrar.
+  function openVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const desde = Date.now() - 30 * 86400000;
+    const populares = {};
+    S.sales.filter(s => !s.voided && s.ts >= desde).forEach(s => s.items.forEach(i => { populares[i.pid] = (populares[i.pid] || 0) + i.qty; }));
+    let rec = null, oyendo = false, res = null;
+
+    sheet('Dictar venta', `
+      <div class="voz">
+        ${SR ? `<button id="vzMic" class="mic" aria-label="Apretar para hablar">${ic('mic')}</button>
+        <div id="vzEstado" class="muted">Aprieta el micrófono y di la venta.</div>`
+        : `<div class="muted">Este navegador no reconoce la voz. Escribe la venta como la dirías.</div>`}
+        <div class="voz-ej">Por ejemplo: <b>“dos Inca Kola de litro y un sol de pan, Yape”</b></div>
+        <div id="vzTexto" class="voz-texto" hidden></div>
+      </div>
+      <div class="row" style="gap:8px;margin-top:12px">
+        <input id="vzIn" class="input" placeholder="O escríbela aquí" aria-label="Escribir la venta" ${SR ? '' : 'autofocus'}>
+        <button id="vzOk" class="btn sm" style="min-height:48px">Listo</button>
+      </div>
+      <div id="vzRes"></div>
+      ${SR ? `<p class="small muted" style="margin-top:14px">Solo escucha mientras aprietas el botón. Para pasar la voz a texto, el navegador usa su servicio de voz (en Android, el de Google). La app no guarda el audio.</p>` : ''}`, body => {
+      const estado = t => { const e = $('#vzEstado'); if (e) e.textContent = t; };
+      const mostrarTexto = t => { const e = $('#vzTexto'); e.hidden = !t; e.textContent = t ? `“${t}”` : ''; };
+
+      function entender(textos) {
+        res = window.CaseritoVoz.mejorDe(textos.filter(Boolean), S.products, { populares });
+        mostrarTexto(res.texto);
+        pintar();
+      }
+      $('#vzOk').onclick = () => { const t = $('#vzIn').value.trim(); if (t) entender([t]); };
+      $('#vzIn').onkeydown = e => { if (e.key === 'Enter') $('#vzOk').click(); };
+
+      if (SR) {
+        const mic = $('#vzMic');
+        mic.onclick = () => {
+          if (oyendo) { rec.stop(); return; }
+          rec = new SR();
+          rec.lang = 'es-PE'; rec.interimResults = true; rec.maxAlternatives = 4; rec.continuous = false;
+          rec.onstart = () => { oyendo = true; mic.classList.add('on'); estado('Te escucho… di la venta'); };
+          rec.onresult = e => {
+            const r = e.results[e.results.length - 1];
+            mostrarTexto(r[0].transcript);
+            if (r.isFinal) entender([...r].map(a => a.transcript));
+          };
+          rec.onerror = e => {
+            estado(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Permite el micrófono para dictar (o escribe la venta).'
+              : e.error === 'no-speech' ? 'No te escuché. Aprieta y habla cerca del celular.'
+              : e.error === 'network' ? 'Sin internet no se puede dictar. Escribe la venta.' : 'No se pudo escuchar. Intenta de nuevo.');
+          };
+          rec.onend = () => { oyendo = false; mic.classList.remove('on'); if (!res) estado('Aprieta el micrófono y di la venta.'); else estado('Revisa la venta. Puedes volver a dictar.'); };
+          try { rec.start(); } catch (err) { estado('No se pudo usar el micrófono.'); }
+        };
+      }
+
+      function pintar() {
+        const box = $('#vzRes');
+        if (!res) { box.innerHTML = ''; return; }
+        const total = res.items.reduce((s, it) => s + it.qty * prod(it.pid).price, 0);
+        const filas = res.items.map((it, i) => {
+          const p = prod(it.pid);
+          const opciones = [it.pid, ...it.alternativas];
+          const sel = it.dudoso && opciones.length > 1
+            ? `<select class="input voz-sel" data-i="${i}" aria-label="Cambiar producto">${opciones.map(id => { const o = prod(id); return `<option value="${id}" ${id === it.pid ? 'selected' : ''}>${esc(fullName(o))} · ${money(o.price)}</option>`; }).join('')}</select>`
+            : '';
+          const poco = it.qty > p.stock ? `<div class="small" style="color:var(--bad)">Solo quedan ${p.stock}</div>` : '';
+          return `<div class="li">${pimg(p)}<div class="main"><div class="name">${esc(fullName(p))}</div>
+            <div class="meta num">${money(p.price)} c/u · ${money(p.price * it.qty)}${it.dudoso ? ' · <b style="color:var(--warn)">¿este?</b>' : ''}</div>${sel}${poco}</div>
+            <div class="qtyctl"><button data-q="${i}" data-d="-1" aria-label="Quitar uno">${ic('minus', 'xs')}</button><span class="num">${it.qty}</span><button data-q="${i}" data-d="1" aria-label="Agregar uno">${ic('plus', 'xs')}</button></div></div>`;
+        }).join('');
+        const pago = res.metodo ? `${METHODS[res.metodo].badge} ${METHODS[res.metodo].n}${res.cliente ? ' · ' + esc(res.cliente) : ''}` : 'Lo eliges al cobrar';
+        box.innerHTML = `
+          ${res.items.length ? `<div class="subgroup-h" style="margin-top:16px">Entendí esto</div><div class="list">${filas}</div>` : `<div class="empty" style="margin-top:12px">No reconocí ningún producto de tu lista.</div>`}
+          ${res.noEntendi.length ? `<div class="alert-row" style="cursor:default;margin-top:8px"><span class="ai warn">${ic('help', 'sm')}</span><span class="t"><b>No entendí: ${res.noEntendi.map(x => `“${esc(x)}”`).join(', ')}</b><span>Agrégalo tocando el producto en la pantalla Vender.</span></span></div>` : ''}
+          ${res.items.length ? `<div class="result-box"><div class="rb-row"><span>Pago</span><span>${pago}</span></div><div class="rb-row"><span>Total</span><span class="rb-big num">${money(total)}</span></div></div>
+          <div class="grid2" style="margin-top:12px"><button id="vzCart" class="btn light">A la canasta</button><button id="vzPay" class="btn">Cobrar ${money(total)}</button></div>` : ''}`;
+        box.querySelectorAll('.voz-sel').forEach(s => s.onchange = () => { const it = res.items[+s.dataset.i]; const viejo = it.pid; it.pid = s.value; it.alternativas = [viejo, ...it.alternativas.filter(x => x !== s.value)]; it.dudoso = false; pintar(); });
+        box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const it = res.items[+b.dataset.q]; it.qty += +b.dataset.d; if (it.qty <= 0) res.items.splice(+b.dataset.q, 1); pintar(); });
+        const pasar = () => {
+          let recortado = null;
+          for (const it of res.items) {
+            const p = prod(it.pid);
+            const q = Math.min(it.qty + (ui.cart[it.pid] || 0), p.stock);
+            if (q < it.qty + (ui.cart[it.pid] || 0)) recortado = p;
+            if (q > 0) ui.cart[it.pid] = q;
+          }
+          if (recortado) toast(`Solo quedan ${recortado.stock} de ${esc(fullName(recortado))}`);
+          return Object.keys(ui.cart).length > 0;
+        };
+        const c = $('#vzCart'), pay = $('#vzPay');
+        if (c) c.onclick = () => { if (rec && oyendo) rec.stop(); pasar(); closeSheet(); renderPOS(); };
+        if (pay) pay.onclick = () => { if (rec && oyendo) rec.stop(); if (pasar()) { renderPOS(); openCheckout({ metodo: res.metodo, cliente: res.cliente }); } };
+      }
     });
   }
 
