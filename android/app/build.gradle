@@ -14,7 +14,7 @@ android {
         applicationId "pe.caserito.app"
         minSdkVersion rootProject.ext.minSdkVersion
         // GitHub Actions pone la versión desde el tag (v0.1.0 → 0.1.0) y el número de build
-        versionCode (System.getenv("CASERITO_VERSION_CODE") ?: "1") as Integer
+        versionCode Integer.parseInt(System.getenv("CASERITO_VERSION_CODE") ?: "1")
         versionName System.getenv("CASERITO_VERSION") ?: "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
