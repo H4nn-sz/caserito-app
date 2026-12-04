@@ -2,22 +2,31 @@
 
 Fotos referenciales usadas en el prototipo. Las marcas pertenecen a sus dueños; aquí solo se muestran para identificar el producto que vende la bodega.
 
+## Inca Kola — fotos de catálogo de supermercados (uso provisional)
+Fotos de producto publicadas por Plaza Vea y Wong/Metro (Cencosud), recortadas a PNG/WebP transparente con `tools/fotos/procesar.py`.
+**Tienen derechos de sus dueños**: se usan solo en este prototipo no comercial y se reemplazarán por fotos propias (ver `docs/fotos/guia-fotos.md`).
+
+| Archivo (.png / .webp) | Fuente | Código de barras |
+|---|---|---|
+| inca-kola-lata-355 | Wong | 499860 |
+| inca-kola-500 | Plaza Vea | — |
+| inca-kola-600 | Plaza Vea | 7750182006088 |
+| inca-kola-1l | Plaza Vea | 7750182003339 |
+| inca-kola-1-5l | Wong | 7750236016711 |
+| inca-kola-2-25l | Plaza Vea | 7750236000246 |
+| inca-kola-2-5l | Plaza Vea | 7750182007474 |
+| inca-kola-3l | Plaza Vea | 7750182001243 |
+| inca-kola-sin-azucar-500 | Plaza Vea | 7750182003322 |
+| inca-kola-sin-azucar-600 | Plaza Vea | 7750182007412 |
+| inca-kola-sin-azucar-1l | Wong | 7750182005463 |
+| inca-kola-sin-azucar-1-5l | Plaza Vea | 7750182001809 |
+| inca-kola-sin-azucar-2-25l | Wong | 7750182003933 |
+
 ## Open Food Facts — licencia CC BY-SA 3.0
 Fotos de la base colaborativa https://world.openfoodfacts.org (página de cada producto por su código de barras):
 
 | Archivo | Código de barras |
 |---|---|
-| inca-kola-lata.jpg | 04998606 |
-| inca-kola-mini.jpg | 7750182006149 |
-| inca-kola-vidrio-300.jpg | 7750236000239 |
-| inca-kola-500.jpg | 7750236173896 |
-| inca-kola-600.jpg | 7750182006088 |
-| inca-kola-1l.jpg | 7750182005739 |
-| inca-kola-15l.jpg | 7750182005814 |
-| inca-kola-225l.jpg | 7750236000246 |
-| inca-kola-3l.jpg | 7750182001243 |
-| inca-kola-sa-500.jpg | 7750182003322 |
-| inca-kola-sa-15l.jpg | 7750182001809 |
 | coca-cola-sa-300.jpg | 7750182003827 |
 | coca-cola-500.jpg | 7750182155656 |
 | coca-cola-1l.jpg | 5449000131881 |

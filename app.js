@@ -56,6 +56,9 @@
         const d = JSON.parse(raw);
         // Datos de demo antiguos (sin catálogo de gaseosas) → reemplazar por la demo nueva
         if (!d.demo && d.products.some(p => p.name === 'Gaseosa amarilla 500 ml')) return window.CASERITO_DEMO();
+        // Las fotos del catálogo se renuevan solas (salvo las que el bodeguero tomó con su cámara)
+        const CAT = window.CASERITO_CATALOGO || [];
+        d.products.forEach(p => { const c = p.sku && CAT.find(x => x.sku === p.sku); if (c && !String(p.img || '').startsWith('data:')) p.img = c.img; });
         return d;
       }
     } catch (e) {}
