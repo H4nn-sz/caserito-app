@@ -2,20 +2,22 @@
    Precios referenciales de bodega en Lima; cada bodega los ajusta.
    ref: true = la foto es de otra presentación de la misma marca. */
 (function () {
-  const I = f => 'img/productos/' + f + '.jpg';
+  const I = f => 'img/productos/' + (f.includes('.') ? f : f + '.jpg');
   // [sku, marca, nombre, tamaño, envase, costo, precio, foto, código de barras, ref]
   const L = [
-    ['ik-lata', 'Inca Kola', 'Inca Kola lata', '355 ml', 'Lata', 2.30, 3.00, 'inca-kola-lata', '', false],
-    ['ik-237', 'Inca Kola', 'Inca Kola mini', '237 ml', 'Botella', 0.85, 1.20, 'inca-kola-mini', '7750182006149', false],
-    ['ik-300v', 'Inca Kola', 'Inca Kola vidrio', '300 ml', 'Vidrio retornable', 1.10, 1.50, 'inca-kola-vidrio-300', '7750236000239', false],
-    ['ik-500', 'Inca Kola', 'Inca Kola personal', '500 ml', 'Botella', 2.00, 2.50, 'inca-kola-500', '7750236173896', false],
-    ['ik-600', 'Inca Kola', 'Inca Kola', '600 ml', 'Botella', 2.30, 3.00, 'inca-kola-600', '7750182006088', false],
-    ['ik-1l', 'Inca Kola', 'Inca Kola', '1 L', 'Botella', 3.60, 4.50, 'inca-kola-1l', '7750182005739', false],
-    ['ik-15l', 'Inca Kola', 'Inca Kola', '1.5 L', 'Botella', 5.00, 6.00, 'inca-kola-15l', '7750182005814', false],
-    ['ik-225l', 'Inca Kola', 'Inca Kola', '2.25 L', 'Botella', 6.70, 8.00, 'inca-kola-225l', '7750236000246', false],
-    ['ik-3l', 'Inca Kola', 'Inca Kola', '3 L', 'Botella', 8.80, 10.50, 'inca-kola-3l', '7750182001243', false],
-    ['iksa-500', 'Inca Kola', 'Inca Kola Sin Azúcar', '500 ml', 'Botella', 2.00, 2.50, 'inca-kola-sa-500', '7750182003322', false],
-    ['iksa-15l', 'Inca Kola', 'Inca Kola Sin Azúcar', '1.5 L', 'Botella', 5.00, 6.00, 'inca-kola-sa-15l', '7750182001809', false],
+    ['ik-lata', 'Inca Kola', 'Inca Kola lata', '355 ml', 'Lata', 2.30, 3.00, 'inca-kola-lata-355.webp', '49000009866', false],
+    ['ik-500', 'Inca Kola', 'Inca Kola personal', '500 ml', 'Botella', 2.00, 2.50, 'inca-kola-500.webp', '', false],
+    ['ik-600', 'Inca Kola', 'Inca Kola personal', '600 ml', 'Botella', 2.30, 3.00, 'inca-kola-600.webp', '7750182006088', false],
+    ['ik-1l', 'Inca Kola', 'Inca Kola', '1 L', 'Botella', 3.60, 4.50, 'inca-kola-1l.webp', '7750182003339', false],
+    ['ik-15l', 'Inca Kola', 'Inca Kola', '1.5 L', 'Botella', 5.00, 6.00, 'inca-kola-1-5l.webp', '7750236016711', false],
+    ['ik-225l', 'Inca Kola', 'Inca Kola', '2.25 L', 'Botella', 6.70, 8.00, 'inca-kola-2-25l.webp', '7750236000246', false],
+    ['ik-25l', 'Inca Kola', 'Inca Kola', '2.5 L', 'Botella', 7.30, 8.80, 'inca-kola-2-5l.webp', '7750182007474', false],
+    ['ik-3l', 'Inca Kola', 'Inca Kola', '3 L', 'Botella', 8.80, 10.50, 'inca-kola-3l.webp', '7750182001243', false],
+    ['iksa-500', 'Inca Kola', 'Inca Kola Sin Azúcar', '500 ml', 'Botella', 2.00, 2.50, 'inca-kola-sin-azucar-500.webp', '7750182003322', false],
+    ['iksa-600', 'Inca Kola', 'Inca Kola Sin Azúcar', '600 ml', 'Botella', 2.30, 3.00, 'inca-kola-sin-azucar-600.webp', '7750182007412', false],
+    ['iksa-1l', 'Inca Kola', 'Inca Kola Sin Azúcar', '1 L', 'Botella', 3.60, 4.50, 'inca-kola-sin-azucar-1l.webp', '7750182005463', false],
+    ['iksa-15l', 'Inca Kola', 'Inca Kola Sin Azúcar', '1.5 L', 'Botella', 5.00, 6.00, 'inca-kola-sin-azucar-1-5l.webp', '7750182001809', false],
+    ['iksa-225l', 'Inca Kola', 'Inca Kola Sin Azúcar', '2.25 L', 'Botella', 6.70, 8.00, 'inca-kola-sin-azucar-2-25l.webp', '7750182003933', false],
 
     ['cc-lata', 'Coca-Cola', 'Coca-Cola lata', '355 ml', 'Lata', 2.30, 3.00, 'coca-cola-lata', '', true],
     ['cc-500', 'Coca-Cola', 'Coca-Cola personal', '500 ml', 'Botella', 2.00, 2.50, 'coca-cola-500', '7750182155656', false],

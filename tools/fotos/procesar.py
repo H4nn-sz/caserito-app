@@ -29,6 +29,27 @@ def recortar_producto(im: Image.Image, umbral: int = 16) -> Image.Image:
     return im.crop(caja) if caja else im
 
 
+def solo_objeto_principal(im: Image.Image) -> Image.Image:
+    """Deja solo la mancha más grande (el producto): borra textos, franjas o sombras sueltas."""
+    try:
+        import numpy as np
+        from scipy import ndimage
+    except ImportError:
+        return im
+    a = np.array(im.getchannel('A'))
+    etiquetas, n = ndimage.label(a > 24)
+    if n <= 1:
+        return im
+    tamanos = ndimage.sum(np.ones_like(a), etiquetas, index=range(1, n + 1))
+    principal = int(np.argmax(tamanos)) + 1
+    # conserva también piezas grandes pegadas al producto (p. ej. la tapa separada por un brillo)
+    grandes = [i + 1 for i, t in enumerate(tamanos) if t >= tamanos[principal - 1] * 0.08]
+    mascara = np.isin(etiquetas, grandes)
+    a[~mascara] = 0
+    im.putalpha(Image.fromarray(a))
+    return im
+
+
 def limpiar_alfa(im: Image.Image) -> Image.Image:
     """Quita halos y puntitos sueltos del borde sin endurecerlo."""
     a = im.getchannel('A')
@@ -58,7 +79,7 @@ def procesar(ruta: Path, salida: Path, sesion, bordes_suaves: bool) -> None:
         alpha_matting_foreground_threshold=240, alpha_matting_background_threshold=20,
         alpha_matting_erode_size=8,
     ).convert('RGBA')
-    producto = limpiar_alfa(recortar_producto(sin_fondo))
+    producto = limpiar_alfa(recortar_producto(solo_objeto_principal(sin_fondo)))
     # Un toque de nitidez para que se vea limpio al achicarse
     rgb = producto.convert('RGB').filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
     rgb.putalpha(producto.getchannel('A'))
