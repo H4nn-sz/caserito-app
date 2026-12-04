@@ -20,7 +20,7 @@ Destino (fase 1): SQLite en el celular con las mismas entidades, más sincroniza
 ```js
 {
   version: 2,              // sube cuando cambia el esquema (requiere migración)
-  demo?: 2,                // solo en datos de demostración: qué versión de la demo generó data.js
+  demo?: 3,                // solo en datos de demostración: qué versión de la demo generó data.js (3 = gaseosas verificadas en tiendas)
   shopName: "Bodega Doña Rosa",
   mode: "simple" | "completo",
   products: Producto[],

@@ -78,7 +78,7 @@ test('carga: funciona con la demo real de data.js', () => {
   assert.ok(r.profit > 0);
   const guardado = JSON.parse(storage.getItem('caserito_v1'));
   assert.equal(guardado.version, 2);
-  assert.equal(guardado.demo, 2); // la marca de la demo se conserva
+  assert.equal(guardado.demo, 3); // la marca de la demo se conserva
   assert.ok(guardado.sales.every(s => s.voided === false));
   // Las gaseosas del catálogo pasan con sus campos y se pueden volver a guardar tal cual.
   const gaseosas = datos.listarProductos({ categoria: 'Gaseosas' });

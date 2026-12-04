@@ -30,12 +30,15 @@
   ];
 
   // Gaseosas que la bodega de demo tiene a la venta: [sku del catálogo, stock, mínimo, popularidad]
+  // Solo presentaciones que existen en tiendas del Perú (ver docs/catalogo/README.md).
   const SODAS = [
     ['ik-500', 34, 12, 9], ['ik-600', 18, 8, 5], ['ik-1l', 10, 6, 4], ['ik-15l', 9, 6, 5], ['ik-3l', 4, 4, 3],
-    ['ik-lata', 12, 6, 2], ['iksa-500', 8, 6, 2], ['cc-500', 28, 12, 7], ['cc-600', 14, 8, 4], ['cc-1l', 7, 6, 3],
-    ['cc-15l', 6, 6, 4], ['cc-3l', 3, 4, 3], ['ccsa-500', 10, 6, 2], ['cc-lata', 12, 6, 2], ['sp-500', 15, 8, 3],
-    ['sp-3l', 4, 3, 1], ['pp-500', 12, 8, 2], ['pp-3l', 3, 3, 1], ['7up-500', 10, 6, 2], ['7up-3l', 2, 3, 1],
-    ['fk-500', 8, 6, 2], ['big-400', 20, 10, 3],
+    ['iksa-500', 8, 6, 2], ['cc-500', 28, 12, 7], ['cc-600', 14, 8, 4], ['cc-1l', 7, 6, 3], ['cc-15l', 6, 6, 4],
+    ['cc-3l', 3, 4, 3], ['ccsa-500', 10, 6, 2], ['sp-500', 15, 8, 3], ['sp-3l', 4, 3, 1],
+    ['fanta-naranja-500-ml', 10, 6, 2], ['fk-500', 8, 6, 2], ['pepsi-450-ml', 12, 8, 2], ['pp-3l', 3, 3, 1],
+    ['7up-450-ml', 10, 6, 2], ['7up-3l', 2, 3, 1], ['gb-450', 12, 6, 2], ['concordia-pina-450-ml', 8, 6, 1],
+    ['kola-real-pina-400-ml', 15, 8, 2], ['big-400', 20, 10, 3], ['big-cola-3-03-l', 4, 3, 1],
+    ['oro-3-03-l', 3, 3, 1], ['hey-fit-golden-fizz-600-ml', 6, 4, 1],
   ];
 
   function rng(seed) {
@@ -124,7 +127,7 @@
       add(20, 'Internet / recarga', 60);
     }
     return {
-      version: 1, demo: 2,
+      version: 1, demo: 3,
       shopName: 'Bodega Doña Rosa',
       mode: 'simple',
       products: products.map(({ pop, ...p }) => p),

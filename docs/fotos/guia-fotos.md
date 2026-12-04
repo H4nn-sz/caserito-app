@@ -61,7 +61,7 @@ python -m venv .venv-fotos
 .venv-fotos/Scripts/python tools/fotos/procesar.py
 ```
 
-El resultado queda en `img/productos/`: un `.png` de 800 px (original transparente) y un `.webp` de 400 px (el que usa la app).
+El resultado queda en `img/productos/`: un `.webp` de 400 px (el que usa la app, se sube al repo) y un `.png` de 800 px transparente (copia de trabajo, no se sube: está en `.gitignore`).
 La primera vez se descargan unos 180 MB del modelo que quita el fondo.
 
 ## Derechos
