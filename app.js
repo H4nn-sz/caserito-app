@@ -632,31 +632,45 @@
   }
 
   // ---------- Venta por voz ----------
-  // Solo escucha mientras el bodeguero aprieta el botón. El texto lo interpreta src/ui/voz.js
-  // dentro del celular; el bodeguero revisa la canasta antes de cobrar.
+  // Solo escucha mientras el bodeguero lo pide. Reconocedor principal: Whisper small dentro del celular
+  // (src/ui/whisper.js, el mismo de Orb). Mientras no se baje, se usa el dictado del navegador.
+  // El texto lo interpreta src/ui/voz.js; el bodeguero revisa la canasta antes de cobrar.
   function openVoice() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const W = window.CaseritoWhisper && window.CaseritoWhisper.soportado() ? window.CaseritoWhisper : null;
+    const conWhisper = () => !!(W && W.descargado());
     const desde = Date.now() - 30 * 86400000;
     const populares = {};
     S.sales.filter(s => !s.voided && s.ts >= desde).forEach(s => s.items.forEach(i => { populares[i.pid] = (populares[i.pid] || 0) + i.qty; }));
-    let rec = null, oyendo = false, res = null;
+    let rec = null, oyendo = false, res = null, ocupado = false;
+    const hayMic = !!(W || SR);
+    const notaPrivacidad = () => conWhisper()
+      ? 'Tu voz se convierte en texto dentro del celular: no sale a internet ni se guarda. Solo escucha mientras el micrófono está rojo.'
+      : 'Solo escucha mientras aprietas el botón. Por ahora el navegador usa su servicio de voz (en Android, el de Google). La app no guarda el audio.';
 
     sheet('Dictar venta', `
       <div class="voz">
-        ${SR ? `<button id="vzMic" class="mic" aria-label="Apretar para hablar">${ic('mic')}</button>
+        ${hayMic ? `<button id="vzMic" class="mic" aria-label="Apretar para hablar">${ic('mic')}</button>
         <div id="vzEstado" class="muted">Aprieta el micrófono y di la venta.</div>`
         : `<div class="muted">Este navegador no reconoce la voz. Escribe la venta como la dirías.</div>`}
         <div class="voz-ej">Por ejemplo: <b>“dos Inca Kola de litro y un sol de pan, Yape”</b></div>
         <div id="vzTexto" class="voz-texto" hidden></div>
       </div>
+      ${W && !W.descargado() ? `<div id="vzBaja" class="voz-baja">
+        <b>Mejor reconocimiento de voz</b>
+        <span>Entiende mejor los nombres de tus productos, también con ruido, y funciona sin internet. Se baja una sola vez (unos <b class="vz-mb">${W.conf().mb}</b> MB): mejor con wifi.<span class="vz-lento" ${W.conf().rapido ? 'hidden' : ''}> En este celular puede tardar varios segundos en entender cada venta.</span></span>
+        <div class="voz-barra" hidden><i></i></div>
+        <button id="vzBajar" class="btn light block">Bajar reconocedor de voz</button>
+      </div>` : ''}
       <div class="row" style="gap:8px;margin-top:12px">
-        <input id="vzIn" class="input" placeholder="O escríbela aquí" aria-label="Escribir la venta" ${SR ? '' : 'autofocus'}>
+        <input id="vzIn" class="input" placeholder="O escríbela aquí" aria-label="Escribir la venta" ${hayMic ? '' : 'autofocus'}>
         <button id="vzOk" class="btn sm" style="min-height:48px">Listo</button>
       </div>
       <div id="vzRes"></div>
-      ${SR ? `<p class="small muted" style="margin-top:14px">Solo escucha mientras aprietas el botón. Para pasar la voz a texto, el navegador usa su servicio de voz (en Android, el de Google). La app no guarda el audio.</p>` : ''}`, body => {
+      ${hayMic ? `<p id="vzPriv" class="small muted" style="margin-top:14px">${notaPrivacidad()}</p>` : ''}`, body => {
       const estado = t => { const e = $('#vzEstado'); if (e) e.textContent = t; };
       const mostrarTexto = t => { const e = $('#vzTexto'); e.hidden = !t; e.textContent = t ? `“${t}”` : ''; };
+      const enHoja = () => document.body.contains(body);
 
       function entender(textos) {
         res = window.CaseritoVoz.mejorDe(textos.filter(Boolean), S.products, { populares });
@@ -665,28 +679,83 @@
       }
       $('#vzOk').onclick = () => { const t = $('#vzIn').value.trim(); if (t) entender([t]); };
       $('#vzIn').onkeydown = e => { if (e.key === 'Enter') $('#vzOk').click(); };
+      if (!hayMic) return pintar();
+      const mic = $('#vzMic');
 
-      if (SR) {
-        const mic = $('#vzMic');
-        mic.onclick = () => {
-          if (oyendo) { rec.stop(); return; }
-          rec = new SR();
-          rec.lang = 'es-PE'; rec.interimResults = true; rec.maxAlternatives = 4; rec.continuous = false;
-          rec.onstart = () => { oyendo = true; mic.classList.add('on'); estado('Te escucho… di la venta'); };
-          rec.onresult = e => {
-            const r = e.results[e.results.length - 1];
-            mostrarTexto(r[0].transcript);
-            if (r.isFinal) entender([...r].map(a => a.transcript));
-          };
-          rec.onerror = e => {
-            estado(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Permite el micrófono para dictar (o escribe la venta).'
-              : e.error === 'no-speech' ? 'No te escuché. Aprieta y habla cerca del celular.'
-              : e.error === 'network' ? 'Sin internet no se puede dictar. Escribe la venta.' : 'No se pudo escuchar. Intenta de nuevo.');
-          };
-          rec.onend = () => { oyendo = false; mic.classList.remove('on'); if (!res) estado('Aprieta el micrófono y di la venta.'); else estado('Revisa la venta. Puedes volver a dictar.'); };
-          try { rec.start(); } catch (err) { estado('No se pudo usar el micrófono.'); }
-        };
+      // Descarga del modelo de Whisper
+      const baja = $('#vzBaja');
+      if (baja) W.listaConf.then(c => { if (!enHoja()) return; baja.querySelector('.vz-mb').textContent = c.mb; baja.querySelector('.vz-lento').hidden = c.rapido; });
+      if (baja) $('#vzBajar').onclick = () => {
+        const boton = $('#vzBajar'), barra = baja.querySelector('.voz-barra'), relleno = barra.querySelector('i');
+        boton.disabled = true; boton.textContent = 'Bajando…'; barra.hidden = false;
+        const archivos = {};
+        W.cargar(m => {
+          if (!enHoja()) return;
+          if (m.tipo === 'progreso' && m.total) {
+            archivos[m.archivo] = [m.cargado, m.total];
+            const v = Object.values(archivos), hecho = v.reduce((a, x) => a + x[0], 0), total = Math.max(v.reduce((a, x) => a + x[1], 0), W.conf().mb * 1e6);
+            relleno.style.width = Math.min(100, hecho / total * 100).toFixed(0) + '%';
+            boton.textContent = `Bajando… ${Math.round(hecho / 1e6)} de ${Math.round(total / 1e6)} MB`;
+          } else if (m.tipo === 'listo') {
+            baja.remove(); $('#vzPriv').textContent = notaPrivacidad();
+            toast('Listo: ahora la voz se entiende dentro de tu celular');
+          } else if (m.tipo === 'error') {
+            boton.disabled = false; boton.textContent = 'No se pudo bajar. Reintentar'; barra.hidden = true;
+          }
+        });
+      };
+      else if (conWhisper()) W.cargar();      // abre el modelo mientras el bodeguero habla
+
+      async function dictarConWhisper() {
+        if (ocupado) return;
+        if (oyendo) {                          // segundo toque: terminó de hablar
+          oyendo = false; ocupado = true; mic.classList.remove('on'); mic.disabled = true;
+          estado('Entendiendo… unos segundos');
+          try {
+            const audio = await rec.detener();
+            if (!W.hayVoz(audio)) { estado('No te escuché. Aprieta y habla cerca del celular.'); return; }
+            const t0 = Date.now();
+            const { texto } = await W.transcribir(audio, W.armarPrompt(S.products, populares));
+            if (!enHoja() || rec.cancelado) return;
+            if (!texto) { estado('No te entendí. Intenta de nuevo, más cerca del celular.'); return; }
+            entender([texto]);
+            estado(`Revisa la venta (${((Date.now() - t0) / 1000).toFixed(1)} s). Puedes volver a dictar.`);
+          } catch (err) {
+            estado('No se pudo entender. Intenta de nuevo o escribe la venta.');
+          } finally { ocupado = false; mic.disabled = false; }
+          return;
+        }
+        try {
+          const g = await W.grabar();
+          rec = { detener: g.detener, cancelado: false, stop() { this.cancelado = true; oyendo = false; g.detener().catch(() => {}); } };
+          oyendo = true; mic.classList.add('on'); estado('Te escucho… toca otra vez cuando termines');
+          g.terminado.then(() => { if (oyendo && enHoja()) dictarConWhisper(); });   // tope de 15 s
+        } catch (err) {
+          estado(err && err.name === 'NotAllowedError' ? 'Permite el micrófono para dictar (o escribe la venta).' : 'No se pudo usar el micrófono.');
+        }
       }
+
+      function dictarConNavegador() {
+        if (!SR) { estado('Primero baja el reconocedor de voz, o escribe la venta.'); return; }
+        if (oyendo) { rec.stop(); return; }
+        rec = new SR();
+        rec.lang = 'es-PE'; rec.interimResults = true; rec.maxAlternatives = 4; rec.continuous = false;
+        rec.onstart = () => { oyendo = true; mic.classList.add('on'); estado('Te escucho… di la venta'); };
+        rec.onresult = e => {
+          const r = e.results[e.results.length - 1];
+          mostrarTexto(r[0].transcript);
+          if (r.isFinal) entender([...r].map(a => a.transcript));
+        };
+        rec.onerror = e => {
+          estado(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Permite el micrófono para dictar (o escribe la venta).'
+            : e.error === 'no-speech' ? 'No te escuché. Aprieta y habla cerca del celular.'
+            : e.error === 'network' ? 'Sin internet no se puede dictar. Escribe la venta.' : 'No se pudo escuchar. Intenta de nuevo.');
+        };
+        rec.onend = () => { oyendo = false; mic.classList.remove('on'); estado(res ? 'Revisa la venta. Puedes volver a dictar.' : 'Aprieta el micrófono y di la venta.'); };
+        try { rec.start(); } catch (err) { estado('No se pudo usar el micrófono.'); }
+      }
+
+      mic.onclick = () => (conWhisper() ? dictarConWhisper() : dictarConNavegador());
 
       function pintar() {
         const box = $('#vzRes');
