@@ -54,7 +54,7 @@
   // ---------- Pago y cliente ----------
   const PAGOS = [
     ['fiado', /\b(?:fiado|fiao|fiamelo|me lo fias|apuntame(?:lo)?|apuntalo|anotame(?:lo)?|anotalo|a cuenta|al cuaderno)\b/],
-    ['yape', /\b(?:por |con )?(?:yape|yapea|yapeo|yapeado|yapear|yapee)\b/],
+    ['yape', /\b(?:por |con )?(?:yape|yap|yapea|yapeo|yapeado|yapear|yapee)\b/],
     ['plin', /\b(?:por |con )?(?:plin|plinea|plineo)\b/],
     ['efectivo', /\b(?:en |con )?(?:efectivo|cash|al contado|sencillo|en billete|en monedas)\b/],
   ];
@@ -95,6 +95,10 @@
     cervezas: 'cerveza', caramelo: 'caramelos', velas: 'velas', vela: 'velas', papitas: 'papitas', papita: 'papitas',
     lata: 'lata', latita: 'lata', latas: 'lata', zero: 'sin azucar', light: 'sin azucar', diet: 'sin azucar',
     lechita: 'leche', tarro: 'tarro', aceitito: 'aceite', azuquitar: 'azucar', azucarcita: 'azucar', arrocito: 'arroz',
+    // Lo que el reconocedor de voz escribe mal (visto en pruebas con Chrome y Whisper)
+    'unica cola': 'inca kola', 'unica kola': 'inca kola', 'inca cola': 'inca kola', 'enca cola': 'inca kola', 'inka cola': 'inca kola',
+    unica: 'inca', enca: 'inca', pinsen: 'pilsen', pilsner: 'pilsen', esprite: 'sprite', esprit: 'sprite', esprait: 'sprite',
+    vincola: 'big cola', bigcola: 'big cola', 'vig cola': 'big cola', 'bic cola': 'big cola', guarana: 'guarana',
   };
   const SIN_MARCA = new Set(['ml', 'g', 'l', 'kg', 'unidad', 'paquete', 'bolsa', 'x2']);
 
@@ -218,7 +222,9 @@
     const populares = opciones.populares || {};
     const maxPop = Math.max(0, ...Object.values(populares));
     // "7 Up" lleva un número en el nombre: se une antes de leer cantidades
-    let t = norm(texto).replace(/\b(?:7|siete|seven)\s*-?\s*up\b/g, '7up');
+    let t = norm(texto).replace(/\b(?:7|siete|seven)\s*-?\s*up\b/g, '7up')
+      // Whisper pone puntos y signos: se vuelven pausas (sin tocar decimales como 1.5)
+      .replace(/(?<!\d)\.|\.(?!\d)/g, ',').replace(/[¿?¡!;:]/g, ',');
     t = tamanos(t);
     const pc = pagoYCliente(t);
     t = pc.t;

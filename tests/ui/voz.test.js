@@ -52,6 +52,7 @@ test('7 Up no se confunde con 7 unidades', () => {
 test('método de pago y cliente del fiado', () => {
   assert.equal(leer('dos cervezas plin').metodo, 'plin');
   assert.equal(leer('una coca de litro, Yape').metodo, 'yape');
+  assert.equal(leer('2 Inca Kola de litro y un Sol de pan, YAP').metodo, 'yape');
   assert.equal(leer('tres Pepsi 450 en efectivo').metodo, 'efectivo');
   const f = leer('un kilo de arroz, fiado a la señora Carmen');
   assert.equal(f.metodo, 'fiado');
@@ -73,6 +74,25 @@ test('lo que no conoce lo devuelve aparte, sin inventar', () => {
   assert.deepEqual(r.lista, ['2 × Cerveza 630 ml']);
   assert.deepEqual(r.noEntendi, ['un chupetin']);
   assert.deepEqual(leer('').items, []);
+});
+
+test('lo que el reconocedor escribe mal: "única cola" es Inca Kola, no Coca-Cola', () => {
+  assert.deepEqual(leer('única cola de litro').lista, ['1 × Inca Kola 1 L']);
+  assert.deepEqual(leer('Una Inca cola de Litro.').lista, ['1 × Inca Kola 1 L']);
+  assert.deepEqual(leer('Una esprité de medio litro').lista, ['1 × Sprite 500 ml']);
+});
+
+test('textos reales que devolvió Whisper small con la lista de productos', () => {
+  const a = leer('Dos Inca Kola de litro y un sol de pan, Yape.');
+  assert.deepEqual(a.lista, ['2 × Inca Kola 1 L', '5 × Pan francés (unidad)']);
+  assert.equal(a.metodo, 'yape');
+  const b = leer('Tres Pinsen y una Coca-Cola de tres litros, fiado a la señora Carmen.');
+  // la demo no tiene Pilsen (solo "Cerveza 630 ml"): no se adivina, se avisa aparte
+  assert.deepEqual(b.lista, ['1 × Coca-Cola 3 L']);
+  assert.deepEqual(b.noEntendi, ['tres pinsen']);
+  assert.equal(b.cliente, 'Sra. Carmen');
+  assert.deepEqual(leer('Una Sprite de medio litro y media docena de huevos, Plin.').lista, ['1 × Sprite 500 ml', '6 × Huevo (unidad)']);
+  assert.deepEqual(leer('1 Kg de arroz y una Big Cola de 3 litros.').lista, ['1 × Arroz extra 1 kg', '1 × Big Cola 3.03 L']);
 });
 
 test('mejorDe elige la versión del reconocedor que mejor se entiende', () => {

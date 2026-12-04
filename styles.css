@@ -313,3 +313,8 @@ input[type=range] { width: 100%; accent-color: var(--brand); }
 .voz-texto { margin-top: 10px; padding: 10px 12px; background: var(--brand-50); border-radius: 10px; font-size: 15px; text-align: left; }
 .voz-sel { margin-top: 6px; min-height: 40px; font-size: 13px; padding: 6px 8px; width: 100%; }
 @media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } }
+.mic:disabled { opacity: .6; cursor: progress; }
+.voz-baja { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 8px; font-size: 14px; }
+.voz-baja span { color: var(--ink-2); font-size: 13px; }
+.voz-barra { height: 8px; border-radius: 4px; background: var(--brand-50); overflow: hidden; }
+.voz-barra i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .3s; }
