@@ -1,0 +1,20 @@
+:root{--verde:#05603A;--verde-osc:#043F27;--amarillo:#F5B400;--crema:#FFF8EA;--papel:#FFFDF7;--tinta:#14201A;--gris:#4C5A52;--tomate:#D9481F;--linea:#EADFC6;--yape:#742284;--plin:#00A3B4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--crema);color:var(--tinta);font:400 17px/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,76px);font-weight:800}
+h2{font-size:clamp(30px,4.5vw,48px);font-weight:800}
+h3{font-size:22px;font-weight:700}
+p{margin:0 0 1em}
+a{color:var(--verde)}
+img{max-width:100%}
+:focus-visible{outline:3px solid var(--tomate);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;font-weight:700;text-decoration:none;background:var(--verde);color:#fff;border:0}
+.btn:hover{background:var(--verde-osc)}
+.btn.sec{background:transparent;color:var(--verde);border:1.5px solid #CFE3D7}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:22px;padding:24px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.toldo{height:28px;background:radial-gradient(circle at 24px 0,var(--amarillo) 23px,transparent 24px) 0 0/96px 28px repeat-x,radial-gradient(circle at 24px 0,var(--tomate) 23px,transparent 24px) 48px 0/96px 28px repeat-x}
