@@ -15,7 +15,7 @@ import org.json.JSONObject;
 final class Pagos {
 
     private static final String PREFS = "caserito_pagos";
-    private static final int MAXIMO = 30;
+    private static final int MAXIMO = 500; // un día movido completo, para el cuadre
 
     private static TextToSpeech voz;
     private static boolean vozLista;
@@ -32,7 +32,14 @@ final class Pagos {
     }
 
     static void activar(Context c, boolean si) {
-        prefs(c).edit().putBoolean("activado", si).apply();
+        SharedPreferences.Editor e = prefs(c).edit().putBoolean("activado", si);
+        if (si && !activado(c)) e.putLong("desde", System.currentTimeMillis());
+        e.apply();
+    }
+
+    /** Desde cuándo están activados los avisos: el cuadre no juzga ventas anteriores. */
+    static long desde(Context c) {
+        return prefs(c).getLong("desde", 0);
     }
 
     static JSONArray lista(Context c, String clave) {

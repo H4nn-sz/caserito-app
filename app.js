@@ -228,6 +228,7 @@
     'void-sale': v => voidSale(v),
     scan: v => openScanner(v || 'vender'),
     'aviso-pagos': () => openAvisoPagos(),
+    cuadre: v => openCuadre(+v || 0),
     'wa-sale': v => { const s = S.sales.find(x => x.id === v); if (s) abrirWhatsApp(textoNotaVenta(s)); },
     'wa-fiado': v => openRecordarDeuda(v),
     'sale-detail': v => openSaleDetail(v),
@@ -312,6 +313,7 @@
         <button data-action="fiados"><span class="qi">${ic('book')}</span>Fiados</button>
       </div>
       ${low.length ? `<button class="alert-row" data-action="low-stock"><span class="ai bad">${ic('alert', 'sm')}</span><span class="t"><b>${low.length} productos por acabarse</b><span>${esc(low.slice(0, 2).map(fullName).join(', '))}${low.length > 2 ? '…' : ''}</span></span>${ic('chev', 'sm')}</button>` : ''}
+      ${window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos ? `<button class="alert-row" data-action="cuadre"><span class="ai brand">${ic('phone', 'sm')}</span><span class="t"><b>Cuadre de Yape y Plin</b><span>Compara tus ventas con los pagos que llegaron</span></span>${ic('chev', 'sm')}</button>` : ''}
       ${fiadoL.length ? `<button class="alert-row" data-action="fiados"><span class="ai warn">${ic('book', 'sm')}</span><span class="t"><b>Te deben ${amt(money(fiado))}</b><span>${new Set(fiadoL.map(s => s.customer)).size} vecinos con fiado pendiente</span></span>${ic('chev', 'sm')}</button>` : ''}
       ${tip ? `<button class="alert-row" data-action="goto" data-v="ia"><span class="ai brand">${ic('spark', 'sm')}</span><span class="t"><b>Consejo del día</b><span>${tip.replace(/<[^>]+>/g, '')}</span></span>${ic('chev', 'sm')}</button>` : ''}
       <div class="sec-title"><h3>Movimientos</h3><button class="link" data-action="mode" data-v="completo">Ver reportes ${ic('chev', 'xs')}</button></div>
@@ -1379,6 +1381,8 @@
           <p class="small muted">En la lista, activa <b>Caserito: avisar pagos</b>. Si Android dice “ajuste restringido”: Ajustes del celular → Apps → Caserito → menú ⋮ → <b>Permitir ajustes restringidos</b>, y vuelve a intentarlo.</p>` : ''}
         <div class="spacer"></div>
         <button id="avProbar" class="btn ghost block">Probar la voz</button>
+        <div class="spacer"></div>
+        <button class="btn light block" data-action="cuadre">${ic('check', 'sm')} Cuadre de Yape y Plin del día</button>
         ${(e.pagos || []).length ? `<div class="sec-title"><h3>Últimos pagos avisados</h3></div><div class="list">${e.pagos.map(p => `<div class="li"><div class="main"><div class="name">${esc(p.nombre)}</div><div class="meta">${esc(p.billetera)} · ${dateStr(p.ts)} ${timeStr(p.ts)}${p.codigo ? ' · código ' + esc(p.codigo) : ''}</div></div><div class="end num">${money(p.monto)}</div></div>`).join('')}</div>` : ''}
         ${(e.dudosos || []).length ? `<div class="sec-title"><h3>Avisos que no entendí (no se anunciaron)</h3></div><div class="list">${e.dudosos.slice(0, 5).map(d => `<div class="li"><div class="main"><div class="meta">${dateStr(d.ts)} ${timeStr(d.ts)}</div><div class="small">${esc(d.texto)}</div></div></div>`).join('')}</div>` : ''}
         <p class="small muted" style="margin-top:14px">Caserito solo lee los avisos de Yape y de BBVA (Plin); ignora los demás. Se guardan en tu celular y no se envían a ningún lado. El aviso ayuda, pero ante cualquier duda <b>revisa el movimiento en tu Yape</b>.</p>`, () => {
@@ -1396,6 +1400,35 @@
       });
     };
     pintar(await P.estado());
+  }
+
+  // ---------- Cuadre del día: ventas anotadas como Yape/Plin contra los avisos que llegaron ----------
+  // atras: 0 = hoy, 1 = ayer
+  async function openCuadre(atras = 0) {
+    const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos;
+    if (!P) return openAvisoPagos();
+    const e = await P.estado();
+    const desde = dayStart() - atras * DAY;
+    const r = window.CaseritoCuadre.cuadrar(S.sales, e.pagos || [], { desde, hasta: desde + DAY, vigiladoDesde: e.desde || 0 });
+    const filaVenta = v => `<button class="li" data-action="sale-detail" data-v="${v.id}"><div class="main"><div class="name">Venta de las ${timeStr(v.ts)}</div><div class="meta">Anotada como ${METHODS[v.method].n}</div></div><div class="end num">${money(v.total)}</div></button>`;
+    const filaPago = p => `<div class="li"><div class="main"><div class="name">${esc(p.nombre)}</div><div class="meta">${esc(p.billetera)} · ${timeStr(p.ts)}</div></div><div class="end num">${money(p.monto)}</div></div>`;
+    const grupo = (titulo, ayuda, filas) => filas.length ? `<div class="sec-title"><h3>${titulo} (${filas.length})</h3></div>${ayuda ? `<div class="small muted">${ayuda}</div>` : ''}<div class="list">${filas.join('')}</div>` : '';
+    const nada = !r.ok.length && !r.sinPago.length && !r.sinVenta.length && !r.sinComprobar.length;
+    const dudosos = (e.dudosos || []).filter(d => d.ts >= desde && d.ts < desde + DAY).length;
+    sheet('Cuadre de Yape y Plin', `
+      <div class="chips">${['Hoy', 'Ayer'].map((t, i) => `<button class="chip ${atras === i ? 'on' : ''}" data-action="cuadre" data-v="${i}">${t}</button>`).join('')}</div>
+      ${e.activado && e.permiso ? '' : `<div class="alert-row" style="cursor:default"><span class="ai warn">${ic('help', 'sm')}</span><span class="t"><b>Los avisos no están activos</b><span>Sin ellos no llegan pagos nuevos al cuadre.</span></span></div>
+        <button class="btn block" data-action="aviso-pagos">Revisar avisos</button>`}
+      <div class="result-box"><div class="rb-row"><span>Anotado como Yape/Plin</span><b class="num">${money(r.totales.anotado)}</b></div>
+        <div class="rb-row"><span>Avisos que llegaron</span><b class="num">${money(r.totales.llegado)}</b></div>
+        <div class="rb-row"><span>Ventas confirmadas</span><b class="num up">${money(r.totales.confirmado)}</b></div></div>
+      ${nada ? '<div class="empty">No hay ventas ni pagos por Yape o Plin ese día.</div>' : ''}
+      ${!nada && !r.sinPago.length && !r.sinVenta.length && !r.sinComprobar.length ? `<div class="empty"><span class="circ in">${ic('check')}</span>Todo cuadra</div>` : ''}
+      ${grupo('Ventas sin aviso de pago', 'Revisa en tu Yape o Plin si la plata llegó.', r.sinPago.map(filaVenta))}
+      ${grupo('Pagos sin venta anotada', 'Puede ser una venta que faltó anotar, el pago de un fiado o algo personal.', r.sinVenta.map(filaPago))}
+      ${grupo('Confirmadas', '', r.ok.map(x => `<div class="li"><div class="main"><div class="name">${esc(x.pago.nombre)}</div><div class="meta">${esc(x.pago.billetera)} · venta de las ${timeStr(x.venta.ts)}</div></div><div class="end num up">${money(x.venta.total)}</div></div>`))}
+      ${grupo('Sin comprobar', 'Son de antes de activar los avisos.', r.sinComprobar.map(filaVenta))}
+      <p class="small muted" style="margin-top:14px">Es una ayuda, no un estado de cuenta: si el celular cerró Caserito, quitaste el permiso o el Plin es de un banco distinto de BBVA, el aviso no se registra.${dudosos ? ` Ese día hubo ${dudosos} aviso(s) que no entendí.` : ''}</p>`);
   }
 
   function openSettings() {

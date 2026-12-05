@@ -8,6 +8,12 @@
 - La parte nativa (`AvisoPagosService`) lee solo las notificaciones de Yape (`com.bcp.innovacxion.yapeapp`) y BBVA (`com.bbva.nxt_peru`) y habla con la voz del celular, aun con Caserito cerrado.
 - No usa ninguna API de Yape (no es una integración oficial) ni envía datos fuera del celular.
 
+## Cuadre del día
+Compara las ventas anotadas como Yape/Plin con los avisos recibidos (hoy o ayer), con `src/ui/cuadre.js`.
+Empareja por billetera, monto exacto y hasta 30 minutos de diferencia; cada pago sirve para una sola venta.
+Muestra: ventas sin aviso, pagos sin venta, confirmadas y ventas anteriores a activar los avisos.
+No cambia ninguna venta: el bodeguero revisa y decide.
+
 ## Reglas contra errores
 - Solo se anuncia si el texto dice claramente que **te** pagaron y el monto no es ambiguo (`ParserPago`).
 - Pedidos de cobro, pagos que tú hiciste y publicidad no se anuncian.

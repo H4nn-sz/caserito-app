@@ -20,6 +20,7 @@ public class PagosPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("activado", Pagos.activado(getContext()));
         r.put("permiso", permiso);
+        r.put("desde", Pagos.desde(getContext()));
         r.put("pagos", Pagos.lista(getContext(), "pagos"));
         r.put("dudosos", Pagos.lista(getContext(), "dudosos"));
         call.resolve(r);
