@@ -227,6 +227,7 @@
     'low-stock': () => { ui.invFilter = 'Por acabarse'; go('inventario'); },
     'void-sale': v => voidSale(v),
     scan: v => openScanner(v || 'vender'),
+    'aviso-pagos': () => openAvisoPagos(),
     'wa-sale': v => { const s = S.sales.find(x => x.id === v); if (s) abrirWhatsApp(textoNotaVenta(s)); },
     'wa-fiado': v => openRecordarDeuda(v),
     'sale-detail': v => openSaleDetail(v),
@@ -1361,10 +1362,48 @@
       </ol>
       <p class="muted small">Tus datos se guardan solo en este celular (prototipo).</p>`);
   }
+  // ---------- Aviso de pagos Yape/Plin (docs/specs/aviso-pagos.md) ----------
+  // Solo existe en la app Android: la parte nativa lee la notificación y habla, aun con Caserito cerrado.
+  async function openAvisoPagos() {
+    const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos;
+    if (!P) {
+      sheet('Avisar pagos', `<div class="empty"><span class="circ">${ic('phone')}</span>Esto solo funciona en la <b>app de Android</b> (APK).<br>La página web y el iPhone no pueden leer los avisos de Yape.</div>`);
+      return;
+    }
+    const pintar = e => {
+      const listo = e.activado && e.permiso;
+      sheet('Avisar pagos', `
+        <div class="alert-row" style="cursor:default"><span class="ai ${listo ? 'brand' : 'warn'}">${ic(listo ? 'check' : 'help', 'sm')}</span><span class="t"><b>${listo ? 'Activado' : e.activado ? 'Falta el permiso de Android' : 'Desactivado'}</b><span>${listo ? 'Cuando te yapeen, el celular lo dirá en voz alta. Ej.: “Giancarlo te yapeó 20 soles”.' : 'El celular puede decir en voz alta quién te pagó y cuánto.'}</span></span></div>
+        <button id="avOn" class="btn ${e.activado ? 'light' : ''} block">${e.activado ? 'Desactivar' : 'Activar avisos'}</button>
+        ${e.activado && !e.permiso ? `<div class="spacer"></div><button id="avPer" class="btn block">Dar permiso en Android</button>
+          <p class="small muted">En la lista, activa <b>Caserito: avisar pagos</b>. Si Android dice “ajuste restringido”: Ajustes del celular → Apps → Caserito → menú ⋮ → <b>Permitir ajustes restringidos</b>, y vuelve a intentarlo.</p>` : ''}
+        <div class="spacer"></div>
+        <button id="avProbar" class="btn ghost block">Probar la voz</button>
+        ${(e.pagos || []).length ? `<div class="sec-title"><h3>Últimos pagos avisados</h3></div><div class="list">${e.pagos.map(p => `<div class="li"><div class="main"><div class="name">${esc(p.nombre)}</div><div class="meta">${esc(p.billetera)} · ${dateStr(p.ts)} ${timeStr(p.ts)}${p.codigo ? ' · código ' + esc(p.codigo) : ''}</div></div><div class="end num">${money(p.monto)}</div></div>`).join('')}</div>` : ''}
+        ${(e.dudosos || []).length ? `<div class="sec-title"><h3>Avisos que no entendí (no se anunciaron)</h3></div><div class="list">${e.dudosos.slice(0, 5).map(d => `<div class="li"><div class="main"><div class="meta">${dateStr(d.ts)} ${timeStr(d.ts)}</div><div class="small">${esc(d.texto)}</div></div></div>`).join('')}</div>` : ''}
+        <p class="small muted" style="margin-top:14px">Caserito solo lee los avisos de Yape y de BBVA (Plin); ignora los demás. Se guardan en tu celular y no se envían a ningún lado. El aviso ayuda, pero ante cualquier duda <b>revisa el movimiento en tu Yape</b>.</p>`, () => {
+        $('#avOn').onclick = async () => {
+          const nuevo = await P.activar({ activado: !e.activado });
+          pintar(nuevo);
+          toast(nuevo.activado ? 'Avisos activados' : 'Avisos desactivados', async () => pintar(await P.activar({ activado: e.activado })));
+        };
+        const per = $('#avPer'); if (per) per.onclick = () => P.pedirPermiso();
+        $('#avProbar').onclick = () => P.probar();
+        // Al volver de los ajustes de Android se actualiza el estado
+        const volver = async () => { if (!document.hidden) pintar(await P.estado()); };
+        document.addEventListener('visibilitychange', volver);
+        alCerrarHoja = () => document.removeEventListener('visibilitychange', volver);
+      });
+    };
+    pintar(await P.estado());
+  }
+
   function openSettings() {
     sheet('Ajustes', `
       <div class="field"><label for="stN">Nombre de tu bodega</label><input id="stN" class="input" value="${esc(S.shopName)}"></div>
       <button id="stSave" class="btn block">Guardar</button>
+      <div class="spacer"></div>
+      <button class="btn light block" data-action="aviso-pagos">${ic('phone', 'sm')} Avisar pagos Yape/Plin en voz alta</button>
       <div class="spacer"></div>
       <button id="stExp" class="btn light block">${ic('download', 'sm')} Descargar copia de seguridad</button>
       <div class="spacer"></div>

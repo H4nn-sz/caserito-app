@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Clases propias (el puente con la pantalla se llama por nombre)
+-keep class pe.caserito.app.** { *; }

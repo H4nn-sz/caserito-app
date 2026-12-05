@@ -41,6 +41,12 @@ jobs:
       - name: Copiar la web dentro del proyecto Android
         run: npm run apk:preparar
 
+      - name: Pruebas de Android (lector de pagos)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:testDebugUnitTest
+
       - name: Versión
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; else V="0.0.0-prueba.${GITHUB_RUN_NUMBER}"; fi
