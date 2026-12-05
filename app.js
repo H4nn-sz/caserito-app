@@ -39,6 +39,7 @@
     camera: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
     tag: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
     send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+    scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M17 8v8"/>',
     store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/>',
     folder: '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
     back: '<path d="M21 5H9l-6 7 6 7h12z"/><path d="m12 9 6 6M18 9l-6 6"/>',
@@ -159,17 +160,38 @@
 
   // ---------- Aviso con deshacer ----------
   let toastTimer;
-  function toast(msg, undo) {
+  // extra: { label, fn } para una segunda acción (ej. "WhatsApp" después de vender)
+  function toast(msg, undo, extra) {
     const t = $('#toast');
-    t.innerHTML = `<span>${msg}</span>${undo ? '<button data-undo>Deshacer</button>' : ''}`;
+    t.innerHTML = `<span>${msg}</span>${extra ? `<button data-extra>${esc(extra.label)}</button>` : ''}${undo ? '<button data-undo>Deshacer</button>' : ''}`;
     t.hidden = false;
     if (undo) t.querySelector('[data-undo]').onclick = () => { undo(); t.hidden = true; };
+    if (extra) t.querySelector('[data-extra]').onclick = () => { t.hidden = true; extra.fn(); };
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, undo ? 6000 : 2600);
+    toastTimer = setTimeout(() => { t.hidden = true; }, undo || extra ? 6000 : 2600);
+  }
+
+  // ---------- WhatsApp (enlaces wa.me: no pasa por ningún servidor de Caserito) ----------
+  function abrirWhatsApp(texto) {
+    const url = 'https://wa.me/?text=' + encodeURIComponent(texto);
+    // En el APK, Android abre WhatsApp con el enlace; en la web, en otra pestaña
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) location.href = url;
+    else window.open(url, '_blank', 'noopener');
+  }
+  function textoNotaVenta(s) {
+    const f = new Date(s.ts);
+    const lineas = s.items.map(it => { const p = prod(it.pid) || { name: 'Producto' }; return `${it.qty} × ${fullName(p)}  ${money(it.qty * it.price)}`; });
+    return [`*${S.shopName}*`, `Nota de venta · ${f.toLocaleDateString('es-PE')} ${timeStr(s.ts)}`, '', ...lineas, '', `*Total: ${money(s.total)}*`,
+      s.method === 'fiado' ? `Fiado a ${s.customer}` : `Pagó con ${METHODS[s.method].n}`, '', '¡Gracias, caserito!',
+      '_No es boleta ni factura electrónica._'].join('\n');
   }
 
   // ---------- Hoja inferior ----------
+  // alCerrarHoja: lo que hay que apagar al salir de una hoja (ej. la cámara del escáner)
+  let alCerrarHoja = null;
+  function soltarHoja() { if (alCerrarHoja) { const f = alCerrarHoja; alCerrarHoja = null; f(); } }
   function sheet(title, html, onMount) {
+    soltarHoja();
     $('#sheetTitle').textContent = title;
     $('#sheetBody').innerHTML = html;
     $('#sheetWrap').hidden = false;
@@ -177,7 +199,7 @@
     if (onMount) onMount($('#sheetBody'));
     const f = $('#sheetBody').querySelector('[autofocus]'); if (f) setTimeout(() => f.focus(), 50);
   }
-  function closeSheet() { $('#sheetWrap').hidden = true; }
+  function closeSheet() { soltarHoja(); $('#sheetWrap').hidden = true; }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
   // ---------- Acciones ----------
@@ -204,6 +226,9 @@
     },
     'low-stock': () => { ui.invFilter = 'Por acabarse'; go('inventario'); },
     'void-sale': v => voidSale(v),
+    scan: v => openScanner(v || 'vender'),
+    'wa-sale': v => { const s = S.sales.find(x => x.id === v); if (s) abrirWhatsApp(textoNotaVenta(s)); },
+    'wa-fiado': v => openRecordarDeuda(v),
     'sale-detail': v => openSaleDetail(v),
     // Vender
     'pos-cat': v => { ui.posCat = v; ui.posBrand = 'Todas'; renderPOS(); },
@@ -474,6 +499,7 @@
       <div class="rb-row"><span>Ganancia</span><b class="num up">${money(s.items.reduce((a, it) => a + it.qty * (it.price - it.cost), 0))}</b></div>
       <div class="rb-row"><span>Pago</span><b>${m.n}${s.customer ? ' · ' + esc(s.customer) : ''}</b></div></div>
       <div class="spacer"></div>
+      ${s.voided ? '' : `<button class="btn light block" data-action="wa-sale" data-v="${s.id}" style="margin-bottom:10px">${ic('send', 'sm')} Enviar nota por WhatsApp</button>`}
       <button class="btn danger block" data-action="void-sale" data-v="${s.id}">${ic('trash', 'sm')} Anular venta (devuelve el stock)</button>`);
   }
   function voidSale(id) {
@@ -492,8 +518,25 @@
     sheet('Cuaderno de fiados', list.length ? Object.entries(byC).map(([c, arr]) => `
       <div class="card">
         <div class="row between"><b>${esc(c)}</b><b class="num">${money(arr.reduce((a, s) => a + s.total, 0))}</b></div>
+        <button class="btn sm light block" data-action="wa-fiado" data-v="${esc(c)}" style="margin:8px 0 4px">${ic('send', 'xs')} Recordar deuda por WhatsApp</button>
         ${arr.map(s => `<div class="li"><div class="main"><div class="meta">${dateStr(s.ts)} · ${timeStr(s.ts)}</div><div class="name num">${money(s.total)}</div></div><button class="btn sm ghost" data-action="pay-fiado" data-v="${s.id}">${ic('check', 'xs')} Ya pagó</button></div>`).join('')}
       </div>`).join('') : `<div class="empty"><span class="circ in">${ic('check')}</span>Nadie te debe nada</div>`);
+  }
+
+  // Mensaje amable para recordar un fiado; el bodeguero lo puede cambiar antes de mandarlo
+  function openRecordarDeuda(cliente) {
+    const arr = pendingFiado().filter(s => (s.customer || 'Sin nombre') === cliente).sort((a, b) => a.ts - b.ts);
+    if (!arr.length) return;
+    const total = arr.reduce((a, s) => a + s.total, 0);
+    const detalle = arr.map(s => `• ${new Date(s.ts).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })}: ${money(s.total)}`).join('\n');
+    const texto = `Hola, ${cliente}. Te saluda ${S.shopName}. Te escribo para recordarte que tienes ${money(total)} pendiente en el cuaderno:\n${detalle}\n\nCuando puedas, pasa nomás (también por Yape o Plin). ¡Gracias, caserito!`;
+    sheet('Recordar deuda', `
+      <div class="muted" style="margin-bottom:8px">Revisa el mensaje y cámbialo si quieres. Luego elige a ${esc(cliente)} en WhatsApp.</div>
+      <textarea id="waTxt" class="input" rows="9" aria-label="Mensaje" style="height:auto;line-height:1.4;padding:10px 12px">${esc(texto)}</textarea>
+      <div class="spacer"></div>
+      <button id="waGo" class="btn block">${ic('send', 'sm')} Abrir WhatsApp</button>`, () => {
+      $('#waGo').onclick = () => { const t = $('#waTxt').value.trim(); if (t) { abrirWhatsApp(t); closeSheet(); } };
+    });
   }
 
   // ---------- Gastos ----------
@@ -550,7 +593,8 @@
       <h1>Vender</h1>
       <div class="muted" style="margin-bottom:12px">Toca un producto para sumarlo a la canasta, o díctala.</div>
       <button class="btn ghost block voz-btn" data-action="voice">${ic('mic')} Dictar venta <span class="badge neutral">Nuevo</span></button>
-      <div class="search">${ic('search', 'sm')}<input id="posQ" class="input" placeholder="Buscar producto o marca" value="${esc(ui.posQuery)}" aria-label="Buscar producto"></div>
+      <div class="row" style="gap:8px;align-items:stretch"><div class="search" style="flex:1;margin:0">${ic('search', 'sm')}<input id="posQ" class="input" placeholder="Buscar producto o marca" value="${esc(ui.posQuery)}" aria-label="Buscar producto"></div>
+        <button class="btn light scan-btn" data-action="scan" data-v="vender" aria-label="Escanear código de barras">${ic('scan', 'sm')}</button></div>
       <div class="chips">${['Todas', ...allCats].map(c => `<button class="chip ${ui.posCat === c ? 'on' : ''}" data-action="pos-cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       ${ui.posCat === 'Gaseosas' && brands.length > 1 ? `<div class="chips">${['Todas', ...brands].map(b => `<button class="chip ${ui.posBrand === b ? 'on' : ''}" data-action="pos-brand" data-v="${esc(b)}">${b === 'Todas' ? 'Todas las marcas' : esc(b)}</button>`).join('')}</div>` : ''}
       ${grid || `<div class="empty"><span class="circ">${ic('search')}</span>No encontramos ese producto.<br><button class="btn sm ghost" data-action="add-menu" style="margin-top:10px">${ic('plus', 'xs')} Agregar producto</button></div>`}
@@ -626,7 +670,7 @@
         const lows = items.map(it => prod(it.pid)).filter(p => p.stock <= p.min);
         toast(`Venta de ${money(sale.total)} registrada${lows.length ? ` · ${esc(fullName(lows[0]))} por acabarse` : ''}`, () => {
           S.sales = S.sales.filter(x => x !== sale); items.forEach(it => { prod(it.pid).stock += it.qty; }); save(); render();
-        });
+        }, { label: 'WhatsApp', fn: () => abrirWhatsApp(textoNotaVenta(sale)) });
       };
     });
   }
@@ -801,6 +845,71 @@
   // =====================================================================
   // INVENTARIO (agrupado por categoría, personalizable)
   // =====================================================================
+  // ---------- Escanear código de barras (docs/specs/escaner.md) ----------
+  // modo 'vender': cada código suma 1 a la canasta · modo 'inventario': abre "Llegó mercadería"
+  async function openScanner(modo) {
+    const E = window.CaseritoEscaner;
+    const conCamara = E && await E.soportado();
+    const leidos = [];                         // en Vender: lo que se sumó en esta hoja
+    sheet('Escanear', `
+      ${conCamara ? `<div class="scan-cam"><video id="scV" aria-label="Cámara"></video><div class="scan-marco"></div></div>` : ''}
+      <div id="scEstado" class="muted" style="margin:10px 0;text-align:center">${conCamara ? 'Apunta al código de barras del producto.' : 'Este celular no lee códigos con la cámara. Escribe el código o usa un lector.'}</div>
+      <form id="scF" class="row" style="gap:8px">
+        <input id="scIn" class="input num" inputmode="numeric" placeholder="${conCamara ? '¿No lo lee? Escribe el código' : 'Código de barras'}" aria-label="Código de barras" autocomplete="off" ${conCamara ? '' : 'autofocus'}>
+        <button class="btn sm" style="min-height:48px">Buscar</button>
+      </form>
+      <div id="scRes"></div>`, async body => {
+      const estado = (t, cls) => { const e = $('#scEstado'); if (e) { e.textContent = t; e.className = cls || 'muted'; e.style.cssText = 'margin:10px 0;text-align:center'; } };
+      const enHoja = () => document.body.contains(body);
+      const pintar = () => {
+        if (modo !== 'vender' || !enHoja()) return;
+        const total = cartTotal();
+        $('#scRes').innerHTML = leidos.length ? `<div class="subgroup-h" style="margin-top:12px">En la canasta</div>
+          <div class="list">${Object.entries(ui.cart).map(([id, q]) => { const p = prod(id); return `<div class="li">${pimg(p)}<div class="main"><div class="name">${esc(fullName(p))}</div><div class="meta num">${q} × ${money(p.price)}</div></div><div class="end num">${money(q * p.price)}</div></div>`; }).join('')}</div>
+          <div class="grid2" style="margin-top:12px"><button class="btn light" id="scListo">Listo</button><button class="btn" id="scPay">Cobrar ${money(total)}</button></div>` : '';
+        const l = $('#scListo'), c = $('#scPay');
+        if (l) l.onclick = () => { closeSheet(); renderPOS(); };
+        if (c) c.onclick = () => { renderPOS(); openCheckout(); };
+      };
+      // Producto que no está en la lista: se busca en el catálogo de gaseosas; si no, se ofrece crearlo
+      const noEsta = codigo => {
+        const c = E.buscar(codigo, window.CASERITO_CATALOGO || []);
+        estado(`El código ${codigo} no está en tu lista.`, 'down');
+        $('#scRes').innerHTML = c ? `<div class="card" style="margin-top:10px"><div class="li" style="padding:0">${pimg(c)}<div class="main"><div class="name">${esc(c.name)} ${esc(c.size)}</div><div class="meta">${esc(c.envase || '')} · en súper ${money(c.price)}</div></div></div>
+            <button class="btn block" id="scAdd" style="margin-top:10px">${ic('plus', 'sm')} Agregar a mi lista</button></div>`
+          : `<button class="btn light block" id="scNew" style="margin-top:10px">${ic('plus', 'sm')} Crear producto con este código</button>`;
+        if (c) $('#scAdd').onclick = () => {
+          const p = { id: uid('p'), sku: c.sku, name: c.name, size: c.size, brand: c.brand, img: c.img, barcode: c.barcode, cat: 'Gaseosas', cost: c.cost, price: c.price, stock: 0, min: 6 };
+          S.products.push(p); save(); render();
+          toast(`${esc(fullName(p))} agregado`, () => { S.products = S.products.filter(z => z !== p); save(); render(); });
+          openMove(p.id, 'in');                // sin stock todavía: lo siguiente es registrar lo que llegó
+        };
+        else $('#scNew').onclick = () => openProductForm(null, codigo);
+      };
+      const leer = codigo => {
+        if (!enHoja()) return;
+        const p = E.buscar(codigo, S.products);
+        if (!p) return noEsta(codigo);
+        E.pitido();
+        if (modo === 'inventario') return openMove(p.id, 'in');
+        const antes = ui.cart[p.id] || 0;
+        addToCart(p.id, true);
+        if ((ui.cart[p.id] || 0) > antes) { leidos.push(p.id); estado(`+1 ${fullName(p)}`, 'up'); } else estado(p.stock <= 0 ? `${fullName(p)} está agotado` : `Solo quedan ${p.stock} de ${fullName(p)}`, 'down');
+        pintar();
+      };
+      $('#scF').onsubmit = e => { e.preventDefault(); const v = $('#scIn').value.trim(); if (v) { $('#scIn').value = ''; leer(E ? E.normalizar(v) : v); } };
+      if (conCamara) {
+        try {
+          const apagar = await E.abrir($('#scV'), leer);
+          if (enHoja()) alCerrarHoja = apagar; else apagar();
+        } catch (err) {
+          estado(err && err.name === 'NotAllowedError' ? 'Permite la cámara para escanear, o escribe el código.' : 'No se pudo abrir la cámara. Escribe el código.');
+          const cam = body.querySelector('.scan-cam'); if (cam) cam.remove();
+        }
+      }
+    });
+  }
+
   function renderInventory() {
     const q = ui.invQuery.toLowerCase();
     let list = S.products.filter(p => fullName(p).toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q));
@@ -844,6 +953,7 @@
       <div class="search">${ic('search', 'sm')}<input id="invQ" class="input" placeholder="Buscar producto o marca" value="${esc(ui.invQuery)}" aria-label="Buscar en inventario"></div>
       <div class="chips">
         ${['Todos', 'Por acabarse'].map(c => `<button class="chip ${ui.invFilter === c ? 'on' : ''}" data-action="inv-filter" data-v="${c}">${c}</button>`).join('')}
+        <button class="chip" data-action="scan" data-v="inventario">${ic('scan', 'xs')} Escanear</button>
         <button class="chip" data-action="catalog">${ic('grid', 'xs')} Catálogo de gaseosas</button>
         <button class="chip" data-action="categories">${ic('folder', 'xs')} Categorías</button>
       </div>
@@ -985,8 +1095,9 @@
       hint();
     });
   }
-  function openProductForm(id) {
-    const p = id ? prod(id) : { name: '', size: '', brand: '', cat: 'Abarrotes', cost: '', price: '', stock: '', min: 5, img: '' };
+  // codigo: para crear un producto desde el escáner con su código ya puesto
+  function openProductForm(id, codigo) {
+    const p = id ? prod(id) : { name: '', size: '', brand: '', cat: 'Abarrotes', cost: '', price: '', stock: '', min: 5, img: '', barcode: codigo || '' };
     const allCats = cats();
     sheet(id ? 'Editar producto' : 'Nuevo producto', `
       <form id="fProd">
@@ -998,6 +1109,7 @@
           <div class="field"><label for="pSz">Tamaño</label><input id="pSz" class="input" value="${esc(p.size || '')}" placeholder="Ej. 500 ml"></div>
           <div class="field"><label for="pB">Marca</label><input id="pB" class="input" value="${esc(p.brand || '')}" placeholder="Opcional"></div>
         </div>
+        <div class="field"><label for="pBar">Código de barras</label><input id="pBar" class="input num" inputmode="numeric" value="${esc(p.barcode || '')}" placeholder="Opcional"></div>
         <div class="field"><label for="pC">Categoría</label><input id="pC" class="input" list="catList" value="${esc(p.cat)}" placeholder="Elige o escribe una nueva"><datalist id="catList">${allCats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
         <div class="grid2">
           <div class="field"><label for="pCo">Costo (S/)</label><input id="pCo" class="input num" type="number" inputmode="decimal" step="0.01" min="0" required value="${p.cost}"></div>
@@ -1030,6 +1142,8 @@
         e.preventDefault();
         const data = { name: $('#pN').value.trim(), size: $('#pSz').value.trim(), brand: $('#pB').value.trim(), img, cat: $('#pC').value.trim() || 'Otros',
           cost: +$('#pCo').value, price: +$('#pPr').value, stock: Math.floor(+$('#pSt').value), min: Math.floor(+$('#pMi').value) };
+        const bar = $('#pBar').value.replace(/\D/g, '');
+        if (bar) data.barcode = bar; else delete p.barcode;
         if (id) Object.assign(p, data); else S.products.push({ id: uid('p'), ...data });
         try { save(); } catch (err) { toast('No hay espacio para la foto; prueba con una más pequeña'); return; }
         closeSheet(); render(); toast(id ? 'Producto actualizado' : `${esc(data.name)} agregado`);

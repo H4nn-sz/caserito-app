@@ -4,3 +4,5 @@ img/productos/*.png
 fotos-originales/tiendas/
 node_modules/
 www/
+playwright-report/
+test-results/

@@ -35,4 +35,7 @@
     <!-- Dictar venta: el micrófono solo se usa mientras el bodeguero aprieta el botón -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Escanear código de barras: la cámara solo se usa con la hoja Escanear abierta -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>
