@@ -1,5 +1,5 @@
 // Service worker: permite abrir la app sin internet una vez cargada.
-const CACHE = 'caserito-v7';
+const CACHE = 'caserito-v8';
 const FILES = ['./', 'index.html', 'styles.css', 'catalogo.js', 'data.js', 'src/ui/voz.js', 'src/ui/whisper.js', 'src/ui/whisper-worker.js', 'src/ui/escaner.js', 'app.js', 'manifest.json', 'icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 // Solo borra versiones viejas de la app: el modelo de voz (≈250 MB, caché "transformers-cache") se queda.

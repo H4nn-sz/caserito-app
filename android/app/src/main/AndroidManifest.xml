@@ -20,6 +20,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Aviso de pagos Yape/Plin: lo activa el bodeguero y Android pide su permiso aparte -->
+        <service
+            android:name=".AvisoPagosService"
+            android:label="Caserito: avisar pagos"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -38,4 +49,10 @@
     <!-- Escanear código de barras: la cámara solo se usa con la hoja Escanear abierta -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Para poder usar la voz del celular -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 </manifest>
