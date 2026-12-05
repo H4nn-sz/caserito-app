@@ -6,14 +6,16 @@
   "scripts": {
     "web": "node tools/apk/copiar-web.mjs",
     "apk:preparar": "node tools/apk/copiar-web.mjs && npx cap sync android",
-    "test": "node --test \"tests/datos/*.test.js\" tests/ui/voz.test.js"
+    "test:e2e": "playwright test",
+    "test": "node --test \"tests/datos/*.test.js\" \"tests/ui/*.test.js\""
   },
   "engines": {
     "node": ">=24"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^9.0.0"
+    "@capacitor/cli": "^9.0.0",
+    "@playwright/test": "^1.65.2"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",
