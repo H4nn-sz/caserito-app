@@ -39,10 +39,12 @@
     camera: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
     tag: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
     send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+    scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M17 8v8"/>',
     store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/>',
     folder: '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
     back: '<path d="M21 5H9l-6 7 6 7h12z"/><path d="m12 9 6 6M18 9l-6 6"/>',
     download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
   };
   const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
   document.querySelectorAll('[data-ic]').forEach(el => { el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)); });
@@ -158,17 +160,38 @@
 
   // ---------- Aviso con deshacer ----------
   let toastTimer;
-  function toast(msg, undo) {
+  // extra: { label, fn } para una segunda acción (ej. "WhatsApp" después de vender)
+  function toast(msg, undo, extra) {
     const t = $('#toast');
-    t.innerHTML = `<span>${msg}</span>${undo ? '<button data-undo>Deshacer</button>' : ''}`;
+    t.innerHTML = `<span>${msg}</span>${extra ? `<button data-extra>${esc(extra.label)}</button>` : ''}${undo ? '<button data-undo>Deshacer</button>' : ''}`;
     t.hidden = false;
     if (undo) t.querySelector('[data-undo]').onclick = () => { undo(); t.hidden = true; };
+    if (extra) t.querySelector('[data-extra]').onclick = () => { t.hidden = true; extra.fn(); };
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, undo ? 6000 : 2600);
+    toastTimer = setTimeout(() => { t.hidden = true; }, undo || extra ? 6000 : 2600);
+  }
+
+  // ---------- WhatsApp (enlaces wa.me: no pasa por ningún servidor de Caserito) ----------
+  function abrirWhatsApp(texto) {
+    const url = 'https://wa.me/?text=' + encodeURIComponent(texto);
+    // En el APK, Android abre WhatsApp con el enlace; en la web, en otra pestaña
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) location.href = url;
+    else window.open(url, '_blank', 'noopener');
+  }
+  function textoNotaVenta(s) {
+    const f = new Date(s.ts);
+    const lineas = s.items.map(it => { const p = prod(it.pid) || { name: 'Producto' }; return `${it.qty} × ${fullName(p)}  ${money(it.qty * it.price)}`; });
+    return [`*${S.shopName}*`, `Nota de venta · ${f.toLocaleDateString('es-PE')} ${timeStr(s.ts)}`, '', ...lineas, '', `*Total: ${money(s.total)}*`,
+      s.method === 'fiado' ? `Fiado a ${s.customer}` : `Pagó con ${METHODS[s.method].n}`, '', '¡Gracias, caserito!',
+      '_No es boleta ni factura electrónica._'].join('\n');
   }
 
   // ---------- Hoja inferior ----------
+  // alCerrarHoja: lo que hay que apagar al salir de una hoja (ej. la cámara del escáner)
+  let alCerrarHoja = null;
+  function soltarHoja() { if (alCerrarHoja) { const f = alCerrarHoja; alCerrarHoja = null; f(); } }
   function sheet(title, html, onMount) {
+    soltarHoja();
     $('#sheetTitle').textContent = title;
     $('#sheetBody').innerHTML = html;
     $('#sheetWrap').hidden = false;
@@ -176,7 +199,7 @@
     if (onMount) onMount($('#sheetBody'));
     const f = $('#sheetBody').querySelector('[autofocus]'); if (f) setTimeout(() => f.focus(), 50);
   }
-  function closeSheet() { $('#sheetWrap').hidden = true; }
+  function closeSheet() { soltarHoja(); $('#sheetWrap').hidden = true; }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
   // ---------- Acciones ----------
@@ -203,6 +226,11 @@
     },
     'low-stock': () => { ui.invFilter = 'Por acabarse'; go('inventario'); },
     'void-sale': v => voidSale(v),
+    scan: v => openScanner(v || 'vender'),
+    'aviso-pagos': () => openAvisoPagos(),
+    cuadre: v => openCuadre(+v || 0),
+    'wa-sale': v => { const s = S.sales.find(x => x.id === v); if (s) abrirWhatsApp(textoNotaVenta(s)); },
+    'wa-fiado': v => openRecordarDeuda(v),
     'sale-detail': v => openSaleDetail(v),
     // Vender
     'pos-cat': v => { ui.posCat = v; ui.posBrand = 'Todas'; renderPOS(); },
@@ -212,7 +240,8 @@
     'cart-inc': v => { addToCart(v, true); openCart(); },
     'cart-dec': v => { ui.cart[v]--; if (ui.cart[v] <= 0) delete ui.cart[v]; renderPOS(); Object.keys(ui.cart).length ? openCart() : closeSheet(); },
     'cart-clear': () => { ui.cart = {}; closeSheet(); renderPOS(); },
-    checkout: openCheckout,
+    checkout: () => openCheckout(),
+    voice: openVoice,
     // Inventario
     'inv-filter': v => { ui.invFilter = v; renderInventory(); },
     'toggle-group': v => { ui.invClosed[v] = !ui.invClosed[v]; renderInventory(); },
@@ -284,6 +313,7 @@
         <button data-action="fiados"><span class="qi">${ic('book')}</span>Fiados</button>
       </div>
       ${low.length ? `<button class="alert-row" data-action="low-stock"><span class="ai bad">${ic('alert', 'sm')}</span><span class="t"><b>${low.length} productos por acabarse</b><span>${esc(low.slice(0, 2).map(fullName).join(', '))}${low.length > 2 ? '…' : ''}</span></span>${ic('chev', 'sm')}</button>` : ''}
+      ${window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos ? `<button class="alert-row" data-action="cuadre"><span class="ai brand">${ic('phone', 'sm')}</span><span class="t"><b>Cuadre de Yape y Plin</b><span>Compara tus ventas con los pagos que llegaron</span></span>${ic('chev', 'sm')}</button>` : ''}
       ${fiadoL.length ? `<button class="alert-row" data-action="fiados"><span class="ai warn">${ic('book', 'sm')}</span><span class="t"><b>Te deben ${amt(money(fiado))}</b><span>${new Set(fiadoL.map(s => s.customer)).size} vecinos con fiado pendiente</span></span>${ic('chev', 'sm')}</button>` : ''}
       ${tip ? `<button class="alert-row" data-action="goto" data-v="ia"><span class="ai brand">${ic('spark', 'sm')}</span><span class="t"><b>Consejo del día</b><span>${tip.replace(/<[^>]+>/g, '')}</span></span>${ic('chev', 'sm')}</button>` : ''}
       <div class="sec-title"><h3>Movimientos</h3><button class="link" data-action="mode" data-v="completo">Ver reportes ${ic('chev', 'xs')}</button></div>
@@ -472,6 +502,7 @@
       <div class="rb-row"><span>Ganancia</span><b class="num up">${money(s.items.reduce((a, it) => a + it.qty * (it.price - it.cost), 0))}</b></div>
       <div class="rb-row"><span>Pago</span><b>${m.n}${s.customer ? ' · ' + esc(s.customer) : ''}</b></div></div>
       <div class="spacer"></div>
+      ${s.voided ? '' : `<button class="btn light block" data-action="wa-sale" data-v="${s.id}" style="margin-bottom:10px">${ic('send', 'sm')} Enviar nota por WhatsApp</button>`}
       <button class="btn danger block" data-action="void-sale" data-v="${s.id}">${ic('trash', 'sm')} Anular venta (devuelve el stock)</button>`);
   }
   function voidSale(id) {
@@ -490,8 +521,25 @@
     sheet('Cuaderno de fiados', list.length ? Object.entries(byC).map(([c, arr]) => `
       <div class="card">
         <div class="row between"><b>${esc(c)}</b><b class="num">${money(arr.reduce((a, s) => a + s.total, 0))}</b></div>
+        <button class="btn sm light block" data-action="wa-fiado" data-v="${esc(c)}" style="margin:8px 0 4px">${ic('send', 'xs')} Recordar deuda por WhatsApp</button>
         ${arr.map(s => `<div class="li"><div class="main"><div class="meta">${dateStr(s.ts)} · ${timeStr(s.ts)}</div><div class="name num">${money(s.total)}</div></div><button class="btn sm ghost" data-action="pay-fiado" data-v="${s.id}">${ic('check', 'xs')} Ya pagó</button></div>`).join('')}
       </div>`).join('') : `<div class="empty"><span class="circ in">${ic('check')}</span>Nadie te debe nada</div>`);
+  }
+
+  // Mensaje amable para recordar un fiado; el bodeguero lo puede cambiar antes de mandarlo
+  function openRecordarDeuda(cliente) {
+    const arr = pendingFiado().filter(s => (s.customer || 'Sin nombre') === cliente).sort((a, b) => a.ts - b.ts);
+    if (!arr.length) return;
+    const total = arr.reduce((a, s) => a + s.total, 0);
+    const detalle = arr.map(s => `• ${new Date(s.ts).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })}: ${money(s.total)}`).join('\n');
+    const texto = `Hola, ${cliente}. Te saluda ${S.shopName}. Te escribo para recordarte que tienes ${money(total)} pendiente en el cuaderno:\n${detalle}\n\nCuando puedas, pasa nomás (también por Yape o Plin). ¡Gracias, caserito!`;
+    sheet('Recordar deuda', `
+      <div class="muted" style="margin-bottom:8px">Revisa el mensaje y cámbialo si quieres. Luego elige a ${esc(cliente)} en WhatsApp.</div>
+      <textarea id="waTxt" class="input" rows="9" aria-label="Mensaje" style="height:auto;line-height:1.4;padding:10px 12px">${esc(texto)}</textarea>
+      <div class="spacer"></div>
+      <button id="waGo" class="btn block">${ic('send', 'sm')} Abrir WhatsApp</button>`, () => {
+      $('#waGo').onclick = () => { const t = $('#waTxt').value.trim(); if (t) { abrirWhatsApp(t); closeSheet(); } };
+    });
   }
 
   // ---------- Gastos ----------
@@ -546,8 +594,10 @@
     }
     view.innerHTML = `
       <h1>Vender</h1>
-      <div class="muted" style="margin-bottom:12px">Toca un producto para sumarlo a la canasta.</div>
-      <div class="search">${ic('search', 'sm')}<input id="posQ" class="input" placeholder="Buscar producto o marca" value="${esc(ui.posQuery)}" aria-label="Buscar producto"></div>
+      <div class="muted" style="margin-bottom:12px">Toca un producto para sumarlo a la canasta, o díctala.</div>
+      <button class="btn ghost block voz-btn" data-action="voice">${ic('mic')} Dictar venta <span class="badge neutral">Nuevo</span></button>
+      <div class="row" style="gap:8px;align-items:stretch"><div class="search" style="flex:1;margin:0">${ic('search', 'sm')}<input id="posQ" class="input" placeholder="Buscar producto o marca" value="${esc(ui.posQuery)}" aria-label="Buscar producto"></div>
+        <button class="btn light scan-btn" data-action="scan" data-v="vender" aria-label="Escanear código de barras">${ic('scan', 'sm')}</button></div>
       <div class="chips">${['Todas', ...allCats].map(c => `<button class="chip ${ui.posCat === c ? 'on' : ''}" data-action="pos-cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       ${ui.posCat === 'Gaseosas' && brands.length > 1 ? `<div class="chips">${['Todas', ...brands].map(b => `<button class="chip ${ui.posBrand === b ? 'on' : ''}" data-action="pos-brand" data-v="${esc(b)}">${b === 'Todas' ? 'Todas las marcas' : esc(b)}</button>`).join('')}</div>` : ''}
       ${grid || `<div class="empty"><span class="circ">${ic('search')}</span>No encontramos ese producto.<br><button class="btn sm ghost" data-action="add-menu" style="margin-top:10px">${ic('plus', 'xs')} Agregar producto</button></div>`}
@@ -575,9 +625,10 @@
       <div class="spacer"></div>
       <div class="grid2"><button class="btn light" data-action="cart-clear">Vaciar</button><button class="btn" data-action="checkout">Cobrar</button></div>`);
   }
-  function openCheckout() {
+  // pre: { metodo, cliente } cuando la venta viene dictada por voz
+  function openCheckout(pre = {}) {
     const total = cartTotal();
-    let method = 'efectivo';
+    let method = METHODS[pre.metodo] ? pre.metodo : 'efectivo';
     sheet('Cobrar', `
       <div class="total-box"><div class="muted">Total a cobrar</div><div class="amt num">${money(total)}</div></div>
       <div class="pay-methods" role="radiogroup" aria-label="Método de pago">
@@ -610,6 +661,7 @@
       }
       body.querySelectorAll('.pay').forEach(b => b.onclick = () => { method = b.dataset.m; paint(); });
       paint();
+      if (method === 'fiado' && pre.cliente) $('#cust').value = pre.cliente;
       $('#btnConfirm').onclick = () => {
         if (method === 'fiado' && !$('#cust').value.trim()) { $('#cust').focus(); toast('Escribe el nombre para el cuaderno de fiados'); return; }
         const items = Object.entries(ui.cart).map(([pid, qty]) => { const p = prod(pid); return { pid, qty, price: p.price, cost: p.cost }; });
@@ -621,14 +673,246 @@
         const lows = items.map(it => prod(it.pid)).filter(p => p.stock <= p.min);
         toast(`Venta de ${money(sale.total)} registrada${lows.length ? ` · ${esc(fullName(lows[0]))} por acabarse` : ''}`, () => {
           S.sales = S.sales.filter(x => x !== sale); items.forEach(it => { prod(it.pid).stock += it.qty; }); save(); render();
+        }, { label: 'WhatsApp', fn: () => abrirWhatsApp(textoNotaVenta(sale)) });
+      };
+    });
+  }
+
+  // ---------- Venta por voz ----------
+  // Solo escucha mientras el bodeguero lo pide. Reconocedor principal: Whisper small dentro del celular
+  // (src/ui/whisper.js, el mismo de Orb). Mientras no se baje, se usa el dictado del navegador.
+  // El texto lo interpreta src/ui/voz.js; el bodeguero revisa la canasta antes de cobrar.
+  function openVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const W = window.CaseritoWhisper && window.CaseritoWhisper.soportado() ? window.CaseritoWhisper : null;
+    const conWhisper = () => !!(W && W.descargado());
+    const desde = Date.now() - 30 * 86400000;
+    const populares = {};
+    S.sales.filter(s => !s.voided && s.ts >= desde).forEach(s => s.items.forEach(i => { populares[i.pid] = (populares[i.pid] || 0) + i.qty; }));
+    let rec = null, oyendo = false, res = null, ocupado = false;
+    const hayMic = !!(W || SR);
+    const notaPrivacidad = () => conWhisper()
+      ? 'Tu voz se convierte en texto dentro del celular: no sale a internet ni se guarda. Solo escucha mientras el micrófono está rojo.'
+      : 'Solo escucha mientras aprietas el botón. Por ahora el navegador usa su servicio de voz (en Android, el de Google). La app no guarda el audio.';
+
+    sheet('Dictar venta', `
+      <div class="voz">
+        ${hayMic ? `<button id="vzMic" class="mic" aria-label="Apretar para hablar">${ic('mic')}</button>
+        <div id="vzEstado" class="muted">Aprieta el micrófono y di la venta.</div>`
+        : `<div class="muted">Este navegador no reconoce la voz. Escribe la venta como la dirías.</div>`}
+        <div class="voz-ej">Por ejemplo: <b>“dos Inca Kola de litro y un sol de pan, Yape”</b></div>
+        <div id="vzTexto" class="voz-texto" hidden></div>
+      </div>
+      ${W && !W.descargado() ? `<div id="vzBaja" class="voz-baja">
+        <b>Mejor reconocimiento de voz</b>
+        <span>Entiende mejor los nombres de tus productos, también con ruido, y funciona sin internet. Se baja una sola vez (unos <b class="vz-mb">${W.conf().mb}</b> MB): mejor con wifi.<span class="vz-lento" ${W.conf().rapido ? 'hidden' : ''}> En este celular puede tardar varios segundos en entender cada venta.</span></span>
+        <div class="voz-barra" hidden><i></i></div>
+        <button id="vzBajar" class="btn light block">Bajar reconocedor de voz</button>
+      </div>` : ''}
+      <div class="row" style="gap:8px;margin-top:12px">
+        <input id="vzIn" class="input" placeholder="O escríbela aquí" aria-label="Escribir la venta" ${hayMic ? '' : 'autofocus'}>
+        <button id="vzOk" class="btn sm" style="min-height:48px">Listo</button>
+      </div>
+      <div id="vzRes"></div>
+      ${hayMic ? `<p id="vzPriv" class="small muted" style="margin-top:14px">${notaPrivacidad()}</p>` : ''}`, body => {
+      const estado = t => { const e = $('#vzEstado'); if (e) e.textContent = t; };
+      const mostrarTexto = t => { const e = $('#vzTexto'); e.hidden = !t; e.textContent = t ? `“${t}”` : ''; };
+      const enHoja = () => document.body.contains(body);
+
+      function entender(textos) {
+        res = window.CaseritoVoz.mejorDe(textos.filter(Boolean), S.products, { populares });
+        mostrarTexto(res.texto);
+        pintar();
+      }
+      $('#vzOk').onclick = () => { const t = $('#vzIn').value.trim(); if (t) entender([t]); };
+      $('#vzIn').onkeydown = e => { if (e.key === 'Enter') $('#vzOk').click(); };
+      if (!hayMic) return pintar();
+      const mic = $('#vzMic');
+
+      // Descarga del modelo de Whisper
+      const baja = $('#vzBaja');
+      if (baja) W.listaConf.then(c => { if (!enHoja()) return; baja.querySelector('.vz-mb').textContent = c.mb; baja.querySelector('.vz-lento').hidden = c.rapido; });
+      if (baja) $('#vzBajar').onclick = () => {
+        const boton = $('#vzBajar'), barra = baja.querySelector('.voz-barra'), relleno = barra.querySelector('i');
+        boton.disabled = true; boton.textContent = 'Bajando…'; barra.hidden = false;
+        const archivos = {};
+        W.cargar(m => {
+          if (!enHoja()) return;
+          if (m.tipo === 'progreso' && m.total) {
+            archivos[m.archivo] = [m.cargado, m.total];
+            const v = Object.values(archivos), hecho = v.reduce((a, x) => a + x[0], 0), total = Math.max(v.reduce((a, x) => a + x[1], 0), W.conf().mb * 1e6);
+            relleno.style.width = Math.min(100, hecho / total * 100).toFixed(0) + '%';
+            boton.textContent = `Bajando… ${Math.round(hecho / 1e6)} de ${Math.round(total / 1e6)} MB`;
+          } else if (m.tipo === 'listo') {
+            baja.remove(); $('#vzPriv').textContent = notaPrivacidad();
+            toast('Listo: ahora la voz se entiende dentro de tu celular');
+          } else if (m.tipo === 'error') {
+            boton.disabled = false; boton.textContent = 'No se pudo bajar. Reintentar'; barra.hidden = true;
+          }
         });
       };
+      else if (conWhisper()) W.cargar();      // abre el modelo mientras el bodeguero habla
+
+      async function dictarConWhisper() {
+        if (ocupado) return;
+        if (oyendo) {                          // segundo toque: terminó de hablar
+          oyendo = false; ocupado = true; mic.classList.remove('on'); mic.disabled = true;
+          estado('Entendiendo… unos segundos');
+          try {
+            const audio = await rec.detener();
+            if (!W.hayVoz(audio)) { estado('No te escuché. Aprieta y habla cerca del celular.'); return; }
+            const t0 = Date.now();
+            const { texto } = await W.transcribir(audio, W.armarPrompt(S.products, populares));
+            if (!enHoja() || rec.cancelado) return;
+            if (!texto) { estado('No te entendí. Intenta de nuevo, más cerca del celular.'); return; }
+            entender([texto]);
+            estado(`Revisa la venta (${((Date.now() - t0) / 1000).toFixed(1)} s). Puedes volver a dictar.`);
+          } catch (err) {
+            estado('No se pudo entender. Intenta de nuevo o escribe la venta.');
+          } finally { ocupado = false; mic.disabled = false; }
+          return;
+        }
+        try {
+          const g = await W.grabar();
+          rec = { detener: g.detener, cancelado: false, stop() { this.cancelado = true; oyendo = false; g.detener().catch(() => {}); } };
+          oyendo = true; mic.classList.add('on'); estado('Te escucho… toca otra vez cuando termines');
+          g.terminado.then(() => { if (oyendo && enHoja()) dictarConWhisper(); });   // tope de 15 s
+        } catch (err) {
+          estado(err && err.name === 'NotAllowedError' ? 'Permite el micrófono para dictar (o escribe la venta).' : 'No se pudo usar el micrófono.');
+        }
+      }
+
+      function dictarConNavegador() {
+        if (!SR) { estado('Primero baja el reconocedor de voz, o escribe la venta.'); return; }
+        if (oyendo) { rec.stop(); return; }
+        rec = new SR();
+        rec.lang = 'es-PE'; rec.interimResults = true; rec.maxAlternatives = 4; rec.continuous = false;
+        rec.onstart = () => { oyendo = true; mic.classList.add('on'); estado('Te escucho… di la venta'); };
+        rec.onresult = e => {
+          const r = e.results[e.results.length - 1];
+          mostrarTexto(r[0].transcript);
+          if (r.isFinal) entender([...r].map(a => a.transcript));
+        };
+        rec.onerror = e => {
+          estado(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Permite el micrófono para dictar (o escribe la venta).'
+            : e.error === 'no-speech' ? 'No te escuché. Aprieta y habla cerca del celular.'
+            : e.error === 'network' ? 'Sin internet no se puede dictar. Escribe la venta.' : 'No se pudo escuchar. Intenta de nuevo.');
+        };
+        rec.onend = () => { oyendo = false; mic.classList.remove('on'); estado(res ? 'Revisa la venta. Puedes volver a dictar.' : 'Aprieta el micrófono y di la venta.'); };
+        try { rec.start(); } catch (err) { estado('No se pudo usar el micrófono.'); }
+      }
+
+      mic.onclick = () => (conWhisper() ? dictarConWhisper() : dictarConNavegador());
+
+      function pintar() {
+        const box = $('#vzRes');
+        if (!res) { box.innerHTML = ''; return; }
+        const total = res.items.reduce((s, it) => s + it.qty * prod(it.pid).price, 0);
+        const filas = res.items.map((it, i) => {
+          const p = prod(it.pid);
+          const opciones = [it.pid, ...it.alternativas];
+          const sel = it.dudoso && opciones.length > 1
+            ? `<select class="input voz-sel" data-i="${i}" aria-label="Cambiar producto">${opciones.map(id => { const o = prod(id); return `<option value="${id}" ${id === it.pid ? 'selected' : ''}>${esc(fullName(o))} · ${money(o.price)}</option>`; }).join('')}</select>`
+            : '';
+          const poco = it.qty > p.stock ? `<div class="small" style="color:var(--bad)">Solo quedan ${p.stock}</div>` : '';
+          return `<div class="li">${pimg(p)}<div class="main"><div class="name">${esc(fullName(p))}</div>
+            <div class="meta num">${money(p.price)} c/u · ${money(p.price * it.qty)}${it.dudoso ? ' · <b style="color:var(--warn)">¿este?</b>' : ''}</div>${sel}${poco}</div>
+            <div class="qtyctl"><button data-q="${i}" data-d="-1" aria-label="Quitar uno">${ic('minus', 'xs')}</button><span class="num">${it.qty}</span><button data-q="${i}" data-d="1" aria-label="Agregar uno">${ic('plus', 'xs')}</button></div></div>`;
+        }).join('');
+        const pago = res.metodo ? `${METHODS[res.metodo].badge} ${METHODS[res.metodo].n}${res.cliente ? ' · ' + esc(res.cliente) : ''}` : 'Lo eliges al cobrar';
+        box.innerHTML = `
+          ${res.items.length ? `<div class="subgroup-h" style="margin-top:16px">Entendí esto</div><div class="list">${filas}</div>` : `<div class="empty" style="margin-top:12px">No reconocí ningún producto de tu lista.</div>`}
+          ${res.noEntendi.length ? `<div class="alert-row" style="cursor:default;margin-top:8px"><span class="ai warn">${ic('help', 'sm')}</span><span class="t"><b>No entendí: ${res.noEntendi.map(x => `“${esc(x)}”`).join(', ')}</b><span>Agrégalo tocando el producto en la pantalla Vender.</span></span></div>` : ''}
+          ${res.items.length ? `<div class="result-box"><div class="rb-row"><span>Pago</span><span>${pago}</span></div><div class="rb-row"><span>Total</span><span class="rb-big num">${money(total)}</span></div></div>
+          <div class="grid2" style="margin-top:12px"><button id="vzCart" class="btn light">A la canasta</button><button id="vzPay" class="btn">Cobrar ${money(total)}</button></div>` : ''}`;
+        box.querySelectorAll('.voz-sel').forEach(s => s.onchange = () => { const it = res.items[+s.dataset.i]; const viejo = it.pid; it.pid = s.value; it.alternativas = [viejo, ...it.alternativas.filter(x => x !== s.value)]; it.dudoso = false; pintar(); });
+        box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const it = res.items[+b.dataset.q]; it.qty += +b.dataset.d; if (it.qty <= 0) res.items.splice(+b.dataset.q, 1); pintar(); });
+        const pasar = () => {
+          let recortado = null;
+          for (const it of res.items) {
+            const p = prod(it.pid);
+            const q = Math.min(it.qty + (ui.cart[it.pid] || 0), p.stock);
+            if (q < it.qty + (ui.cart[it.pid] || 0)) recortado = p;
+            if (q > 0) ui.cart[it.pid] = q;
+          }
+          if (recortado) toast(`Solo quedan ${recortado.stock} de ${esc(fullName(recortado))}`);
+          return Object.keys(ui.cart).length > 0;
+        };
+        const c = $('#vzCart'), pay = $('#vzPay');
+        if (c) c.onclick = () => { if (rec && oyendo) rec.stop(); pasar(); closeSheet(); renderPOS(); };
+        if (pay) pay.onclick = () => { if (rec && oyendo) rec.stop(); if (pasar()) { renderPOS(); openCheckout({ metodo: res.metodo, cliente: res.cliente }); } };
+      }
     });
   }
 
   // =====================================================================
   // INVENTARIO (agrupado por categoría, personalizable)
   // =====================================================================
+  // ---------- Escanear código de barras (docs/specs/escaner.md) ----------
+  // modo 'vender': cada código suma 1 a la canasta · modo 'inventario': abre "Llegó mercadería"
+  async function openScanner(modo) {
+    const E = window.CaseritoEscaner;
+    const conCamara = E && await E.soportado();
+    const leidos = [];                         // en Vender: lo que se sumó en esta hoja
+    sheet('Escanear', `
+      ${conCamara ? `<div class="scan-cam"><video id="scV" aria-label="Cámara"></video><div class="scan-marco"></div></div>` : ''}
+      <div id="scEstado" class="muted" style="margin:10px 0;text-align:center">${conCamara ? 'Apunta al código de barras del producto.' : 'Este celular no lee códigos con la cámara. Escribe el código o usa un lector.'}</div>
+      <form id="scF" class="row" style="gap:8px">
+        <input id="scIn" class="input num" inputmode="numeric" placeholder="${conCamara ? '¿No lo lee? Escribe el código' : 'Código de barras'}" aria-label="Código de barras" autocomplete="off" ${conCamara ? '' : 'autofocus'}>
+        <button class="btn sm" style="min-height:48px">Buscar</button>
+      </form>
+      <div id="scRes"></div>`, async body => {
+      const estado = (t, cls) => { const e = $('#scEstado'); if (e) { e.textContent = t; e.className = cls || 'muted'; e.style.cssText = 'margin:10px 0;text-align:center'; } };
+      const enHoja = () => document.body.contains(body);
+      const pintar = () => {
+        if (modo !== 'vender' || !enHoja()) return;
+        const total = cartTotal();
+        $('#scRes').innerHTML = leidos.length ? `<div class="subgroup-h" style="margin-top:12px">En la canasta</div>
+          <div class="list">${Object.entries(ui.cart).map(([id, q]) => { const p = prod(id); return `<div class="li">${pimg(p)}<div class="main"><div class="name">${esc(fullName(p))}</div><div class="meta num">${q} × ${money(p.price)}</div></div><div class="end num">${money(q * p.price)}</div></div>`; }).join('')}</div>
+          <div class="grid2" style="margin-top:12px"><button class="btn light" id="scListo">Listo</button><button class="btn" id="scPay">Cobrar ${money(total)}</button></div>` : '';
+        const l = $('#scListo'), c = $('#scPay');
+        if (l) l.onclick = () => { closeSheet(); renderPOS(); };
+        if (c) c.onclick = () => { renderPOS(); openCheckout(); };
+      };
+      // Producto que no está en la lista: se busca en el catálogo de gaseosas; si no, se ofrece crearlo
+      const noEsta = codigo => {
+        const c = E.buscar(codigo, window.CASERITO_CATALOGO || []);
+        estado(`El código ${codigo} no está en tu lista.`, 'down');
+        $('#scRes').innerHTML = c ? `<div class="card" style="margin-top:10px"><div class="li" style="padding:0">${pimg(c)}<div class="main"><div class="name">${esc(c.name)} ${esc(c.size)}</div><div class="meta">${esc(c.envase || '')} · en súper ${money(c.price)}</div></div></div>
+            <button class="btn block" id="scAdd" style="margin-top:10px">${ic('plus', 'sm')} Agregar a mi lista</button></div>`
+          : `<button class="btn light block" id="scNew" style="margin-top:10px">${ic('plus', 'sm')} Crear producto con este código</button>`;
+        if (c) $('#scAdd').onclick = () => {
+          const p = { id: uid('p'), sku: c.sku, name: c.name, size: c.size, brand: c.brand, img: c.img, barcode: c.barcode, cat: 'Gaseosas', cost: c.cost, price: c.price, stock: 0, min: 6 };
+          S.products.push(p); save(); render();
+          toast(`${esc(fullName(p))} agregado`, () => { S.products = S.products.filter(z => z !== p); save(); render(); });
+          openMove(p.id, 'in');                // sin stock todavía: lo siguiente es registrar lo que llegó
+        };
+        else $('#scNew').onclick = () => openProductForm(null, codigo);
+      };
+      const leer = codigo => {
+        if (!enHoja()) return;
+        const p = E.buscar(codigo, S.products);
+        if (!p) return noEsta(codigo);
+        E.pitido();
+        if (modo === 'inventario') return openMove(p.id, 'in');
+        const antes = ui.cart[p.id] || 0;
+        addToCart(p.id, true);
+        if ((ui.cart[p.id] || 0) > antes) { leidos.push(p.id); estado(`+1 ${fullName(p)}`, 'up'); } else estado(p.stock <= 0 ? `${fullName(p)} está agotado` : `Solo quedan ${p.stock} de ${fullName(p)}`, 'down');
+        pintar();
+      };
+      $('#scF').onsubmit = e => { e.preventDefault(); const v = $('#scIn').value.trim(); if (v) { $('#scIn').value = ''; leer(E ? E.normalizar(v) : v); } };
+      if (conCamara) {
+        try {
+          const apagar = await E.abrir($('#scV'), leer);
+          if (enHoja()) alCerrarHoja = apagar; else apagar();
+        } catch (err) {
+          estado(err && err.name === 'NotAllowedError' ? 'Permite la cámara para escanear, o escribe el código.' : 'No se pudo abrir la cámara. Escribe el código.');
+          const cam = body.querySelector('.scan-cam'); if (cam) cam.remove();
+        }
+      }
+    });
+  }
+
   function renderInventory() {
     const q = ui.invQuery.toLowerCase();
     let list = S.products.filter(p => fullName(p).toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q));
@@ -672,6 +956,7 @@
       <div class="search">${ic('search', 'sm')}<input id="invQ" class="input" placeholder="Buscar producto o marca" value="${esc(ui.invQuery)}" aria-label="Buscar en inventario"></div>
       <div class="chips">
         ${['Todos', 'Por acabarse'].map(c => `<button class="chip ${ui.invFilter === c ? 'on' : ''}" data-action="inv-filter" data-v="${c}">${c}</button>`).join('')}
+        <button class="chip" data-action="scan" data-v="inventario">${ic('scan', 'xs')} Escanear</button>
         <button class="chip" data-action="catalog">${ic('grid', 'xs')} Catálogo de gaseosas</button>
         <button class="chip" data-action="categories">${ic('folder', 'xs')} Categorías</button>
       </div>
@@ -813,8 +1098,9 @@
       hint();
     });
   }
-  function openProductForm(id) {
-    const p = id ? prod(id) : { name: '', size: '', brand: '', cat: 'Abarrotes', cost: '', price: '', stock: '', min: 5, img: '' };
+  // codigo: para crear un producto desde el escáner con su código ya puesto
+  function openProductForm(id, codigo) {
+    const p = id ? prod(id) : { name: '', size: '', brand: '', cat: 'Abarrotes', cost: '', price: '', stock: '', min: 5, img: '', barcode: codigo || '' };
     const allCats = cats();
     sheet(id ? 'Editar producto' : 'Nuevo producto', `
       <form id="fProd">
@@ -826,6 +1112,7 @@
           <div class="field"><label for="pSz">Tamaño</label><input id="pSz" class="input" value="${esc(p.size || '')}" placeholder="Ej. 500 ml"></div>
           <div class="field"><label for="pB">Marca</label><input id="pB" class="input" value="${esc(p.brand || '')}" placeholder="Opcional"></div>
         </div>
+        <div class="field"><label for="pBar">Código de barras</label><input id="pBar" class="input num" inputmode="numeric" value="${esc(p.barcode || '')}" placeholder="Opcional"></div>
         <div class="field"><label for="pC">Categoría</label><input id="pC" class="input" list="catList" value="${esc(p.cat)}" placeholder="Elige o escribe una nueva"><datalist id="catList">${allCats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
         <div class="grid2">
           <div class="field"><label for="pCo">Costo (S/)</label><input id="pCo" class="input num" type="number" inputmode="decimal" step="0.01" min="0" required value="${p.cost}"></div>
@@ -858,6 +1145,8 @@
         e.preventDefault();
         const data = { name: $('#pN').value.trim(), size: $('#pSz').value.trim(), brand: $('#pB').value.trim(), img, cat: $('#pC').value.trim() || 'Otros',
           cost: +$('#pCo').value, price: +$('#pPr').value, stock: Math.floor(+$('#pSt').value), min: Math.floor(+$('#pMi').value) };
+        const bar = $('#pBar').value.replace(/\D/g, '');
+        if (bar) data.barcode = bar; else delete p.barcode;
         if (id) Object.assign(p, data); else S.products.push({ id: uid('p'), ...data });
         try { save(); } catch (err) { toast('No hay espacio para la foto; prueba con una más pequeña'); return; }
         closeSheet(); render(); toast(id ? 'Producto actualizado' : `${esc(data.name)} agregado`);
@@ -1075,10 +1364,79 @@
       </ol>
       <p class="muted small">Tus datos se guardan solo en este celular (prototipo).</p>`);
   }
+  // ---------- Aviso de pagos Yape/Plin (docs/specs/aviso-pagos.md) ----------
+  // Solo existe en la app Android: la parte nativa lee la notificación y habla, aun con Caserito cerrado.
+  async function openAvisoPagos() {
+    const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos;
+    if (!P) {
+      sheet('Avisar pagos', `<div class="empty"><span class="circ">${ic('phone')}</span>Esto solo funciona en la <b>app de Android</b> (APK).<br>La página web y el iPhone no pueden leer los avisos de Yape.</div>`);
+      return;
+    }
+    const pintar = e => {
+      const listo = e.activado && e.permiso;
+      sheet('Avisar pagos', `
+        <div class="alert-row" style="cursor:default"><span class="ai ${listo ? 'brand' : 'warn'}">${ic(listo ? 'check' : 'help', 'sm')}</span><span class="t"><b>${listo ? 'Activado' : e.activado ? 'Falta el permiso de Android' : 'Desactivado'}</b><span>${listo ? 'Cuando te yapeen, el celular lo dirá en voz alta. Ej.: “Giancarlo te yapeó 20 soles”.' : 'El celular puede decir en voz alta quién te pagó y cuánto.'}</span></span></div>
+        <button id="avOn" class="btn ${e.activado ? 'light' : ''} block">${e.activado ? 'Desactivar' : 'Activar avisos'}</button>
+        ${e.activado && !e.permiso ? `<div class="spacer"></div><button id="avPer" class="btn block">Dar permiso en Android</button>
+          <p class="small muted">En la lista, activa <b>Caserito: avisar pagos</b>. Si Android dice “ajuste restringido”: Ajustes del celular → Apps → Caserito → menú ⋮ → <b>Permitir ajustes restringidos</b>, y vuelve a intentarlo.</p>` : ''}
+        <div class="spacer"></div>
+        <button id="avProbar" class="btn ghost block">Probar la voz</button>
+        <div class="spacer"></div>
+        <button class="btn light block" data-action="cuadre">${ic('check', 'sm')} Cuadre de Yape y Plin del día</button>
+        ${(e.pagos || []).length ? `<div class="sec-title"><h3>Últimos pagos avisados</h3></div><div class="list">${e.pagos.map(p => `<div class="li"><div class="main"><div class="name">${esc(p.nombre)}</div><div class="meta">${esc(p.billetera)} · ${dateStr(p.ts)} ${timeStr(p.ts)}${p.codigo ? ' · código ' + esc(p.codigo) : ''}</div></div><div class="end num">${money(p.monto)}</div></div>`).join('')}</div>` : ''}
+        ${(e.dudosos || []).length ? `<div class="sec-title"><h3>Avisos que no entendí (no se anunciaron)</h3></div><div class="list">${e.dudosos.slice(0, 5).map(d => `<div class="li"><div class="main"><div class="meta">${dateStr(d.ts)} ${timeStr(d.ts)}</div><div class="small">${esc(d.texto)}</div></div></div>`).join('')}</div>` : ''}
+        <p class="small muted" style="margin-top:14px">Caserito solo lee los avisos de Yape y de BBVA (Plin); ignora los demás. Se guardan en tu celular y no se envían a ningún lado. El aviso ayuda, pero ante cualquier duda <b>revisa el movimiento en tu Yape</b>.</p>`, () => {
+        $('#avOn').onclick = async () => {
+          const nuevo = await P.activar({ activado: !e.activado });
+          pintar(nuevo);
+          toast(nuevo.activado ? 'Avisos activados' : 'Avisos desactivados', async () => pintar(await P.activar({ activado: e.activado })));
+        };
+        const per = $('#avPer'); if (per) per.onclick = () => P.pedirPermiso();
+        $('#avProbar').onclick = () => P.probar();
+        // Al volver de los ajustes de Android se actualiza el estado
+        const volver = async () => { if (!document.hidden) pintar(await P.estado()); };
+        document.addEventListener('visibilitychange', volver);
+        alCerrarHoja = () => document.removeEventListener('visibilitychange', volver);
+      });
+    };
+    pintar(await P.estado());
+  }
+
+  // ---------- Cuadre del día: ventas anotadas como Yape/Plin contra los avisos que llegaron ----------
+  // atras: 0 = hoy, 1 = ayer
+  async function openCuadre(atras = 0) {
+    const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos;
+    if (!P) return openAvisoPagos();
+    const e = await P.estado();
+    const desde = dayStart() - atras * DAY;
+    const r = window.CaseritoCuadre.cuadrar(S.sales, e.pagos || [], { desde, hasta: desde + DAY, vigiladoDesde: e.desde || 0 });
+    const filaVenta = v => `<button class="li" data-action="sale-detail" data-v="${v.id}"><div class="main"><div class="name">Venta de las ${timeStr(v.ts)}</div><div class="meta">Anotada como ${METHODS[v.method].n}</div></div><div class="end num">${money(v.total)}</div></button>`;
+    const filaPago = p => `<div class="li"><div class="main"><div class="name">${esc(p.nombre)}</div><div class="meta">${esc(p.billetera)} · ${timeStr(p.ts)}</div></div><div class="end num">${money(p.monto)}</div></div>`;
+    const grupo = (titulo, ayuda, filas) => filas.length ? `<div class="sec-title"><h3>${titulo} (${filas.length})</h3></div>${ayuda ? `<div class="small muted">${ayuda}</div>` : ''}<div class="list">${filas.join('')}</div>` : '';
+    const nada = !r.ok.length && !r.sinPago.length && !r.sinVenta.length && !r.sinComprobar.length;
+    const dudosos = (e.dudosos || []).filter(d => d.ts >= desde && d.ts < desde + DAY).length;
+    sheet('Cuadre de Yape y Plin', `
+      <div class="chips">${['Hoy', 'Ayer'].map((t, i) => `<button class="chip ${atras === i ? 'on' : ''}" data-action="cuadre" data-v="${i}">${t}</button>`).join('')}</div>
+      ${e.activado && e.permiso ? '' : `<div class="alert-row" style="cursor:default"><span class="ai warn">${ic('help', 'sm')}</span><span class="t"><b>Los avisos no están activos</b><span>Sin ellos no llegan pagos nuevos al cuadre.</span></span></div>
+        <button class="btn block" data-action="aviso-pagos">Revisar avisos</button>`}
+      <div class="result-box"><div class="rb-row"><span>Anotado como Yape/Plin</span><b class="num">${money(r.totales.anotado)}</b></div>
+        <div class="rb-row"><span>Avisos que llegaron</span><b class="num">${money(r.totales.llegado)}</b></div>
+        <div class="rb-row"><span>Ventas confirmadas</span><b class="num up">${money(r.totales.confirmado)}</b></div></div>
+      ${nada ? '<div class="empty">No hay ventas ni pagos por Yape o Plin ese día.</div>' : ''}
+      ${!nada && !r.sinPago.length && !r.sinVenta.length && !r.sinComprobar.length ? `<div class="empty"><span class="circ in">${ic('check')}</span>Todo cuadra</div>` : ''}
+      ${grupo('Ventas sin aviso de pago', 'Revisa en tu Yape o Plin si la plata llegó.', r.sinPago.map(filaVenta))}
+      ${grupo('Pagos sin venta anotada', 'Puede ser una venta que faltó anotar, el pago de un fiado o algo personal.', r.sinVenta.map(filaPago))}
+      ${grupo('Confirmadas', '', r.ok.map(x => `<div class="li"><div class="main"><div class="name">${esc(x.pago.nombre)}</div><div class="meta">${esc(x.pago.billetera)} · venta de las ${timeStr(x.venta.ts)}</div></div><div class="end num up">${money(x.venta.total)}</div></div>`))}
+      ${grupo('Sin comprobar', 'Son de antes de activar los avisos.', r.sinComprobar.map(filaVenta))}
+      <p class="small muted" style="margin-top:14px">Es una ayuda, no un estado de cuenta: si el celular cerró Caserito, quitaste el permiso o el Plin es de un banco distinto de BBVA, el aviso no se registra.${dudosos ? ` Ese día hubo ${dudosos} aviso(s) que no entendí.` : ''}</p>`);
+  }
+
   function openSettings() {
     sheet('Ajustes', `
       <div class="field"><label for="stN">Nombre de tu bodega</label><input id="stN" class="input" value="${esc(S.shopName)}"></div>
       <button id="stSave" class="btn block">Guardar</button>
+      <div class="spacer"></div>
+      <button class="btn light block" data-action="aviso-pagos">${ic('phone', 'sm')} Avisar pagos Yape/Plin en voz alta</button>
       <div class="spacer"></div>
       <button id="stExp" class="btn light block">${ic('download', 'sm')} Descargar copia de seguridad</button>
       <div class="spacer"></div>
@@ -1094,5 +1452,7 @@
   }
 
   render();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  // En el APK los archivos ya viajan dentro de la app: el service worker solo hace falta en la web
+  const enApk = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (!enApk && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
