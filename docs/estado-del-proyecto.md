@@ -57,9 +57,9 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 4. **Prueba con 3 a 5 bodegas** ([guía](investigacion/guia-prueba-bodegas.md)).
 
 ### Por decidir
-- **Base de datos.** Propuesta, sin aprobar: una sola app para todos los clientes; Supabase (PostgreSQL) con cada negocio separado por reglas de acceso, un campo de rubro e inicio de sesión con Google; en el celular, SQLite que funciona sin internet y sincroniza. Alternativa: Firebase. Los costos hay que confirmarlos antes de decidir.
+- **Base de datos.** Propuesta, sin aprobar: SQLite en el celular y Supabase en la nube. Plan por fases en [`plan-base-de-datos.md`](plan-base-de-datos.md).
 - **IA del asistente:** qué modelo y dónde corre. En ORB se usaron Qwen local y Claude Haiku en la nube.
-- **PR [#11](https://github.com/H4nn-sz/caserito-app/pull/11)** (marca, mascota Pudi y landing por rubro): abierto al escribir esto. Su descripción dice que faltan las revisiones de qa y revisor. Cambiar el ícono y los colores de la app queda para después de elegir el logo.
+- **Marca y landing** (PR [#11](https://github.com/H4nn-sz/caserito-app/pull/11), ya unido): falta elegir el logo y después cambiar el ícono y los colores de la app.
 
 ### Para Play Store (a futuro; confirmar requisitos vigentes antes de empezar)
 Cuenta de desarrollador (pago único), prueba cerrada para cuentas personales nuevas, política de privacidad (Ley 29733), opción de borrar la cuenta, formato AAB y revisión de la política sobre acceso a notificaciones.
