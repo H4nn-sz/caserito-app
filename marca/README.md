@@ -25,4 +25,6 @@ Vendedores peruanos: bodegas (demo disponible), restaurantes, emprendedores y ne
 Páginas: `landing/index.html` (general), `bodega.html`, `restaurante.html`, `emprendedor.html`, `negocio.html`.
 
 ## Personaje
+> **Desactivado por ahora (2026-12-06):** Pudi no aparece en la landing ni en la guía. Los archivos se conservan; para volver a mostrarlo, quita los comentarios `PUDI desactivado` de `landing/` y `marca/index.html`.
+
 **Pudi**, inspirado en el pudú de la yunga peruana (*Pudella carlae*): `marca/personaje/pudi.svg`. Estilo chibi sobrio: un solo personaje, sin disfraces por rubro.

@@ -61,6 +61,9 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 - **IA del asistente:** qué modelo y dónde corre. En ORB se usaron Qwen local y Claude Haiku en la nube.
 - **Marca y landing** (PR [#11](https://github.com/H4nn-sz/caserito-app/pull/11), ya unido): falta elegir el logo y después cambiar el ícono y los colores de la app.
 
+### Mascota
+- **Pudi está desactivado por ahora** (2026-12-06): no se muestra en la landing ni en la guía de marca. Los archivos siguen en `marca/personaje/`; ver `marca/README.md` para volver a activarlo.
+
 ### Para Play Store (a futuro; confirmar requisitos vigentes antes de empezar)
 Cuenta de desarrollador (pago único), prueba cerrada para cuentas personales nuevas, política de privacidad (Ley 29733), opción de borrar la cuenta, formato AAB y revisión de la política sobre acceso a notificaciones.
 
