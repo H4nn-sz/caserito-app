@@ -20,16 +20,21 @@ if ('IntersectionObserver' in window) {
   }
 }
 
+// En celular, deja a la vista la pestaña de la página actual
+const actual = $('.nav nav [aria-current]');
+if (actual) actual.parentElement.scrollLeft = actual.offsetLeft - actual.parentElement.offsetLeft - 16;
+
 // Calculadora de ganancia
 if ($('#costo')) {
-  const soles = n => (n < 0 ? '-' : '') + 'S/ ' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const soles = n => 'S/ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const calcular = () => {
     const c = +$('#costo').value, p = +$('#precio').value, n = +$('#cant').value;
     const total = (p - c) * n * 30;
     $('#o-costo').textContent = soles(c);
     $('#o-precio').textContent = soles(p);
     $('#o-cant').textContent = n + (n === 1 ? ' unidad' : ' unidades');
-    $('#total').textContent = soles(total);
+    $('#titulo-total').textContent = total < 0 ? 'En 30 días perderías' : 'En 30 días ganarías';
+    $('#total').textContent = soles(Math.abs(total));
     $('#total').classList.toggle('perdida', total < 0);
     $('#consejo').textContent = total < 0 ? 'Ojo: estás vendiendo bajo el costo.' : total === 0 ? 'Así no ganas nada. Revisa el precio.' : `Ganas ${soles(p - c)} por cada unidad.`;
   };
