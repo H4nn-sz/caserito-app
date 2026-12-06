@@ -1,9 +1,14 @@
 # Caserito — reglas del proyecto
 
 App móvil para **bodegas peruanas**: ventas, inventario, ganancias, fiados y asistente con IA.
-Hoy es una web mobile-first (GitHub Pages) que se empaquetará como **APK con Capacitor**.
+Es una web mobile-first (GitHub Pages) que también se empaqueta como **APK de Android con Capacitor**.
 
 Todo agente (sesión principal o subagente) lee este archivo antes de trabajar.
+**Antes de empezar una tarea, lee [`docs/estado-del-proyecto.md`](docs/estado-del-proyecto.md)** (qué funciona, qué falta, qué está por decidir) y actualízalo cuando eso cambie.
+
+## Visión
+
+Caserito será para todos los pequeños vendedores del Perú. **Esta versión es solo para bodegas**; luego vendrán ambulantes, puestos de mercado, ropa y otros rubros. Lo compartido (voz, asistente) no debe depender del catálogo de bodega.
 
 ## Usuario final
 
@@ -15,6 +20,9 @@ Si una acción frecuente necesita más de 3 toques, está mal diseñada.
 - Textos en **español peruano**, simples y cálidos: "Llegó mercadería", "fiado", "merma", "vuelto", "caserito". Nada de jerga técnica.
 - Dinero siempre en soles con el formato `S/ 12.50` (usar la función `money()` de `app.js`).
 - Métodos de pago: efectivo, Yape, Plin, fiado.
+- **Los errores son críticos:** no inventar productos, precios ni pagos; ante la duda, preguntar, y el vendedor confirma antes de registrar.
+- Catálogo solo con evidencia de tiendas reales del Perú ([`docs/catalogo/`](docs/catalogo/README.md)). Fotos formales del producto, con **fondo transparente o blanco**.
+- No es una app bancaria: de esas apps solo se toman referencias.
 - **Mobile-first**: se diseña para 360–430 px de ancho. Botones y zonas táctiles de **48 px como mínimo**.
 - Cumplir las 10 heurísticas de Nielsen. Mínimo obligatorio:
   - toda acción que cambia datos muestra un aviso y, si se puede, **Deshacer**;
@@ -28,8 +36,10 @@ Si una acción frecuente necesita más de 3 toques, está mal diseñada.
 - Sin frameworks ni paso de build por ahora: HTML + CSS + JavaScript (ES2020) puros. Si un agente cree que hace falta un framework, lo propone en un issue y no lo introduce por su cuenta.
 - El modelo de datos está en [`docs/modelo-datos.md`](docs/modelo-datos.md). **Es el contrato entre agentes**: no se cambia sin actualizar ese documento en el mismo PR.
 - Las claves de APIs (IA, nube) **nunca** van en el código de la app ni en el APK. Van en el backend (`server/`) como variables de entorno.
+- Para la IA se prefiere lo que no genere costo por uso (modelo abierto o dentro del celular).
+- Este repositorio es público: no se suben claves, llaves de firma, APK ni datos personales.
 - Los datos del bodeguero son privados: no se mandan a ningún servicio externo sin que el usuario lo active.
-- Probar localmente con `python -m http.server 5173` y abrir en tamaño celular (375×812).
+- Probar localmente con `python -m http.server 5173` y abrir en tamaño celular (375×812). Antes de publicar: `npm test` y `npm run test:e2e`.
 
 ## Organización del equipo de agentes
 

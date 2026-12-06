@@ -2,6 +2,8 @@
 
 Prototipo de app móvil para **bodegas peruanas**: ventas, inventario, ganancias, fiados y un asistente con IA (simulado por ahora).
 
+**Estado actual y pendientes:** [`docs/estado-del-proyecto.md`](docs/estado-del-proyecto.md) (es lo más al día; partes de este README son del primer prototipo).
+
 **Demo en vivo:** https://h4nn-sz.github.io/caserito-app/ (ábrela en el celular y usa "Agregar a pantalla de inicio")
 
 > Es un prototipo: los datos son de demostración y se guardan solo en el navegador (`localStorage`). Puedes restaurarlos o empezar de cero desde ⚙ Ajustes.
