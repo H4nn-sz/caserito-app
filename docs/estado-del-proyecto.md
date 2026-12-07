@@ -29,7 +29,7 @@ Las fotos actuales son de las tiendas y sirven para el prototipo. **Antes de usa
 |---|---|---|
 | Ventas, inventario, fiados, gastos, calculadora, reportes | `app.js` | Datos en `localStorage` (`caserito_v1`). |
 | Catálogo de gaseosas (139 productos de 23 marcas) | `catalogo.js`, `docs/catalogo/` | Generado con `tools/catalogo/`. No se edita a mano. |
-| Dictar venta | `src/ui/voz.js`, `whisper.js`, `whisper-worker.js` | Whisper `small` dentro del celular. Mientras no se descarga, usa el dictado de Chrome o el texto escrito. |
+| Dictar venta y hablarle al asistente | `src/ui/voz.js`, `whisper.js`, `whisper-worker.js`, `tools/apk/incluir-voz.mjs` | Whisper `small` (q8, ~250 MB) **ya viene dentro del APK** (se baja al construir y se verifica con huella). En la web se baja una vez; mientras tanto usa el dictado de Chrome o el texto escrito. Sin probar en celular real: velocidad y memoria. |
 | Escanear código de barras | `src/ui/escaner.js` | [Especificación](specs/escaner.md). |
 | Nota de venta y recordatorio de fiado por WhatsApp | `app.js` | El vendedor revisa el mensaje antes de enviarlo. |
 | Aviso en voz de pagos Yape/Plin y cuadre del día | `android/`, `src/ui/cuadre.js` | Solo Android. [Especificación](specs/aviso-pagos.md). |
@@ -40,7 +40,7 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 
 ## 4. Lo que todavía NO es real
 
-- **El asistente no tiene IA.** Responde con reglas fijas, y el dictado se interpreta con reglas (issue #9).
+- **El asistente no tiene IA.** Responde con reglas fijas, y el dictado se interpreta con reglas (issue #9). La decisión de qué IA usar está en [`decision-ia-asistente.md`](decision-ia-asistente.md).
 - **No hay base de datos ni nube.** Cada celular guarda lo suyo; si se desinstala la app, se pierde.
 - La interfaz aún no usa la capa de datos de `src/data/` (issue #5) ni SQLite (issue #4).
 

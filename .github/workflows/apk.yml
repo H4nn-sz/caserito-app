@@ -38,7 +38,13 @@ jobs:
       - name: Pruebas
         run: npm ci && npm test
 
-      - name: Copiar la web dentro del proyecto Android
+      - name: Voz incluida (se baja una vez y se verifica con huella; queda en caché)
+        uses: actions/cache@v4
+        with:
+          path: .cache-voz
+          key: voz-whisper-small-q8-36050c46-transformers-4.3.2
+
+      - name: Copiar la web (con la voz incluida) dentro del proyecto Android
         run: npm run apk:preparar
 
       - name: Pruebas de Android (lector de pagos)

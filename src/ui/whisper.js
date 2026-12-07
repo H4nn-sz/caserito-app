@@ -11,7 +11,17 @@
     cpu: { device: 'wasm', dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' }, mb: 250, rapido: false },
   };
   let elegida = root.navigator.gpu ? 'gpu16' : 'cpu';
+  // En el APK la voz ya viene dentro de la app (modelos/voz-incluida.json, ver tools/apk/incluir-voz.mjs):
+  // no se baja nada y siempre se usa el procesador (el modelo incluido es el de CPU, ~250 MB).
+  // Solo se busca dentro del APK (o con ?vozlocal=1 para probar): en la web no existe y daría un error 404.
+  const enApk = !!(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform());
+  const buscarIncluida = (enApk || /[?&]vozlocal=1/.test(root.location.search))
+    ? fetch(new URL('modelos/voz-incluida.json', root.document.baseURI).href, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+    : Promise.resolve(null);
+  let incluida = null;
   const listaConf = (async () => {
+    incluida = await buscarIncluida;
+    if (incluida) { elegida = 'cpu'; CONF.cpu.mb = incluida.mb; return CONF.cpu; }
     try {
       const a = root.navigator.gpu && await root.navigator.gpu.requestAdapter();
       elegida = !a ? 'cpu' : a.features.has('shader-f16') ? 'gpu16' : 'gpu';
@@ -24,11 +34,11 @@
   const oyentes = new Set();                 // avisos de progreso de la descarga
 
   const soportado = () => !!(root.Worker && root.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (root.AudioContext || root.webkitAudioContext));
-  const descargado = () => localStorage.getItem(MARCA) === elegida;
+  const descargado = () => !!incluida || localStorage.getItem(MARCA) === elegida;
 
   // Ruta del hilo relativa a este archivo (funciona en GitHub Pages y en local)
   const URL_HILO = document.currentScript ? new URL('whisper-worker.js', document.currentScript.src).href : 'src/ui/whisper-worker.js';
-  const confHilo = () => ({ device: conf().device, dtype: conf().dtype });
+  const confHilo = () => ({ device: conf().device, dtype: conf().dtype, local: !!incluida });
 
   function hilo() {
     if (worker) return worker;

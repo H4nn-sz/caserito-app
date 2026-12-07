@@ -23,6 +23,10 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // El reconocedor de voz va dentro de la app (~280 MB): sin comprimir, para abrirlo rápido y sin gastar memoria al descomprimir.
+    androidResources {
+        noCompress += ['onnx', 'wasm']
+    }
     // Firma: la llave vive solo en los secretos de GitHub (ver docs/instalar-apk.md).
     // Siempre la misma llave, para que cada versión nueva se instale encima de la anterior.
     signingConfigs {

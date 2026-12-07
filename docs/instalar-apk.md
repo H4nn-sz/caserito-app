@@ -12,7 +12,7 @@ Caserito no está en Play Store. Se instala con un archivo **.apk** que se pasa 
    (Sale porque la app no está en Play Store.)
 5. La primera vez que uses **Dictar venta**, el celular pide permiso para el **micrófono**: toca **Permitir solo mientras se usa la app**.
 
-La app funciona **sin internet**: todo va dentro del celular. Solo hace falta internet (mejor wifi) para bajar una vez el reconocedor de voz, si el bodeguero lo quiere.
+La app funciona **sin internet**: todo va dentro del celular. El reconocedor de voz (Whisper) **ya viene dentro del APK**: no hay que bajar nada. Por eso el APK pesa unos 300–350 MB (el tope es 500 MB).
 
 **Actualizar:** se instala el APK nuevo encima del viejo. Los datos se conservan.
 (Esto funciona solo si ambos APK están firmados con la misma llave: ver abajo.)

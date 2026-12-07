@@ -1,16 +1,32 @@
 // Whisper small dentro del celular (el mismo modelo que Orb), en un hilo aparte para no trabar la pantalla.
 // Como en Orb, antes de escuchar se le pasa la lista de productos de la tienda ("prompt inicial"):
 // así escribe "Inca Kola" y no "única cola".
-import { AutoProcessor, AutoTokenizer, WhisperForConditionalGeneration, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
-
-const MODELO = 'onnx-community/whisper-small';
-env.allowLocalModels = false;        // el modelo se baja una vez de Hugging Face y queda en el caché del navegador
+// Dos orígenes para la librería y el modelo:
+//  - web: se bajan de internet una vez (jsdelivr y Hugging Face) y quedan en el caché del navegador;
+//  - APK: ya vienen dentro de la app (carpetas vendor/ y modelos/, ver tools/apk/incluir-voz.mjs): sin internet y sin descargas.
+const LIBRERIA_WEB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+const MODELO_WEB = 'onnx-community/whisper-small';
+let lib = null;
+const libreria = local => (lib = lib || import(local ? new URL('../../vendor/transformers.min.js', import.meta.url).href : LIBRERIA_WEB));
 
 let cargando = null, processor, tok, model, T;
 
-// conf = { device: 'webgpu' | 'wasm', dtype } lo elige src/ui/whisper.js según el celular
+// conf = { device: 'webgpu' | 'wasm', dtype, local? } lo elige src/ui/whisper.js según el celular
 function cargar(conf) {
   if (!cargando) cargando = (async () => {
+    const { AutoProcessor, AutoTokenizer, WhisperForConditionalGeneration, env } = await libreria(conf.local);
+    let MODELO = MODELO_WEB;
+    if (conf.local) {
+      // En un hilo aparte la librería no lee "modelos locales", pero sí funciona si el "servidor" de modelos
+      // es la carpeta modelos/ de la propia app: así nada sale a internet.
+      env.allowLocalModels = false;
+      env.allowRemoteModels = true;
+      env.remoteHost = new URL('../../modelos/', import.meta.url).href;
+      env.remotePathTemplate = '{model}/';
+      env.useBrowserCache = false;
+      env.backends.onnx.wasm.wasmPaths = new URL('../../vendor/ort/', import.meta.url).href;
+      MODELO = 'whisper-small';
+    } else env.allowLocalModels = false;
     const progreso = p => { if (p.status === 'progress') postMessage({ tipo: 'progreso', archivo: p.file, cargado: p.loaded, total: p.total }); };
     processor = await AutoProcessor.from_pretrained(MODELO, { progress_callback: progreso });
     tok = await AutoTokenizer.from_pretrained(MODELO, { progress_callback: progreso });

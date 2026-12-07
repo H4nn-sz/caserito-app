@@ -6,3 +6,8 @@ node_modules/
 www/
 playwright-report/
 test-results/
+
+# Voz incluida en el APK: se baja al construir (tools/apk/incluir-voz.mjs), no va al repositorio
+.cache-voz/
+/vendor/
+/modelos/

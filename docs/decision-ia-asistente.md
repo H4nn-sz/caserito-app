@@ -1,0 +1,56 @@
+# Qué IA usar en el asistente
+
+**Fecha:** 06/12/2026. **Estado:** propuesta, a confirmar con la evaluación de 20 preguntas (issue #9).
+
+## Lo que pide el dueño
+- Que el asistente sea **muy inteligente y no se equivoque**: un error es crítico.
+- Que **no consuma APIs caras**.
+- Que se le pueda **hablar**.
+
+## Qué hay hoy
+Reglas fijas dentro de la app (`src/ui/asistente.js` y `answer()` en `app.js`). No hay IA. Ya sabe:
+calcular "si vendo 3 galletas a 1 sol y me cuesta 2 soles, ¿cuánto gano?", ganancia de hoy / ayer / la semana / el mes,
+y cuando no entiende lo dice en vez de responder otra cosa. Se le puede hablar con el micrófono.
+Su límite: solo entiende frases parecidas a las que se le programaron.
+
+## La idea central: la IA entiende, el código calcula
+Los números **nunca** los escribe el modelo. Cada pregunta pasa por dos pasos:
+
+1. **Entender** (la IA): convierte la frase del bodeguero en una orden, por ejemplo
+   `ver_ganancia { periodo: "semana" }` o `calcular_ganancia { cantidad: 3, precio: 1, costo: 2 }`.
+2. **Calcular y responder** (el código de la app): ejecuta esa orden con los datos del celular, en céntimos, y arma la respuesta con textos propios.
+
+Así el modelo no puede inventar una cifra, un producto ni un precio. Si no reconoce la orden o falta un dato, la app pregunta o dice que no entendió.
+Más adelante, si hace falta que la IA redacte la respuesta, se verifica que cada número del texto esté en el resultado de la herramienta; si no, se descarta.
+
+Ventajas: es la opción más barata (una llamada corta por pregunta), la más segura, y los datos del negocio **no salen del celular**: al modelo solo viaja la frase.
+Si no hay internet o falla el servicio, la app sigue con las reglas de hoy.
+
+## Modelos comparados
+
+Costos por millón de tokens; una pregunta mía de este tipo usa unos 2 000 de entrada y 300 de salida (estimación sin medir).
+
+| Opción | Precio | Costo aproximado por 1 000 preguntas | Comentario |
+|---|---|---|---|
+| **Claude Haiku 5.5** | US$0.10 entrada / US$0.50 salida (prompts de hasta 100 000 tokens) — [página oficial](https://platform.claude.com/docs/en/about-claude/pricing) | **unos US$0.35** | Muy barato; sigue bien instrucciones y herramientas, y es el que mejor se puede probar con las 20 preguntas. |
+| Qwen3.8 Flash (API de pago por uso) | unos US$0.14 / US$0.42, según [comparadores de terceros](https://deepinfra.com/blog/qwen-api-pricing-2026-guide) (sin confirmar en la página oficial) | unos US$0.33 | Costo parecido; modelo abierto, se puede cambiar de proveedor. |
+| Qwen en un servidor propio | pago fijo por la máquina | desde decenas de dólares al mes aunque nadie pregunte | Solo conviene con muchísimos usuarios; hay que mantenerlo. |
+| Modelo dentro del celular (Qwen3 1.7B) | sin costo por uso | US$0 | Pesa ~1.3 GB (la app debe quedar bajo 500 MB) y en celulares comunes genera pocas palabras por segundo. Descartado por ahora. |
+
+**Con estos precios el costo ya no es el problema:** 100 bodegas haciendo 20 preguntas al día serían unas 60 000 al mes, unos **US$21** al mes. Lo que decide es cuál se equivoca menos en español peruano, así que se mide.
+
+## Recomendación
+1. **Claude Haiku 5.5** como modelo inicial, detrás de un `server/` propio, y **Qwen3.8 Flash** como alternativa intercambiable (el servidor no se casa con un proveedor).
+2. **Evaluar los dos** con `tests/ia/preguntas.json` (20 preguntas reales de bodegueros, con la orden esperada) y quedarse con el que acierte más. Si Qwen acierta igual, se usa Qwen: es el que el dueño prefiere.
+3. Mantener las **reglas locales** como respaldo sin internet.
+4. **Hablar con el asistente:** ya funciona con el mismo reconocedor de voz (Whisper dentro del celular). La respuesta hablada se puede sumar después con la voz de Android.
+
+## Reglas que no se rompen
+- La clave de la IA va solo en el servidor (variable de entorno), **nunca** en la app ni en el APK.
+- Al servidor solo viaja la frase y el historial corto de la conversación, con permiso del usuario (apagado de fábrica). Sin nombres de clientes ni montos del negocio.
+- El asistente no vende, cobra ni borra por su cuenta: cualquier acción pide confirmación.
+
+## Lo que falta para activarlo
+- Que el dueño cree la cuenta del proveedor y la clave (esto no lo hace un asistente por su cuenta).
+- Decidir dónde vive el servidor: una función en Supabase encaja con el plan de la base de datos y tiene plan gratuito.
+- Escribir `server/` y las 20 preguntas de evaluación (agente `ia`).
