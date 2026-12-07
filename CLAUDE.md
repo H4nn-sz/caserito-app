@@ -49,12 +49,13 @@ Ver [`docs/flujo-de-trabajo.md`](docs/flujo-de-trabajo.md). Resumen:
 |---|---|---|
 | Orquestador | sesión principal | issues, `CLAUDE.md`, merges |
 | producto-ux | `.claude/agents/producto-ux.md` | `docs/` (excepto `modelo-datos.md`) |
-| frontend | `.claude/agents/frontend.md` | `index.html`, `styles.css`, `app.js`, `src/ui/` |
-| datos | `.claude/agents/datos.md` | `data.js`, `src/data/`, `docs/modelo-datos.md` |
-| ia | `.claude/agents/ia.md` | `src/ia/`, `server/` |
+| frontend | `.claude/agents/frontend.md` | `index.html`, `styles.css`, `app.js`, `src/ui/` (y la lista `FILES` y `CACHE` de `sw.js`) |
+| datos | `.claude/agents/datos.md` | `data.js`, `src/data/`, `supabase/`, `docs/modelo-datos.md` |
+| ia | `.claude/agents/ia.md` | `src/ia/`, `server/`, `tests/ia/` |
 | qa | `.claude/agents/qa.md` | `tests/` |
-| release | `.claude/agents/release.md` | `android/`, `capacitor.config.*`, `.github/workflows/`, `sw.js`, `manifest.json` |
+| release | `.claude/agents/release.md` | `android/`, `capacitor.config.*`, `package.json`, `tools/apk/`, `.github/workflows/`, `sw.js`, `manifest.json` |
 | revisor | `.claude/agents/revisor.md` | solo lectura |
+| seguridad | `.claude/agents/seguridad.md` | solo lectura: nube, cuentas, permisos y datos personales |
 
 **Regla de oro: un archivo, un dueño.** Si un agente necesita cambiar algo que no es suyo, lo pide en el issue o el PR, no lo edita.
 
@@ -62,6 +63,7 @@ Ver [`docs/flujo-de-trabajo.md`](docs/flujo-de-trabajo.md). Resumen:
 
 1. Cada tarea es un issue de GitHub con etiqueta de agente (`agente:frontend`, etc.) y de fase (`fase-1`…).
 2. Una rama por issue: `tipo/numero-descripcion` (ej. `feat/3-sqlite-local`).
-3. Commits pequeños en español: `feat: registrar venta en SQLite (#3)`.
+3. Commits pequeños en español: `feat: registrar venta en SQLite (#3)`. **Sin línea `Co-Authored-By` ni textos de atribución**: el autor es el dueño, con su correo `noreply` de GitHub.
 4. PR que cierra el issue (`Closes #3`), con capturas si cambia la UI.
-5. Antes del merge: **qa** prueba y **revisor** revisa. Nada entra a `main` sin eso.
+5. Antes del merge: **qa** prueba y **revisor** revisa; si toca cuentas, nube, permisos de Android o datos personales, también **seguridad**. Nada entra a `main` sin eso (salvo documentación y lo que el dueño pida publicar directo, con las pruebas en verde).
+6. Los agentes se usan donde aportan (qa, revisor, seguridad y trabajo en paralelo con archivos distintos); lo demás lo hace la sesión principal, que es más rápida y barata.

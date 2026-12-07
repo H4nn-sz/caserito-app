@@ -11,7 +11,7 @@
    specs y textos  pantallas      almacenamiento  asistente IA   APK y deploy
    └──────────────┴──────────────┴──────┬───────┴──────────────┴──────────────┘
                                         │ cada PR pasa por
-                                 🧪 qa  +  🔍 revisor
+                          🧪 qa  +  🔍 revisor  +  🛡 seguridad
 ```
 
 Los agentes están definidos en `.claude/agents/`. Claude Code los usa como **subagentes**:
@@ -27,7 +27,8 @@ la sesión principal los invoca sola cuando la tarea coincide con su descripció
 3. El agente dueño la implementa en su rama `tipo/numero-descripcion`.
 4. **qa** la prueba (y agrega pruebas automáticas en `tests/`).
 5. **revisor** revisa el diff (errores, privacidad, reglas de `CLAUDE.md`).
-6. Tú apruebas y haces merge. **release** publica.
+6. Si el cambio toca cuentas, nube, permisos de Android o datos personales, **seguridad** lo revisa también.
+7. Tú apruebas y haces merge. **release** publica.
 
 ## Trabajo en paralelo
 
@@ -43,10 +44,10 @@ Cuando las dos terminan, la sesión principal revisa ambos PR y los une en orden
 
 | Fase | Objetivo | Agentes |
 |---|---|---|
-| **1. Cimientos** | Capa de datos con API, SQLite, APK básico, pruebas base | datos, release, qa |
-| **2. Funciones de bodega** | Código de barras, boleta por WhatsApp, recordatorio de fiados, validación con bodegueros | producto-ux, frontend, qa |
-| **3. IA real** | Backend seguro + asistente con herramientas | ia, datos, revisor |
-| **4. Nube** | Respaldo y varios celulares por bodega | datos, release |
+| **1. Cimientos** | Capa de datos con API (hecha), APK (hecho, falta la llave de firma), pruebas base (hechas); falta que la app use la API (#5) y SQLite (#4) | datos, frontend, release, qa |
+| **2. Funciones de bodega** | Hechas: dictar venta, escáner, WhatsApp, aviso de pagos y cuadre. Falta: validar con bodegueros | producto-ux, frontend, qa |
+| **3. IA real** | Backend seguro + asistente con herramientas; antes se elige el modelo (se prefiere sin costo por uso) | ia, datos, revisor, seguridad |
+| **4. Nube** | Respaldo y varios celulares por bodega (Supabase), según [`plan-base-de-datos.md`](plan-base-de-datos.md) | datos, release, seguridad |
 
 ## El agente de IA dentro de la app (fase 3)
 
