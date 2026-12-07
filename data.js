@@ -129,6 +129,7 @@
     return {
       version: 1, demo: 3,
       shopName: 'Bodega Doña Rosa',
+      ownerName: 'Rosa',
       mode: 'simple',
       products: products.map(({ pop, ...p }) => p),
       sales, moves, expenses,

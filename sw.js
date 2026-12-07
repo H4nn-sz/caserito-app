@@ -1,6 +1,6 @@
 // Service worker: permite abrir la app sin internet una vez cargada.
-const CACHE = 'caserito-v9';
-const FILES = ['./', 'index.html', 'styles.css', 'catalogo.js', 'data.js', 'src/ui/voz.js', 'src/ui/whisper.js', 'src/ui/whisper-worker.js', 'src/ui/escaner.js', 'src/ui/cuadre.js', 'app.js', 'manifest.json', 'icon.svg'];
+const CACHE = 'caserito-v10';
+const FILES = ['./', 'index.html', 'styles.css', 'catalogo.js', 'data.js', 'src/ui/voz.js', 'src/ui/whisper.js', 'src/ui/whisper-worker.js', 'src/ui/escaner.js', 'src/ui/asistente.js', 'src/ui/tema.js', 'src/ui/cuadre.js', 'app.js', 'manifest.json', 'icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 // Solo borra versiones viejas de la app: el modelo de voz (≈250 MB, caché "transformers-cache") se queda.
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('caserito-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

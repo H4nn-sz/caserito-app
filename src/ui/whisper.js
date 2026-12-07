@@ -99,7 +99,7 @@
   }
 
   // Lista de productos para el "prompt inicial": primero lo que más se vende. Whisper solo lee ~180 fichas.
-  function armarPrompt(productos, populares) {
+  function armarPrompt(productos, populares, intro) {
     const pop = populares || {};
     const vistos = new Set(), nombres = [];
     const lista = [...productos].sort((a, b) => (pop[b.id] || 0) - (pop[a.id] || 0));
@@ -110,7 +110,7 @@
         if (limpio && !vistos.has(k)) { vistos.add(k); nombres.push(limpio); }
       }
     }
-    return ('Venta en la bodega: ' + nombres.join(', ')).slice(0, 520) + '. Yape, Plin, fiado, efectivo.';
+    return ((intro || 'Venta en la bodega') + ': ' + nombres.join(', ')).slice(0, 520) + '. Yape, Plin, fiado, efectivo.';
   }
 
   root.CaseritoWhisper = { soportado, descargado, cargar, transcribir, grabar, hayVoz, armarPrompt, conf, listaConf };

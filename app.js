@@ -56,6 +56,7 @@
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const d = JSON.parse(raw);
+        if (d.demo && !d.ownerName) d.ownerName = 'Rosa';   // la bodega de demostración es de Doña Rosa
         // Datos de demo antiguos (sin catálogo de gaseosas) → reemplazar por la demo nueva
         if (!d.demo && d.products.some(p => p.name === 'Gaseosa amarilla 500 ml')) return window.CASERITO_DEMO();
         // Demo con gaseosas que no existen en tiendas (antes del catálogo verificado) → demo nueva
@@ -148,6 +149,7 @@
   // ---------- Navegación ----------
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
   function go(tab) {
+    if (ui.micAI) ui.micAI.cancelar();
     ui.tab = tab; ui.editMode = false; ui.selected.clear();
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     render(); view.scrollTop = 0; view.focus({ preventScroll: true });
@@ -276,7 +278,7 @@
     const h = new Date().getHours();
     const saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
     return `<div class="top-ext">
-      <div class="greet"><div><b>${saludo}</b><div class="small" style="opacity:.8">${new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}</div></div></div>
+      <div class="greet"><div><b>${saludo}${S.ownerName ? ', ' + esc(S.ownerName) : ''}</b><div class="small" style="opacity:.8">${new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}</div></div></div>
       <div class="seg on-dark" role="tablist" aria-label="Tipo de vista">
         <button role="tab" aria-selected="${S.mode !== 'completo'}" class="${S.mode !== 'completo' ? 'on' : ''}" data-action="mode" data-v="simple">Resumen</button>
         <button role="tab" aria-selected="${S.mode === 'completo'}" class="${S.mode === 'completo' ? 'on' : ''}" data-action="mode" data-v="completo">Reportes</button>
@@ -1280,22 +1282,93 @@
   // =====================================================================
   const QUESTIONS = ['¿Qué tengo que reponer?', '¿Qué gaseosa se vende más?', '¿Cuánto gané este mes?', '¿Qué se vende menos?', '¿A qué hora vendo más?', '¿Quién me debe?', 'Dame un consejo'];
   function renderAI() {
-    if (!ui.chat.length) ui.chat.push({ who: 'bot', text: `Hola. Reviso las ventas, el inventario y los gastos de ${S.shopName} para responderte rápido. Toca una pregunta o escríbeme.` });
+    if (!ui.chat.length) ui.chat.push({ who: 'bot', text: `Hola${S.ownerName ? ', ' + S.ownerName : ''}. Reviso las ventas, el inventario y los gastos de ${S.shopName} para responderte rápido. Toca una pregunta, escríbeme o háblame con el micrófono.` });
     view.innerHTML = `
       <div class="ai-head"><span class="circ">${ic('spark')}</span><div><b>Asistente Caserito</b><div class="muted small">Versión de prueba</div></div></div>
       <div class="ai-note">Por ahora las respuestas se calculan con tus datos dentro del celular. Más adelante se conectará una IA real que entenderá cualquier pregunta.</div>
       <div class="chat" id="chat">${ui.chat.map(m => `<div class="msg ${m.who}">${m.html || esc(m.text)}</div>`).join('')}</div>
       <div class="composer">
         <div class="chips">${QUESTIONS.map(q => `<button class="chip" data-action="ask" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-        <form id="aiF"><input id="aiQ" class="input" placeholder="Pregunta algo de tu bodega" aria-label="Escribe tu pregunta" autocomplete="off"><button class="btn" aria-label="Enviar">${ic('send', 'sm')}</button></form>
+        <form id="aiF"><input id="aiQ" class="input" placeholder="Pregunta algo de tu bodega" aria-label="Escribe tu pregunta" autocomplete="off">${micAsistenteListo() ? `<button type="button" id="aiMic" class="btn light" aria-label="Hablar con el asistente" aria-pressed="false">${ic('mic', 'sm')}</button>` : ''}<button class="btn" aria-label="Enviar">${ic('send', 'sm')}</button></form>
       </div>`;
     $('#aiF').onsubmit = e => { e.preventDefault(); const q = $('#aiQ').value.trim(); if (q) askAI(q); };
+    const mb = $('#aiMic'); if (mb) mb.onclick = hablarAlAsistente;
     view.scrollTop = view.scrollHeight;
   }
   function askAI(q) { ui.chat.push({ who: 'me', text: q }); ui.chat.push({ who: 'bot', html: answer(q) }); renderAI(); }
+  // Hablarle al asistente: la misma voz de "Dictar venta" (Whisper dentro del celular; si no, el dictado del navegador).
+  // Lo que entendió se muestra como tu mensaje, así ves si te entendió bien. Preguntar no cambia ningún dato.
+  const vozNavegador = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+  const vozWhisper = () => (window.CaseritoWhisper && window.CaseritoWhisper.soportado() ? window.CaseritoWhisper : null);
+  function micAsistenteListo() { const W = vozWhisper(); return !!((W && W.descargado()) || vozNavegador()); }
+  function hablarAlAsistente() {
+    if (ui.micAI) { ui.micAI.parar(); return; }
+    const W = vozWhisper(), SR = vozNavegador();
+    const aviso = t => { const q = $('#aiQ'); if (q) q.placeholder = t; };
+    const marcar = on => { const b = $('#aiMic'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } };
+    const libre = () => { ui.micAI = null; marcar(false); const b = $('#aiMic'); if (b) b.disabled = false; };
+    const enviar = t => { libre(); if (ui.tab === 'ia' && t) askAI(t); };
+    if (W && W.descargado()) {
+      let g = null, fin = false;
+      const terminar = async () => {
+        if (fin || !g) return; fin = true;
+        marcar(false); $('#aiMic').disabled = true; aviso('Entendiendo… unos segundos');
+        try {
+          const audio = await g.detener();
+          if (!W.hayVoz(audio)) { libre(); aviso('No te escuché. Aprieta el micrófono y habla cerca del celular.'); return; }
+          const { texto } = await W.transcribir(audio, W.armarPrompt(S.products, {}, 'Pregunta del bodeguero sobre ventas, ganancia, fiados, stock y gastos'));
+          if (!texto) { libre(); aviso('No te entendí. Intenta de nuevo, más cerca del celular.'); return; }
+          enviar(texto);
+        } catch (e) { libre(); aviso('No se pudo entender. Escribe tu pregunta.'); }
+      };
+      ui.micAI = { parar: terminar, cancelar() { fin = true; ui.micAI = null; if (g) g.detener().catch(() => {}); } };
+      W.grabar().then(x => {
+        if (!ui.micAI) { x.detener().catch(() => {}); return; }       // se cerró antes de empezar
+        g = x; marcar(true); aviso('Te escucho… toca otra vez cuando termines');
+        x.terminado.then(() => { if (!fin && ui.micAI) terminar(); }); // tope de 15 s
+      }).catch(e => { libre(); aviso(e && e.name === 'NotAllowedError' ? 'Permite el micrófono para hablarme (o escribe tu pregunta).' : 'No se pudo usar el micrófono.'); });
+      return;
+    }
+    if (!SR) return;
+    const r = new SR(); r.lang = 'es-PE'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+    let texto = '';
+    ui.micAI = { parar() { try { r.stop(); } catch (e) { /* ya terminó */ } }, cancelar() { ui.micAI = null; try { r.abort(); } catch (e) { /* ya terminó */ } } };
+    r.onstart = () => { marcar(true); aviso('Te escucho… haz tu pregunta'); };
+    r.onresult = e => { texto = e.results[0][0].transcript; };
+    r.onerror = e => {
+      texto = '';
+      aviso(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Permite el micrófono para hablarme (o escribe tu pregunta).'
+        : e.error === 'no-speech' ? 'No te escuché. Intenta de nuevo.' : e.error === 'network' ? 'Sin internet no se puede usar la voz. Escribe tu pregunta.' : 'No se pudo escuchar. Intenta de nuevo.');
+    };
+    r.onend = () => { const t = texto.trim(); libre(); if (t) enviar(t); };
+    try { r.start(); } catch (e) { libre(); aviso('No se pudo usar el micrófono.'); }
+  }
+
+  // "Si vendo 3 galletas a 1 sol y me cuesta 2 soles, ¿cuánto gano?" — lo calcula el código, en céntimos; nunca se adivina.
+  function respuestaCalculo(c) {
+    const A = window.CaseritoAsistente;
+    if (c.faltan.length) {
+      const que = c.faltan.length === 2 ? 'a cuánto lo vendes y cuánto te cuesta' : c.faltan[0] === 'precio' ? 'a cuánto lo vendes' : 'cuánto te cuesta';
+      return `Para calcularlo me falta saber ${que}. Dímelo así: <i>vendo 10 galletas a 1 sol y me cuestan 60 céntimos, ¿cuánto gano?</i>`;
+    }
+    const g = A.calcularGanancia(c), n = c.cantidad, uno = n === 1;
+    const cuando = uno ? 'por una unidad' : `para ${n} unidades`;
+    const linea = g.ganancia >= 0
+      ? `<b>Ganas ${money(g.ganancia)}</b>${uno ? '' : ` (${money(g.gananciaUnidad)} por cada una)`}, el ${pct(g.margen)} de lo que cobras`
+      : `<b>Pierdes ${money(-g.ganancia)}</b>${uno ? '' : ` (${money(-g.gananciaUnidad)} por cada una)`}`;
+    let r = `Calculé ${cuando}, cobrando ${money(c.precio)} y con un costo de ${money(c.costo)} por cada una:\n• Vendes: ${money(g.ventas)}\n• Te cuestan: ${money(g.costos)}\n• ${linea}`;
+    r += g.ganancia < 0
+      ? `\n\nPara no perder, cóbrala a ${money(g.precioEmpate)} o más. Para ganar 25% sobre lo que te cuesta, a ${money(g.precioSugerido)}.`
+      : `\n\nPara ganar 25% sobre lo que te cuesta, cóbrala a ${money(g.precioSugerido)}.`;
+    if (g.siCostoEsTotal !== null) r += `\n\nSi los ${money(c.costo)} fueran lo que te costaron las ${n} juntas, ganarías ${money(g.siCostoEsTotal)}.`;
+    if (!c.cantidadDicha) r += `\n\nComo no dijiste cuántas vendes, calculé una sola.`;
+    return r;
+  }
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   function answer(q) {
     const t = norm(q);
+    const calc = window.CaseritoAsistente.entenderCalculo(q);
+    if (calc) return respuestaCalculo(calc);
     const last30 = salesBetween(Date.now() - 30 * DAY, Date.now() + DAY);
     const week = salesBetween(dayStart() - 6 * DAY, dayStart() + DAY);
     const onlySoda = /gaseosa|inca|coca|sprite|pepsi|7 ?up|fanta/.test(t);
@@ -1316,8 +1389,11 @@
       return `Tienes ${rows.length} productos por acabarse. Para una semana te sugiero pedir:\n${rows.map(r => `• ${esc(fullName(r.p))}: hay ${r.p.stock}, pide ${r.sug}`).join('\n')}\n\nCosto aproximado del pedido: <b>${money(rows.reduce((a, r) => a + r.cost, 0))}</b>`;
     }
     if (/(gan|utilidad)/.test(t)) {
-      const m = summarize(salesBetween(monthStart(), Date.now() + DAY)); const g = expensesBetween(monthStart(), Date.now() + DAY);
-      return `En ${MONTHS[new Date().getMonth()]} llevas:\n• Ventas: ${money(m.total)}\n• Ganancia de productos: ${money(m.profit)} (${pct(m.profit / (m.total || 1))})\n• Gastos anotados: ${money(g)}\n• <b>Ganancia neta: ${money(m.profit - g)}</b>\n\nPuedes repartirla en Calcular → Repartir.`;
+      const per = window.CaseritoAsistente.periodo(q), hoy = dayStart();
+      const [a, b] = { hoy: [hoy, hoy + DAY], ayer: [hoy - DAY, hoy], semana: [hoy - 6 * DAY, hoy + DAY], mes: [monthStart(), Date.now() + DAY] }[per];
+      const cuando = { hoy: 'Hoy llevas', ayer: 'Ayer tuviste', semana: 'En los últimos 7 días tuviste', mes: `En ${MONTHS[new Date().getMonth()]} llevas` }[per];
+      const m = summarize(salesBetween(a, b)); const g = expensesBetween(a, b);
+      return `${cuando}:\n• Ventas: ${money(m.total)}\n• Ganancia de productos: ${money(m.profit)} (${pct(m.profit / (m.total || 1))})\n• Gastos anotados: ${money(g)}\n• <b>Ganancia neta: ${money(m.profit - g)}</b> (después de gastos)\n${per === 'mes' ? '\nPuedes repartirla en Calcular → Repartir.' : ''}`;
     }
     if (/hoy/.test(t)) { const d = summarize(salesBetween(dayStart(), dayStart() + DAY)); return `Hoy llevas ${d.count} ventas por ${money(d.total)} y una ganancia de ${money(d.profit)}.`; }
     if (/(hora|cuando)/.test(t)) {
@@ -1335,7 +1411,7 @@
       return `Así te pagaron en los últimos 30 días:\n${Object.keys(METHODS).map(k => `• ${METHODS[k].n}: ${money(by[k] || 0)} (${pct((by[k] || 0) / (tot || 1))})`).join('\n')}`;
     }
     if (/(consejo|recomend|tip|ayuda|mejorar)/.test(t)) return insights().map(x => '• ' + x).join('\n\n');
-    return 'Todavía estoy aprendiendo. Por ahora puedo responder sobre ventas de hoy, lo más y lo menos vendido, qué reponer, ganancias del mes, horas pico, fiados y formas de pago.';
+    return 'No te entendí bien, y prefiero no adivinar. Por ahora puedo responder sobre las ventas de hoy, lo más y lo menos vendido, qué reponer, tu ganancia (hoy, ayer, la semana o el mes), horas pico, fiados y formas de pago.\n\nTambién calculo ganancias: <i>vendo 10 galletas a 1 sol y me cuestan 60 céntimos, ¿cuánto gano?</i>';
   }
   function insights() {
     const out = [];
@@ -1433,8 +1509,11 @@
 
   function openSettings() {
     sheet('Ajustes', `
+      <div class="field"><label for="stO">Tu nombre</label><input id="stO" class="input" value="${esc(S.ownerName || '')}" placeholder="Para saludarte" autocomplete="given-name"></div>
       <div class="field"><label for="stN">Nombre de tu bodega</label><input id="stN" class="input" value="${esc(S.shopName)}"></div>
       <button id="stSave" class="btn block">Guardar</button>
+      <div class="field"><label id="stTemaT">Apariencia (solo en este celular)</label>
+        <div class="seg" role="radiogroup" aria-labelledby="stTemaT">${[['claro', 'Claro'], ['oscuro', 'Oscuro'], ['auto', 'Automático']].map(([v, t]) => { const on = window.CaseritoTema.preferencia() === v; return `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" data-modo="${v}">${t}</button>`; }).join('')}</div></div>
       <div class="spacer"></div>
       <button class="btn light block" data-action="aviso-pagos">${ic('phone', 'sm')} Avisar pagos Yape/Plin en voz alta</button>
       <div class="spacer"></div>
@@ -1444,10 +1523,14 @@
       <div class="spacer"></div>
       <button id="stEmpty" class="btn danger block">Empezar desde cero (borrar todo)</button>
       <p class="muted small">Caserito · prototipo v0.2 · <a href="img/productos/CREDITOS.md" target="_blank" rel="noopener">créditos de fotos</a></p>`, () => {
-      $('#stSave').onclick = () => { S.shopName = $('#stN').value.trim() || S.shopName; save(); closeSheet(); render(); toast('Guardado'); };
+      $('#stSave').onclick = () => { S.shopName = $('#stN').value.trim() || S.shopName; S.ownerName = $('#stO').value.trim(); save(); closeSheet(); render(); toast('Guardado'); };
+      document.querySelectorAll('button[data-modo]').forEach(b => b.onclick = () => {
+        window.CaseritoTema.guardar(b.dataset.modo);
+        document.querySelectorAll('button[data-modo]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+      });
       $('#stExp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'caserito-respaldo.json'; a.click(); };
       $('#stReset').onclick = () => { if (confirm('¿Reemplazar tus datos por los de demostración?')) { S = window.CASERITO_DEMO(); save(); closeSheet(); ui.chat = []; ui.cart = {}; render(); toast('Datos de demostración restaurados'); } };
-      $('#stEmpty').onclick = () => { if (confirm('Se borrarán TODOS los productos, ventas y gastos. ¿Continuar?')) { S = { version: 1, demo: 0, shopName: S.shopName, mode: 'simple', products: [], sales: [], moves: [], expenses: [] }; save(); closeSheet(); ui.chat = []; ui.cart = {}; render(); toast('Listo. Empieza agregando tus productos.'); } };
+      $('#stEmpty').onclick = () => { if (confirm('Se borrarán TODOS los productos, ventas y gastos. ¿Continuar?')) { S = { version: 1, demo: 0, shopName: S.shopName, ownerName: S.ownerName, mode: 'simple', products: [], sales: [], moves: [], expenses: [] }; save(); closeSheet(); ui.chat = []; ui.cart = {}; render(); toast('Listo. Empieza agregando tus productos.'); } };
     });
   }
 
