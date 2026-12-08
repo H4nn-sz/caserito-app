@@ -15,6 +15,8 @@ Esto funciona solo en esa computadora. Los celulares necesitan el servidor publi
 
 ## Publicar para los celulares (lo hace el dueño: son sus cuentas y claves)
 
+**Forma fácil:** crear la cuenta gratuita de Cloudflare y ejecutar `publicar.ps1` en PowerShell. Publica el servidor con Qwen de Cloudflare (no hace falta Groq) y crea los códigos en `Documentos\llave-caserito\codigos-ia.txt`. Lo de abajo es la forma manual, y sirve para agregar Groq.
+
 1. Crear una cuenta gratuita en Cloudflare y otra en Groq (`console.groq.com`), y en Groq generar una clave.
 2. En esta carpeta: `npx wrangler login`
 3. Guardar la clave y los códigos de prueba como secretos (los pide por teclado; **nunca** en un archivo ni en el chat):
