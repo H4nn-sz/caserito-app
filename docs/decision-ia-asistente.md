@@ -51,6 +51,18 @@ El dueño prefiere Qwen y preguntó si con Groq sale gratis para los primeros 20
 
 **Para la prueba de 20 usuarios:** Groq gratis con `qwen/qwen3.8-27b`, tope diario por usuario en el servidor y las reglas locales como respaldo cuando se acabe el cupo.
 
+## Propuesta para que sea gratis (07/12/2026)
+
+1. **Reglas primero:** lo que la app ya entiende se responde en el celular, sin internet y sin gastar cupo.
+2. **Qwen solo para lo que las reglas no entienden**, y solo para elegir la orden (unos 600 a 1 000 tokens, sin modo razonamiento).
+3. **Dos cupos gratuitos:** Groq y, cuando se acabe, [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) (`@cf/qwen/qwen3.8-27b`, 10 000 neuronas al día). El servidor puede ser un [Worker gratuito](https://developers.cloudflare.com/workers/platform/limits/) (100 000 pedidos al día).
+4. Si se acaban los dos, quedan las reglas.
+
+Estimación sin medir: 390 a 580 preguntas con IA al día entre los dos, unas 20 a 29 por usuario con 20 usuarios.
+Por revisar: términos de uso comercial de ambos planes gratuitos y que Qwen elija bien las órdenes en español peruano.
+
+Descartado: Qwen dentro del celular. El más chico revisado ([Qwen3 0.6B](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/tree/main/onnx)) pesa unos 570 MB y, sumado a la voz, pasa el tope de 500 MB.
+
 ## Recomendación
 1. Un `server/` propio que no se case con un proveedor. **Prueba inicial:** Qwen en Groq (gratis). **Alternativa:** Claude Haiku 5.5, de pago.
 2. **Evaluar los modelos** con `tests/ia/preguntas.json` (20 preguntas reales de bodegueros, con la orden esperada) y quedarse con el que acierte más. Si Qwen acierta igual, se usa Qwen: es el que el dueño prefiere.
