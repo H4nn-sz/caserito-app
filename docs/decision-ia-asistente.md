@@ -39,9 +39,21 @@ Costos por millón de tokens; una pregunta mía de este tipo usa unos 2 000 de e
 
 **Con estos precios el costo ya no es el problema:** 100 bodegas haciendo 20 preguntas al día serían unas 60 000 al mes, unos **US$21** al mes. Lo que decide es cuál se equivoca menos en español peruano, así que se mide.
 
+## Groq y Qwen (revisado el 07/12/2026)
+
+El dueño prefiere Qwen y preguntó si con Groq sale gratis para los primeros 20 usuarios.
+
+- En Groq **no hay Qwen 7B**. El único Qwen es `qwen/qwen3.8-27b`, en estado *preview*: Groq avisa que puede retirarlo con poco aviso y no lo recomienda para producción ([modelos](https://console.groq.com/docs/models), [retiros](https://console.groq.com/docs/deprecations)).
+- Plan gratuito ([límites](https://console.groq.com/docs/rate-limits)): 30 pedidos por minuto, 1 000 por día, 8 000 tokens por minuto y **200 000 tokens por día**. El límite es de **toda la cuenta**, no por usuario. La tabla no dice claramente que sea la del plan gratuito: confirmarlo en `console.groq.com/settings/limits`.
+- Estimación sin medir: con 1 000 a 2 300 tokens por pregunta alcanza para **87 a 200 preguntas al día**, es decir **4 a 10 por usuario** con 20 usuarios.
+- De pago: US$0.80 entrada / US$4.00 salida por millón de tokens. Con 6 000 preguntas al mes serían unos **US$7 a 17**.
+- Datos: Groq dice que por defecto no guarda las consultas (puede guardar registros hasta 30 días por fallas o abuso) ([datos](https://console.groq.com/docs/your-data)). No se revisó si los términos permiten usar el plan gratuito con clientes ni si usan los datos para entrenar.
+
+**Para la prueba de 20 usuarios:** Groq gratis con `qwen/qwen3.8-27b`, tope diario por usuario en el servidor y las reglas locales como respaldo cuando se acabe el cupo.
+
 ## Recomendación
-1. **Claude Haiku 5.5** como modelo inicial, detrás de un `server/` propio, y **Qwen3.8 Flash** como alternativa intercambiable (el servidor no se casa con un proveedor).
-2. **Evaluar los dos** con `tests/ia/preguntas.json` (20 preguntas reales de bodegueros, con la orden esperada) y quedarse con el que acierte más. Si Qwen acierta igual, se usa Qwen: es el que el dueño prefiere.
+1. Un `server/` propio que no se case con un proveedor. **Prueba inicial:** Qwen en Groq (gratis). **Alternativa:** Claude Haiku 5.5, de pago.
+2. **Evaluar los modelos** con `tests/ia/preguntas.json` (20 preguntas reales de bodegueros, con la orden esperada) y quedarse con el que acierte más. Si Qwen acierta igual, se usa Qwen: es el que el dueño prefiere.
 3. Mantener las **reglas locales** como respaldo sin internet.
 4. **Hablar con el asistente:** ya funciona con el mismo reconocedor de voz (Whisper dentro del celular). La respuesta hablada se puede sumar después con la voz de Android.
 
