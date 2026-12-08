@@ -46,6 +46,8 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 
 ## 5. Pendientes
 
+**Orden de prioridad de toda la app:** [`plan-general.md`](plan-general.md).
+
 ### Dependen del dueño
 1. **Crear la llave de firma del APK** y cargar los 4 secretos en GitHub ([pasos](instalar-apk.md#llave-de-firma-una-sola-vez-la-hace-el-dueño-del-repositorio)). Al 05/12/2026 el repositorio no tiene ninguno. Un asistente no la crea ni la sube por su cuenta.
 2. Cuando la llave esté: publicar la versión `v0.1.0` (tag) y comprobar que el APK sale firmado. Quien tenga el APK de prueba debe desinstalarlo antes, y pierde sus datos de prueba. Con eso se cierra el issue #3.

@@ -85,7 +85,20 @@
     return null;
   }
 
-  const api = { norm, entenderCalculo, calcularGanancia, periodo, periodoNoSoportado, entenderReglas };
+  // Saludos y conversación básica: solo si el mensaje es eso y nada más ("hola, cuánto gané" sigue siendo una pregunta)
+  const SALUDO = '(?:hola+|holi|hey|buenas|buenos dias|buen dia|buenas tardes|buenas noches|que tal|como estas|como vas|caserito)';
+  const CHARLA = {
+    saludo: new RegExp('^' + SALUDO + '(?: ' + SALUDO + ')*$'),
+    gracias: /^(?:ok |ya |listo |genial |perfecto )?(?:muchas |mil )?gracias(?: caserito)?$/,
+    despedida: /^(?:chau|chao|adios|hasta luego|hasta manana|nos vemos)(?: caserito)?$/,
+    capacidades: /^(?:(?:hola|oye) )?(?:que (?:puedes|sabes) hacer|en que (?:me )?(?:puedes )?ayud\w*|quien eres|como funcionas|para que sirves)$/,
+  };
+  function charla(texto) {
+    const t = norm(texto).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return Object.keys(CHARLA).find(k => CHARLA[k].test(t)) || null;
+  }
+
+  const api = { norm, charla, entenderCalculo, calcularGanancia, periodo, periodoNoSoportado, entenderReglas };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CaseritoAsistente = api;
 })(typeof window !== 'undefined' ? window : globalThis);

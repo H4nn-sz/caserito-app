@@ -317,7 +317,7 @@
       ${low.length ? `<button class="alert-row" data-action="low-stock"><span class="ai bad">${ic('alert', 'sm')}</span><span class="t"><b>${low.length} productos por acabarse</b><span>${esc(low.slice(0, 2).map(fullName).join(', '))}${low.length > 2 ? '…' : ''}</span></span>${ic('chev', 'sm')}</button>` : ''}
       ${window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos ? `<button class="alert-row" data-action="cuadre"><span class="ai brand">${ic('phone', 'sm')}</span><span class="t"><b>Cuadre de Yape y Plin</b><span>Compara tus ventas con los pagos que llegaron</span></span>${ic('chev', 'sm')}</button>` : ''}
       ${fiadoL.length ? `<button class="alert-row" data-action="fiados"><span class="ai warn">${ic('book', 'sm')}</span><span class="t"><b>Te deben ${amt(money(fiado))}</b><span>${new Set(fiadoL.map(s => s.customer)).size} vecinos con fiado pendiente</span></span>${ic('chev', 'sm')}</button>` : ''}
-      ${tip ? `<button class="alert-row" data-action="goto" data-v="ia"><span class="ai brand">${ic('spark', 'sm')}</span><span class="t"><b>Consejo del día</b><span>${tip.replace(/<[^>]+>/g, '')}</span></span>${ic('chev', 'sm')}</button>` : ''}
+      ${tip ? `<button class="alert-row" data-action="goto" data-v="ia"><img src="icon.svg" alt="" width="36" height="36"><span class="t"><b>Consejo del día</b><span>${tip.replace(/<[^>]+>/g, '')}</span></span>${ic('chev', 'sm')}</button>` : ''}
       <div class="sec-title"><h3>Movimientos</h3><button class="link" data-action="mode" data-v="completo">Ver reportes ${ic('chev', 'xs')}</button></div>
       <div class="card flush">${movementsList(8)}</div>`;
   }
@@ -1284,33 +1284,42 @@
   function renderAI() {
     if (!ui.chat.length) ui.chat.push({ who: 'bot', text: `Hola${S.ownerName ? ', ' + S.ownerName : ''}. Reviso las ventas, el inventario y los gastos de ${S.shopName} para responderte rápido. Toca una pregunta, escríbeme o háblame con el micrófono.` });
     view.innerHTML = `
-      <div class="ai-head"><span class="circ">${ic('spark')}</span><div><b>Asistente Caserito</b><div class="muted small">Versión de prueba</div></div></div>
+      <div class="ai-head"><img src="icon.svg" alt="" width="44" height="44"><div><b>Asistente Caserito</b><div class="muted small">Versión de prueba</div></div></div>
       <div class="ai-note">${window.CaseritoIA.activa() ? 'IA activada: si la app no entiende tu pregunta, se la envía a la IA. Tus ventas no salen del celular.' : 'Las respuestas se calculan con tus datos dentro del celular. En Ajustes puedes activar la IA (en prueba).'}</div>
-      <div class="chat" id="chat">${ui.chat.map(m => `<div class="msg ${m.who}">${m.html || esc(m.text)}</div>`).join('')}</div>
+      <div class="chat" id="chat">${ui.chat.map(m => `<div class="msg ${m.who}${m.visto ? '' : ' nuevo'}">${m.html || esc(m.text)}</div>`).join('')}</div>
       <div class="composer">
         <div class="chips">${QUESTIONS.map(q => `<button class="chip" data-action="ask" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
         <form id="aiF"><input id="aiQ" class="input" placeholder="Pregunta algo de tu bodega" aria-label="Escribe tu pregunta" autocomplete="off">${micAsistenteListo() ? `<button type="button" id="aiMic" class="btn light" aria-label="Hablar con el asistente" aria-pressed="false">${ic('mic', 'sm')}</button>` : ''}<button class="btn" aria-label="Enviar">${ic('send', 'sm')}</button></form>
       </div>`;
     $('#aiF').onsubmit = e => { e.preventDefault(); const q = $('#aiQ').value.trim(); if (q) askAI(q); };
     const mb = $('#aiMic'); if (mb) mb.onclick = hablarAlAsistente;
+    ui.chat.forEach(m => { m.visto = true; });        // la animación es solo para lo recién llegado
     view.scrollTop = view.scrollHeight;
   }
+  const PUNTOS = '<span class="puntos" role="status" aria-label="Escribiendo"><i></i><i></i><i></i></span>';
   function askAI(q) {
     const local = answer(q), conIA = !local && window.CaseritoIA.activa();
-    const msg = { who: 'bot', html: local || (conIA ? 'Pensando…' : NO_ENTENDI) };
+    const msg = { who: 'bot', html: PUNTOS };
     ui.chat.push({ who: 'me', text: q }); ui.chat.push(msg); renderAI();
     if (conIA) preguntarIA(q, msg);
+    else setTimeout(() => contestar(msg, local || NO_ENTENDI), 450);   // un momento de "escribiendo", para que no salte
+  }
+  // Cambia los puntitos por la respuesta, sin borrar lo que el vendedor esté escribiendo
+  function contestar(msg, html) {
+    msg.html = html; msg.visto = false;
+    if (ui.tab !== 'ia') return;
+    const caja = $('#aiQ'), escrito = caja ? caja.value : '', conFoco = caja && document.activeElement === caja;
+    renderAI();
+    $('#aiQ').value = escrito;
+    if (conFoco) $('#aiQ').focus();
   }
   // La IA solo elige qué consultar; se dice qué entendió para que el vendedor note si se equivocó
   async function preguntarIA(q, msg) {
     const r = await window.CaseritoIA.preguntar(q);
-    if (r.orden && r.orden !== 'ninguna') msg.html = `<i>Entendí que preguntas por ${window.CaseritoOrdenes.ORDENES[r.orden].texto}.</i>\n\n${responder(r.orden, q)}`;
-    else msg.html = ({ cupo: 'Por hoy se acabaron las preguntas con IA.\n\n', codigo: 'El código de la IA no es válido. Revísalo en Ajustes.\n\n', red: 'No pude conectar con la IA.\n\n' }[r.error] || '') + NO_ENTENDI;
-    if (ui.tab === 'ia') {
-      const escrito = $('#aiQ') ? $('#aiQ').value : '';
-      renderAI();
-      $('#aiQ').value = escrito;
-    }
+    let html;
+    if (r.orden && r.orden !== 'ninguna') html = `<i>Entendí que preguntas por ${window.CaseritoOrdenes.ORDENES[r.orden].texto}.</i>\n\n${responder(r.orden, q)}`;
+    else html = ({ cupo: 'Por hoy se acabaron las preguntas con IA.\n\n', codigo: 'El código de la IA no es válido. Revísalo en Ajustes.\n\n', red: 'No pude conectar con la IA.\n\n' }[r.error] || '') + NO_ENTENDI;
+    contestar(msg, html);
   }
   // Hablarle al asistente: la misma voz de "Dictar venta" (Whisper dentro del celular; si no, el dictado del navegador).
   // Lo que entendió se muestra como tu mensaje, así ves si te entendió bien. Preguntar no cambia ningún dato.
@@ -1382,8 +1391,19 @@
   }
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const NO_ENTENDI = 'No te entendí bien, y prefiero no adivinar. Por ahora puedo responder sobre las ventas de hoy, lo más y lo menos vendido, qué reponer, tu ganancia (hoy, ayer, la semana o el mes), horas pico, fiados y formas de pago.\n\nTambién calculo ganancias: <i>vendo 10 galletas a 1 sol y me cuestan 60 céntimos, ¿cuánto gano?</i>';
+  function respuestaCharla(tipo) {
+    const nombre = S.ownerName ? ', ' + esc(S.ownerName) : '';
+    return {
+      saludo: `¡Hola${nombre}! ¿Qué quieres saber de tu bodega? Puedes preguntarme cuánto vendiste hoy, qué reponer o quién te debe.`,
+      gracias: `¡De nada${nombre}! Aquí estoy cuando me necesites.`,
+      despedida: `¡Hasta luego${nombre}! Que te vaya bien en las ventas.`,
+      capacidades: 'Reviso tus datos y te digo:\n• cuánto vendiste y ganaste\n• qué se vende más y qué menos\n• qué reponer\n• quién te debe\n• a qué hora y cómo te pagan\n\nTambién te saco la cuenta de una venta.',
+    }[tipo];
+  }
   // Respuesta con las reglas de la app; null si no entienden (ahí puede ayudar la IA)
   function answer(q) {
+    const tipo = window.CaseritoAsistente.charla(q);
+    if (tipo) return respuestaCharla(tipo);
     const calc = window.CaseritoAsistente.entenderCalculo(q);
     if (calc) return respuestaCalculo(calc);
     const orden = window.CaseritoAsistente.entenderReglas(q);

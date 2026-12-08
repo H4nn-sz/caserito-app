@@ -52,3 +52,14 @@ test('periodo de la pregunta', () => {
   assert.equal(A.periodo('cuanto gane esta semana'), 'semana');
   assert.equal(A.periodo('cuanto gane'), 'mes');
 });
+
+test('saluda y agradece, sin confundir un saludo con una pregunta', () => {
+  const { charla } = require('../../src/ui/asistente.js');
+  assert.strictEqual(charla('hola'), 'saludo');
+  assert.strictEqual(charla('¡Hola! ¿Qué tal?'), 'saludo');
+  assert.strictEqual(charla('Buenos días, caserito'), 'saludo');
+  assert.strictEqual(charla('muchas gracias'), 'gracias');
+  assert.strictEqual(charla('chau'), 'despedida');
+  assert.strictEqual(charla('¿qué puedes hacer?'), 'capacidades');
+  assert.strictEqual(charla('hola, cuánto gané hoy'), null);
+});

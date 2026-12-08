@@ -377,3 +377,14 @@ input[type=range] { width: 100%; accent-color: var(--brand); }
 .scan-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .scan-marco { position: absolute; left: 12%; right: 12%; top: 32%; bottom: 32%; border: 3px solid #fff; border-radius: 10px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
 details.field > summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+
+/* Asistente: logo y respuestas con entrada suave */
+.logo-tab { width: 24px; height: 24px; border-radius: 6px; }
+.msg.nuevo { animation: llega .28s ease-out; }
+@keyframes llega { from { opacity: 0; transform: translateY(8px); } }
+.puntos { display: inline-flex; gap: 5px; align-items: center; height: 20px; }
+.puntos i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .35; animation: punto 1s infinite ease-in-out; }
+.puntos i:nth-child(2) { animation-delay: .15s; }
+.puntos i:nth-child(3) { animation-delay: .3s; }
+@keyframes punto { 30% { opacity: 1; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .msg.nuevo, .puntos i { animation: none; } }

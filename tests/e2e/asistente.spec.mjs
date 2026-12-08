@@ -88,3 +88,8 @@ test('si la IA responde mal, lo dice y no inventa', async ({ page }) => {
   await irA(page, 'Asistente');
   await expect(await preguntar(page, 'cuéntame un chiste')).toContainText('No pude conectar con la IA');
 });
+
+test('si saludas, te saluda', async ({ page }) => {
+  await irA(page, 'Asistente');
+  await expect(await preguntar(page, 'hola')).toContainText('¡Hola, Rosa! ¿Qué quieres saber de tu bodega?');
+});
