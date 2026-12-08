@@ -40,7 +40,9 @@ cd android && ./gradlew assembleDebug
 Sin llave, el Action construye un APK **de prueba**: se instala, pero cada versión nueva obliga a desinstalar la anterior (y se pierden los datos).
 Con la llave, todas las versiones se instalan encima.
 
-1. Crear la llave (necesita Java; cambia `TU_CONTRASEÑA`):
+**Forma fácil (Windows):** ejecutar `tools\apk\crear-llave.ps1` en PowerShell. Pide la contraseña, crea la llave en `Documentos\llave-caserito` y carga los 4 secretos. Los pasos de abajo son la forma manual.
+
+1. Crear la llave (necesita Java; la contraseña la pide `keytool`):
    ```
    keytool -genkeypair -keystore caserito-release.jks -storetype PKCS12 -alias caserito -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Caserito, C=PE"
    ```
