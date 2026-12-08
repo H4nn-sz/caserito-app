@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 05/12/2026. Sirve para continuar el trabajo en una conversación nueva sin leer las anteriores.
+**Actualizado:** 07/12/2026. Sirve para continuar el trabajo en una conversación nueva sin leer las anteriores.
 Quien termine un cambio importante actualiza este documento en el mismo commit.
 
 ## 1. Visión
@@ -40,7 +40,7 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 
 ## 4. Lo que todavía NO es real
 
-- **El asistente no tiene IA.** Responde con reglas fijas, y el dictado se interpreta con reglas (issue #9). La decisión de qué IA usar está en [`decision-ia-asistente.md`](decision-ia-asistente.md).
+- **La IA del asistente está integrada pero apagada de fábrica** (issue #9): las reglas responden primero y, si no entienden, Qwen elige qué consultar. Probada solo en la computadora con `qwen3:4b` (20 de 24 preguntas; las 4 fallas dijeron "no entendí"). Para celulares falta publicar `server/` ([pasos](../server/README.md)) y revisión de seguridad. El dictado de ventas sigue con reglas.
 - **No hay base de datos ni nube.** Cada celular guarda lo suyo; si se desinstala la app, se pierde.
 - La interfaz aún no usa la capa de datos de `src/data/` (issue #5) ni SQLite (issue #4).
 

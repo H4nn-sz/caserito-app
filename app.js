@@ -1285,7 +1285,7 @@
     if (!ui.chat.length) ui.chat.push({ who: 'bot', text: `Hola${S.ownerName ? ', ' + S.ownerName : ''}. Reviso las ventas, el inventario y los gastos de ${S.shopName} para responderte rápido. Toca una pregunta, escríbeme o háblame con el micrófono.` });
     view.innerHTML = `
       <div class="ai-head"><span class="circ">${ic('spark')}</span><div><b>Asistente Caserito</b><div class="muted small">Versión de prueba</div></div></div>
-      <div class="ai-note">Por ahora las respuestas se calculan con tus datos dentro del celular. Más adelante se conectará una IA real que entenderá cualquier pregunta.</div>
+      <div class="ai-note">${window.CaseritoIA.activa() ? 'IA activada: si la app no entiende tu pregunta, se la envía a la IA. Tus ventas no salen del celular.' : 'Las respuestas se calculan con tus datos dentro del celular. En Ajustes puedes activar la IA (en prueba).'}</div>
       <div class="chat" id="chat">${ui.chat.map(m => `<div class="msg ${m.who}">${m.html || esc(m.text)}</div>`).join('')}</div>
       <div class="composer">
         <div class="chips">${QUESTIONS.map(q => `<button class="chip" data-action="ask" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -1295,7 +1295,23 @@
     const mb = $('#aiMic'); if (mb) mb.onclick = hablarAlAsistente;
     view.scrollTop = view.scrollHeight;
   }
-  function askAI(q) { ui.chat.push({ who: 'me', text: q }); ui.chat.push({ who: 'bot', html: answer(q) }); renderAI(); }
+  function askAI(q) {
+    const local = answer(q), conIA = !local && window.CaseritoIA.activa();
+    const msg = { who: 'bot', html: local || (conIA ? 'Pensando…' : NO_ENTENDI) };
+    ui.chat.push({ who: 'me', text: q }); ui.chat.push(msg); renderAI();
+    if (conIA) preguntarIA(q, msg);
+  }
+  // La IA solo elige qué consultar; se dice qué entendió para que el vendedor note si se equivocó
+  async function preguntarIA(q, msg) {
+    const r = await window.CaseritoIA.preguntar(q);
+    if (r.orden && r.orden !== 'ninguna') msg.html = `<i>Entendí que preguntas por ${window.CaseritoOrdenes.ORDENES[r.orden].texto}.</i>\n\n${responder(r.orden, q)}`;
+    else msg.html = ({ cupo: 'Por hoy se acabaron las preguntas con IA.\n\n', codigo: 'El código de la IA no es válido. Revísalo en Ajustes.\n\n', red: 'No pude conectar con la IA.\n\n' }[r.error] || '') + NO_ENTENDI;
+    if (ui.tab === 'ia') {
+      const escrito = $('#aiQ') ? $('#aiQ').value : '';
+      renderAI();
+      $('#aiQ').value = escrito;
+    }
+  }
   // Hablarle al asistente: la misma voz de "Dictar venta" (Whisper dentro del celular; si no, el dictado del navegador).
   // Lo que entendió se muestra como tu mensaje, así ves si te entendió bien. Preguntar no cambia ningún dato.
   const vozNavegador = () => window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1365,53 +1381,61 @@
     return r;
   }
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const NO_ENTENDI = 'No te entendí bien, y prefiero no adivinar. Por ahora puedo responder sobre las ventas de hoy, lo más y lo menos vendido, qué reponer, tu ganancia (hoy, ayer, la semana o el mes), horas pico, fiados y formas de pago.\n\nTambién calculo ganancias: <i>vendo 10 galletas a 1 sol y me cuestan 60 céntimos, ¿cuánto gano?</i>';
+  // Respuesta con las reglas de la app; null si no entienden (ahí puede ayudar la IA)
   function answer(q) {
-    const t = norm(q);
     const calc = window.CaseritoAsistente.entenderCalculo(q);
     if (calc) return respuestaCalculo(calc);
+    const orden = window.CaseritoAsistente.entenderReglas(q);
+    return orden ? responder(orden, q) : null;
+  }
+  // Calcula la respuesta de una orden (src/ia/ordenes.js) con los datos del celular
+  function responder(orden, q) {
+    const t = norm(q);
     const last30 = salesBetween(Date.now() - 30 * DAY, Date.now() + DAY);
     const week = salesBetween(dayStart() - 6 * DAY, dayStart() + DAY);
     const onlySoda = /gaseosa|inca|coca|sprite|pepsi|7 ?up|fanta/.test(t);
     const filt = x => !onlySoda || x.p.cat === 'Gaseosas';
-    if (/(menos|lento|no se vende|peor)/.test(t)) {
+    if (orden === 'menos_vendido') {
       const b = productStats(last30).filter(filt).sort((a, b) => a.total - b.total).slice(0, 4);
       return `En los últimos 30 días, lo que menos se mueve es:\n${b.map(x => `• ${esc(fullName(x.p))}: ${x.qty} und (${money(x.total)})`).join('\n')}\n\nPonlos más a la vista o arma un combo con algo que se venda bien.`;
     }
-    if (/(mas|top|mejor).*(vend)|vend.*(mas)|popular/.test(t)) {
+    if (orden === 'mas_vendido') {
       const top = productStats(week).filter(filt).sort((a, b) => b.total - a.total).slice(0, 5);
       return `Esta semana lo que más vendiste${onlySoda ? ' en gaseosas' : ''} fue:\n${top.map((x, i) => `${i + 1}. ${esc(fullName(x.p))}: ${x.qty} und, ${money(x.total)}`).join('\n')}\n\nQue no te falten.`;
     }
-    if (/(repon|comprar|acab|stock|falta|pedido)/.test(t)) {
+    if (orden === 'reponer') {
       const st = productStats(salesBetween(Date.now() - 14 * DAY, Date.now() + DAY));
       const rows = lowStock().map(p => { const s = st.find(x => x.p.id === p.id); const perDay = s.qty / 14;
         const sug = Math.max(p.min * 2 - p.stock, Math.ceil(perDay * 7) - p.stock, 1); return { p, sug, cost: sug * p.cost }; });
       if (!rows.length) return 'Todo tu inventario está por encima del mínimo.';
       return `Tienes ${rows.length} productos por acabarse. Para una semana te sugiero pedir:\n${rows.map(r => `• ${esc(fullName(r.p))}: hay ${r.p.stock}, pide ${r.sug}`).join('\n')}\n\nCosto aproximado del pedido: <b>${money(rows.reduce((a, r) => a + r.cost, 0))}</b>`;
     }
-    if (/(gan|utilidad)/.test(t)) {
+    if (orden === 'ganancia') {
+      if (window.CaseritoAsistente.periodoNoSoportado(q)) return 'Todavía solo sé calcular hoy, ayer, los últimos 7 días y este mes.';
       const per = window.CaseritoAsistente.periodo(q), hoy = dayStart();
       const [a, b] = { hoy: [hoy, hoy + DAY], ayer: [hoy - DAY, hoy], semana: [hoy - 6 * DAY, hoy + DAY], mes: [monthStart(), Date.now() + DAY] }[per];
       const cuando = { hoy: 'Hoy llevas', ayer: 'Ayer tuviste', semana: 'En los últimos 7 días tuviste', mes: `En ${MONTHS[new Date().getMonth()]} llevas` }[per];
       const m = summarize(salesBetween(a, b)); const g = expensesBetween(a, b);
       return `${cuando}:\n• Ventas: ${money(m.total)}\n• Ganancia de productos: ${money(m.profit)} (${pct(m.profit / (m.total || 1))})\n• Gastos anotados: ${money(g)}\n• <b>Ganancia neta: ${money(m.profit - g)}</b> (después de gastos)\n${per === 'mes' ? '\nPuedes repartirla en Calcular → Repartir.' : ''}`;
     }
-    if (/hoy/.test(t)) { const d = summarize(salesBetween(dayStart(), dayStart() + DAY)); return `Hoy llevas ${d.count} ventas por ${money(d.total)} y una ganancia de ${money(d.profit)}.`; }
-    if (/(hora|cuando)/.test(t)) {
+    if (orden === 'ventas_hoy') { const d = summarize(salesBetween(dayStart(), dayStart() + DAY)); return `Hoy llevas ${d.count} ventas por ${money(d.total)} y una ganancia de ${money(d.profit)}.`; }
+    if (orden === 'horas_fuertes') {
       const h = Array(24).fill(0); last30.forEach(s => { h[new Date(s.ts).getHours()] += s.total; });
       const order = h.map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 3);
       return `Tus horas fuertes de los últimos 30 días:\n${order.map(([i, v]) => `• ${i}:00 a ${i + 1}:00 → ${money(v)}`).join('\n')}\n\nTen las gaseosas heladas y el pan listos antes de esas horas.`;
     }
-    if (/(debe|fiad|cobrar|deuda)/.test(t)) {
+    if (orden === 'fiados') {
       const byC = {}; pendingFiado().forEach(s => { const c = s.customer || 'Sin nombre'; byC[c] = (byC[c] || 0) + s.total; });
       const e = Object.entries(byC).sort((a, b) => b[1] - a[1]);
       return e.length ? `Te deben ${money(e.reduce((a, x) => a + x[1], 0))} en total:\n${e.map(([c, v]) => `• ${esc(c)}: ${money(v)}`).join('\n')}` : 'Nadie te debe nada.';
     }
-    if (/(yape|plin|efectivo|pago|pagan)/.test(t)) {
+    if (orden === 'formas_pago') {
       const by = {}; let tot = 0; last30.forEach(s => { by[s.method] = (by[s.method] || 0) + s.total; tot += s.total; });
       return `Así te pagaron en los últimos 30 días:\n${Object.keys(METHODS).map(k => `• ${METHODS[k].n}: ${money(by[k] || 0)} (${pct((by[k] || 0) / (tot || 1))})`).join('\n')}`;
     }
-    if (/(consejo|recomend|tip|ayuda|mejorar)/.test(t)) return insights().map(x => '• ' + x).join('\n\n');
-    return 'No te entendí bien, y prefiero no adivinar. Por ahora puedo responder sobre las ventas de hoy, lo más y lo menos vendido, qué reponer, tu ganancia (hoy, ayer, la semana o el mes), horas pico, fiados y formas de pago.\n\nTambién calculo ganancias: <i>vendo 10 galletas a 1 sol y me cuestan 60 céntimos, ¿cuánto gano?</i>';
+    if (orden === 'consejos') return insights().map(x => '• ' + x).join('\n\n');
+    return NO_ENTENDI;
   }
   function insights() {
     const out = [];
@@ -1514,6 +1538,12 @@
       <button id="stSave" class="btn block">Guardar</button>
       <div class="field"><label id="stTemaT">Apariencia (solo en este celular)</label>
         <div class="seg" role="radiogroup" aria-labelledby="stTemaT">${[['claro', 'Claro'], ['oscuro', 'Oscuro'], ['auto', 'Automático']].map(([v, t]) => { const on = window.CaseritoTema.preferencia() === v; return `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" data-modo="${v}">${t}</button>`; }).join('')}</div></div>
+      <details class="field"><summary>Asistente con IA (en prueba)</summary>
+        <p class="small muted">Si la app no entiende una pregunta, la envía a este servidor. Solo viaja lo que escribes: no pongas datos de tus clientes. Déjalo vacío para apagarlo.</p>
+        <div class="field"><label for="stIaU">Dirección del servidor</label><input id="stIaU" class="input" type="url" inputmode="url" autocomplete="off" value="${esc(window.CaseritoIA.config().url)}" placeholder="https://…"></div>
+        <div class="field"><label for="stIaC">Código de prueba</label><input id="stIaC" class="input" autocomplete="off" value="${esc(window.CaseritoIA.config().codigo)}"></div>
+        <button id="stIaOk" class="btn light block">Guardar IA</button>
+      </details>
       <div class="spacer"></div>
       <button class="btn light block" data-action="aviso-pagos">${ic('phone', 'sm')} Avisar pagos Yape/Plin en voz alta</button>
       <div class="spacer"></div>
@@ -1524,6 +1554,10 @@
       <button id="stEmpty" class="btn danger block">Empezar desde cero (borrar todo)</button>
       <p class="muted small">Caserito · prototipo v0.2 · <a href="img/productos/CREDITOS.md" target="_blank" rel="noopener">créditos de fotos</a></p>`, () => {
       $('#stSave').onclick = () => { S.shopName = $('#stN').value.trim() || S.shopName; S.ownerName = $('#stO').value.trim(); save(); closeSheet(); render(); toast('Guardado'); };
+      $('#stIaOk').onclick = () => {
+        if (!window.CaseritoIA.guardar($('#stIaU').value, $('#stIaC').value)) return toast('La dirección debe empezar con https://');
+        closeSheet(); render(); toast(window.CaseritoIA.activa() ? 'IA activada' : 'IA apagada');
+      };
       document.querySelectorAll('button[data-modo]').forEach(b => b.onclick = () => {
         window.CaseritoTema.guardar(b.dataset.modo);
         document.querySelectorAll('button[data-modo]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });

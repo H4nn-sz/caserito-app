@@ -67,7 +67,25 @@
     return 'mes';
   }
 
-  const api = { norm, entenderCalculo, calcularGanancia, periodo };
+  // Periodos que la app todavía no sabe calcular: mejor decirlo que contestar con otro periodo
+  const periodoNoSoportado = texto => /\b(pasad[oa]|anterior|ano|anual|anteayer|quincena|enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre)\b/.test(norm(texto));
+
+  // Qué orden (src/ia/ordenes.js) contesta la pregunta según las reglas; null si no la entienden.
+  function entenderReglas(texto) {
+    const t = norm(texto);
+    if (/(menos|lento|no se vende|peor)/.test(t)) return 'menos_vendido';
+    if (/(mas|top|mejor).*(vend)|vend.*(mas)|popular/.test(t)) return 'mas_vendido';
+    if (/(repon|comprar|acab|stock|falta|pedido)/.test(t)) return 'reponer';
+    if (/(gan|utilidad)/.test(t)) return 'ganancia';
+    if (/hoy/.test(t)) return 'ventas_hoy';
+    if (/(hora|cuando)/.test(t)) return 'horas_fuertes';
+    if (/(debe|fiad|cobrar|deuda)/.test(t)) return 'fiados';
+    if (/(yape|plin|efectivo|pago|pagan)/.test(t)) return 'formas_pago';
+    if (/(consejo|recomend|tip|ayuda|mejorar)/.test(t)) return 'consejos';
+    return null;
+  }
+
+  const api = { norm, entenderCalculo, calcularGanancia, periodo, periodoNoSoportado, entenderReglas };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CaseritoAsistente = api;
 })(typeof window !== 'undefined' ? window : globalThis);

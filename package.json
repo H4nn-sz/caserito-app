@@ -8,7 +8,9 @@
     "apk:preparar": "node tools/apk/copiar-web.mjs && node tools/apk/incluir-voz.mjs && npx cap sync android",
     "voz:incluir": "node tools/apk/incluir-voz.mjs --en .",
     "test:e2e": "playwright test",
-    "test": "node --test \"tests/datos/*.test.js\" \"tests/ui/*.test.js\""
+    "test": "node --test \"tests/datos/*.test.js\" \"tests/ui/*.test.js\" \"tests/ia/*.test.js\"",
+    "ia": "node server/local.mjs",
+    "ia:evaluar": "node tests/ia/evaluar.mjs"
   },
   "engines": {
     "node": ">=24"

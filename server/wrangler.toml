@@ -1,0 +1,16 @@
+# Cloudflare Workers (plan gratuito). Pasos en README.md.
+name = "caserito-ia"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+
+# Segundo cupo gratuito: Qwen en Cloudflare Workers AI
+[ai]
+binding = "AI"
+
+[vars]
+TOPE_DIARIO = "25"
+
+# Para que el tope diario por usuario se respete de verdad, crear el KV (ver README) y quitar los #:
+# [[kv_namespaces]]
+# binding = "CUPOS"
+# id = "PEGAR_AQUI"

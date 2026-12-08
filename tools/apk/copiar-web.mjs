@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const destino = path.join(raiz, 'www');
 const ARCHIVOS = ['index.html', 'styles.css', 'catalogo.js', 'data.js', 'app.js', 'manifest.json', 'icon.svg', 'sw.js'];
-const CARPETAS = [['src/ui', /\.js$/], ['img/productos', /\.(webp|svg)$/]];
+const CARPETAS = [['src/ui', /\.js$/], ['src/ia', /\.js$/], ['img/productos', /\.(webp|svg)$/]];
 
 fs.rmSync(destino, { recursive: true, force: true });
 fs.mkdirSync(destino, { recursive: true });

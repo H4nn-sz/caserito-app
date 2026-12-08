@@ -65,3 +65,26 @@ test('con el celular en modo oscuro y preferencia automática, la app sale oscur
   expect(await page.evaluate(() => document.documentElement.dataset.tema)).toBe('oscuro');
   await ctx.close();
 });
+
+test('con la IA activada, lo que las reglas no entienden se consulta y la app calcula la respuesta', async ({ page }) => {
+  const enviados = [];
+  await page.route('http://localhost:8787/entender', r => { enviados.push(r.request().postDataJSON()); return r.fulfill({ json: { orden: 'fiados' }, headers: { 'access-control-allow-origin': '*' } }); });
+  await page.locator('button[aria-label="Ajustes"]').click();
+  await page.getByText('Asistente con IA (en prueba)').click();
+  await page.locator('#stIaU').fill('http://localhost:8787');
+  await page.locator('#stIaOk').click();
+  await irA(page, 'Asistente');
+  await expect(await preguntar(page, 'cuánto gané hoy')).toContainText('Hoy llevas');
+  const r = await preguntar(page, '¿Quién no me ha pagado todavía?');
+  await expect(r).toContainText('Entendí que preguntas por tus fiados');
+  await expect(r).toContainText('Te deben S/');
+  expect(enviados).toEqual([{ pregunta: '¿Quién no me ha pagado todavía?' }]);
+});
+
+test('si la IA responde mal, lo dice y no inventa', async ({ page }) => {
+  await page.route('http://localhost:8787/entender', r => r.fulfill({ body: 'respuesta rota', headers: { 'access-control-allow-origin': '*' } }));
+  await page.evaluate(() => localStorage.setItem('caserito_ia', JSON.stringify({ url: 'http://localhost:8787', codigo: '' })));
+  await page.reload();
+  await irA(page, 'Asistente');
+  await expect(await preguntar(page, 'cuéntame un chiste')).toContainText('No pude conectar con la IA');
+});
