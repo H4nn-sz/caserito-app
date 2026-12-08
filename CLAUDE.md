@@ -6,6 +6,11 @@ Es una web mobile-first (GitHub Pages) que también se empaqueta como **APK de A
 Todo agente (sesión principal o subagente) lee este archivo antes de trabajar.
 **Antes de empezar una tarea, lee [`docs/estado-del-proyecto.md`](docs/estado-del-proyecto.md)** (qué funciona, qué falta, qué está por decidir) y actualízalo cuando eso cambie.
 
+## Cómo trabajar con el dueño
+
+- Responder en **español**, claro y corto.
+- Después de **cada cambio**, un reporte en texto en el chat (qué cambió, qué archivos, cómo se verificó y qué falta probar en un celular real). Sin PDF ni documentos aparte.
+
 ## Visión
 
 Caserito será para todos los pequeños vendedores del Perú. **Esta versión es solo para bodegas**; luego vendrán ambulantes, puestos de mercado, ropa y otros rubros. Lo compartido (voz, asistente) no debe depender del catálogo de bodega.
