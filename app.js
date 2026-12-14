@@ -1,7 +1,6 @@
-/* Caserito — prototipo. Todo vive en el navegador (localStorage). */
+/* Caserito — prototipo. Los datos viven en el celular y se usan solo con la API de src/data/. */
 (function () {
   'use strict';
-  const KEY = 'caserito_v1';
   const $ = (s, el = document) => el.querySelector(s);
   const view = $('#view');
 
@@ -49,33 +48,46 @@
   const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
   document.querySelectorAll('[data-ic]').forEach(el => { el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)); });
 
-  // ---------- Estado ----------
-  let S = load();
-  function load() {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        if (d.demo && !d.ownerName) d.ownerName = 'Rosa';   // la bodega de demostración es de Doña Rosa
-        // Datos de demo antiguos (sin catálogo de gaseosas) → reemplazar por la demo nueva
-        if (!d.demo && d.products.some(p => p.name === 'Gaseosa amarilla 500 ml')) return window.CASERITO_DEMO();
-        // Demo con gaseosas que no existen en tiendas (antes del catálogo verificado) → demo nueva
-        if (d.demo && d.demo < 3) return window.CASERITO_DEMO();
-        // Las fotos del catálogo se renuevan solas (salvo las que el bodeguero tomó con su cámara).
-        // Si el producto ya no está en el catálogo, su foto vieja se quitó: se muestran sus iniciales.
-        const CAT = window.CASERITO_CATALOGO || [];
-        d.products.forEach(p => {
-          if (!p.sku || String(p.img || '').startsWith('data:')) return;
-          const c = CAT.find(x => x.sku === p.sku);
-          p.img = c ? c.img : '';
-        });
-        return d;
-      }
-    } catch (e) {}
-    return window.CASERITO_DEMO();
+  // ---------- Datos ----------
+  // Todo se lee y se escribe con la API de src/data/ (docs/modelo-datos.md). `S` es una copia solo para pintar:
+  // nunca se modifica a mano; se vuelve a pedir después de cada escritura.
+  let datos = null;                              // una sola instancia en toda la app
+  let S = null;                                  // null hasta que los datos estén cargados
+  async function recargar() {
+    const [ajustes, products, sales, moves, expenses] = await Promise.all([
+      datos.leerAjustes(), datos.listarProductos(), datos.listarVentas({ incluirAnuladas: true }),
+      datos.listarMovimientos(), datos.listarGastos(),
+    ]);
+    S = { ...ajustes, products, sales, moves, expenses };
+    // Un producto quitado (aquí o en otra pestaña) no puede quedarse en la canasta
+    for (const id of Object.keys(ui.cart)) if (!products.some(p => p.id === id)) delete ui.cart[id];
   }
-  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
-  save();
+  function avisarError(e) {
+    const conocido = e && e.name === 'ErrorDatos';
+    if (!conocido) console.error(e);
+    toast(esc(conocido ? e.message : 'No se pudo completar. Revisa tus datos e intenta de nuevo.'), null, null, 6000);
+  }
+  // Hace una escritura y refresca la copia. Devuelve { r } si se guardó; si falla avisa y devuelve null.
+  async function guardar(escritura) {
+    let r;
+    try { r = await escritura(datos); }
+    catch (e) {
+      try { await recargar(); render(); } catch (e2) { /* se avisa el primer error */ }
+      avisarError(e);
+      return null;
+    }
+    try { await recargar(); } catch (e) { avisarError(e); }
+    return { r };
+  }
+  // Un doble toque no registra dos veces lo mismo: mientras se guarda, el segundo intento se ignora.
+  const enCurso = new Set();
+  async function unaVez(clave, fn) {
+    if (enCurso.has(clave)) return;
+    enCurso.add(clave);
+    try { await fn(); } finally { enCurso.delete(clave); }
+  }
+  // "Deshacer" del aviso: si ya no se puede (ej. no alcanza el stock), guardar() dice por qué.
+  const deshacer = (escritura, despues = () => render()) => async () => { if (await guardar(escritura)) despues(); };
 
   const ui = {
     tab: 'inicio', range: '30', chartMetric: 'ventas', posCat: 'Todas', posBrand: 'Todas', posQuery: '', cart: {},
@@ -89,7 +101,6 @@
   const amt = s => `<span class="amt-v">${s}</span>`; // montos que se pueden ocultar
   const pct = v => (isFinite(v) ? (v * 100).toFixed(1) : '0.0') + '%';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const prod = id => S.products.find(p => p.id === id);
   const fullName = p => p.size && !p.name.includes(p.size) ? `${p.name} ${p.size}` : p.name;
   const DAY = 86400000;
@@ -149,6 +160,7 @@
   // ---------- Navegación ----------
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
   function go(tab) {
+    if (!S) return;
     if (ui.micAI) ui.micAI.cancelar();
     ui.tab = tab; ui.editMode = false; ui.selected.clear();
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -163,14 +175,14 @@
   // ---------- Aviso con deshacer ----------
   let toastTimer;
   // extra: { label, fn } para una segunda acción (ej. "WhatsApp" después de vender)
-  function toast(msg, undo, extra) {
+  function toast(msg, undo, extra, ms) {
     const t = $('#toast');
     t.innerHTML = `<span>${msg}</span>${extra ? `<button data-extra>${esc(extra.label)}</button>` : ''}${undo ? '<button data-undo>Deshacer</button>' : ''}`;
     t.hidden = false;
     if (undo) t.querySelector('[data-undo]').onclick = () => { undo(); t.hidden = true; };
     if (extra) t.querySelector('[data-extra]').onclick = () => { t.hidden = true; extra.fn(); };
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, undo || extra ? 6000 : 2600);
+    toastTimer = setTimeout(() => { t.hidden = true; }, ms || (undo || extra ? 6000 : 2600));
   }
 
   // ---------- WhatsApp (enlaces wa.me: no pasa por ningún servidor de Caserito) ----------
@@ -206,26 +218,29 @@
 
   // ---------- Acciones ----------
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-action]'); if (!el) return;
+    const el = e.target.closest('[data-action]'); if (!el || !S) return;
     const fn = ACTIONS[el.dataset.action]; if (fn) fn(el.dataset.v, el, e);
   });
   const ACTIONS = {
     'close-sheet': closeSheet,
     help: openHelp,
     settings: openSettings,
-    mode: v => { S.mode = v; save(); renderHome(); },
-    eye: () => { S.hideAmounts = !S.hideAmounts; save(); render(); },
+    mode: async v => { if (await guardar(d => d.guardarAjustes({ mode: v }))) render(); },
+    eye: async () => { if (await guardar(d => d.guardarAjustes({ hideAmounts: !S.hideAmounts }))) render(); },
     range: v => { ui.range = v; renderHome(); },
     metric: v => { ui.chartMetric = v; renderHome(); },
     goto: v => go(v),
     'new-expense': openExpense,
     restock: v => openMove(v || null, 'in'),
     fiados: openFiados,
-    'pay-fiado': v => {
+    'pay-fiado': v => unaVez('cobro:' + v, async () => {
       const s = S.sales.find(x => x.id === v); if (!s) return;
-      s.paid = true; save(); openFiados(); render();
-      toast(`Cobrado ${money(s.total)} a ${esc(s.customer || 'cliente')}`, () => { s.paid = false; save(); openFiados(); render(); });
-    },
+      const repintar = () => { openFiados(); render(); };
+      if (s.paid || s.voided) return repintar();          // ya cobrada o anulada en otra pestaña
+      if (!await guardar(d => d.cobrarFiado(v))) return openFiados();
+      repintar();
+      toast(`Cobrado ${money(s.total)} a ${esc(s.customer || 'cliente')}`, deshacer(d => d.deshacerCobro(v), repintar));
+    }),
     'low-stock': () => { ui.invFilter = 'Por acabarse'; go('inventario'); },
     'void-sale': v => voidSale(v),
     scan: v => openScanner(v || 'vender'),
@@ -509,10 +524,12 @@
   }
   function voidSale(id) {
     if (!confirm('¿Anular esta venta? Los productos regresarán al inventario.')) return;
-    const s = S.sales.find(x => x.id === id); if (!s || s.voided) return;
-    s.voided = true; s.items.forEach(it => { const p = prod(it.pid); if (p) p.stock += it.qty; });
-    save(); closeSheet(); render();
-    toast('Venta anulada', () => { s.voided = false; s.items.forEach(it => { const p = prod(it.pid); if (p) p.stock -= it.qty; }); save(); render(); });
+    unaVez('anular:' + id, async () => {
+      const s = S.sales.find(x => x.id === id); if (!s || s.voided) return;
+      if (!await guardar(d => d.anularVenta(id))) return;
+      closeSheet(); render();
+      toast('Venta anulada', deshacer(d => d.restaurarVenta(id)));
+    });
   }
 
   // ---------- Fiados ----------
@@ -556,9 +573,13 @@
       body.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { $('#eC').value = b.dataset.c; $('#eA').focus(); });
       $('#fExp').onsubmit = e => {
         e.preventDefault();
-        const g = { id: uid('g'), ts: Date.now(), concept: $('#eC').value.trim(), amount: +$('#eA').value };
-        S.expenses.push(g); save(); closeSheet(); render();
-        toast(`Gasto de ${money(g.amount)} anotado`, () => { S.expenses = S.expenses.filter(x => x !== g); save(); render(); });
+        unaVez('gasto', async () => {
+          const ok = await guardar(d => d.registrarGasto({ concept: $('#eC').value.trim(), amount: +$('#eA').value }));
+          if (!ok) return;
+          const g = ok.r;
+          closeSheet(); render();
+          toast(`Gasto de ${money(g.amount)} anotado`, deshacer(d => d.anularGasto(g.id)));
+        });
       };
     });
   }
@@ -654,7 +675,7 @@
           extra.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { paid.value = (+b.dataset.b).toFixed(2); upd(); });
         } else if (method === 'fiado') {
           extra.innerHTML = `<div class="field"><label for="cust">¿Quién se lo lleva fiado?</label><input id="cust" class="input" placeholder="Nombre del vecino" list="custList"></div>
-            <datalist id="custList">${[...new Set(S.sales.filter(s => s.customer).map(s => s.customer))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
+            <datalist id="custList">${[...new Set(S.sales.filter(s => s.customer && !s.voided).map(s => s.customer))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
           $('#btnConfirm').disabled = false;
         } else {
           extra.innerHTML = `<div class="alert-row" style="cursor:default"><span class="ai brand">${ic('phone', 'sm')}</span><span class="t"><b>Revisa tu ${METHODS[method].n}</b><span>Confirma que llegó ${money(total)} antes de terminar.</span></span></div>`;
@@ -664,19 +685,25 @@
       body.querySelectorAll('.pay').forEach(b => b.onclick = () => { method = b.dataset.m; paint(); });
       paint();
       if (method === 'fiado' && pre.cliente) $('#cust').value = pre.cliente;
-      $('#btnConfirm').onclick = () => {
-        if (method === 'fiado' && !$('#cust').value.trim()) { $('#cust').focus(); toast('Escribe el nombre para el cuaderno de fiados'); return; }
-        const items = Object.entries(ui.cart).map(([pid, qty]) => { const p = prod(pid); return { pid, qty, price: p.price, cost: p.cost }; });
-        const sale = { id: uid('s'), ts: Date.now(), items, total: Math.round(total * 100) / 100, method, voided: false };
-        if (method === 'fiado') { sale.customer = $('#cust').value.trim(); sale.paid = false; }
-        items.forEach(it => { prod(it.pid).stock -= it.qty; });
-        S.sales.push(sale); save();
-        ui.cart = {}; closeSheet(); renderPOS();
-        const lows = items.map(it => prod(it.pid)).filter(p => p.stock <= p.min);
-        toast(`Venta de ${money(sale.total)} registrada${lows.length ? ` · ${esc(fullName(lows[0]))} por acabarse` : ''}`, () => {
-          S.sales = S.sales.filter(x => x !== sale); items.forEach(it => { prod(it.pid).stock += it.qty; }); save(); render();
-        }, { label: 'WhatsApp', fn: () => abrirWhatsApp(textoNotaVenta(sale)) });
-      };
+      $('#btnConfirm').onclick = () => unaVez('venta', async () => {
+        const customer = method === 'fiado' ? $('#cust').value.trim() : undefined;
+        if (method === 'fiado' && !customer) { $('#cust').focus(); toast('Escribe el nombre para el cuaderno de fiados'); return; }
+        const items = Object.entries(ui.cart).map(([pid, qty]) => ({ pid, qty }));
+        if (!items.length) { closeSheet(); renderPOS(); return; }
+        // Si otra pestaña cambió un precio, se vuelve a mostrar el total antes de registrar
+        if (Math.round(cartTotal() * 100) !== Math.round(total * 100)) {
+          renderPOS(); openCheckout({ metodo: method, cliente: customer });
+          toast('Cambiaron los precios o los productos. Revisa el total y confirma.', null, null, 6000);
+          return;
+        }
+        const ok = await guardar(d => d.registrarVenta({ items, method, customer }));
+        if (!ok) return;
+        const sale = ok.r;
+        ui.cart = {}; closeSheet(); render();
+        const lows = sale.items.map(it => prod(it.pid)).filter(p => p && p.stock <= p.min);
+        toast(`Venta de ${money(sale.total)} registrada${lows.length ? ` · ${esc(fullName(lows[0]))} por acabarse` : ''}`,
+          deshacer(d => d.deshacerVenta(sale.id)), { label: 'WhatsApp', fn: () => abrirWhatsApp(textoNotaVenta(sale)) });
+      });
     });
   }
 
@@ -809,6 +836,8 @@
       function pintar() {
         const box = $('#vzRes');
         if (!res) { box.innerHTML = ''; return; }
+        res.items = res.items.filter(it => prod(it.pid));
+        res.items.forEach(it => { it.alternativas = it.alternativas.filter(id => prod(id)); });
         const total = res.items.reduce((s, it) => s + it.qty * prod(it.pid).price, 0);
         const filas = res.items.map((it, i) => {
           const p = prod(it.pid);
@@ -833,6 +862,7 @@
           let recortado = null;
           for (const it of res.items) {
             const p = prod(it.pid);
+            if (!p) continue;
             const q = Math.min(it.qty + (ui.cart[it.pid] || 0), p.stock);
             if (q < it.qty + (ui.cart[it.pid] || 0)) recortado = p;
             if (q > 0) ui.cart[it.pid] = q;
@@ -883,12 +913,14 @@
         $('#scRes').innerHTML = c ? `<div class="card" style="margin-top:10px"><div class="li" style="padding:0">${pimg(c)}<div class="main"><div class="name">${esc(c.name)} ${esc(c.size)}</div><div class="meta">${esc(c.envase || '')} · en súper ${money(c.price)}</div></div></div>
             <button class="btn block" id="scAdd" style="margin-top:10px">${ic('plus', 'sm')} Agregar a mi lista</button></div>`
           : `<button class="btn light block" id="scNew" style="margin-top:10px">${ic('plus', 'sm')} Crear producto con este código</button>`;
-        if (c) $('#scAdd').onclick = () => {
-          const p = { id: uid('p'), sku: c.sku, name: c.name, size: c.size, brand: c.brand, img: c.img, barcode: c.barcode, cat: 'Gaseosas', cost: c.cost, price: c.price, stock: 0, min: 6 };
-          S.products.push(p); save(); render();
-          toast(`${esc(fullName(p))} agregado`, () => { S.products = S.products.filter(z => z !== p); save(); render(); });
+        if (c) $('#scAdd').onclick = () => unaVez('sku:' + c.sku, async () => {
+          const ok = await guardar(d => d.guardarProducto(delCatalogo(c)));
+          if (!ok) return;
+          const p = ok.r;
+          render();
+          toast(`${esc(fullName(p))} agregado`, deshacer(d => d.eliminarProducto(p.id)));
           openMove(p.id, 'in');                // sin stock todavía: lo siguiente es registrar lo que llegó
-        };
+        });
         else $('#scNew').onclick = () => openProductForm(null, codigo);
       };
       const leer = codigo => {
@@ -978,11 +1010,10 @@
   function removeSelected() {
     const ids = [...ui.selected]; if (!ids.length) return;
     if (!confirm(`¿Quitar ${ids.length} producto${ids.length > 1 ? 's' : ''} de tu lista? Las ventas anteriores se conservan.`)) return;
-    const removed = ids.map(id => [S.products.findIndex(p => p.id === id), prod(id)]).sort((a, b) => b[0] - a[0]);
-    removed.forEach(([i]) => S.products.splice(i, 1));
-    save(); ui.selected.clear(); ui.editMode = false; renderInventory();
-    toast(`${ids.length} producto${ids.length > 1 ? 's' : ''} quitado${ids.length > 1 ? 's' : ''}`, () => {
-      removed.slice().reverse().forEach(([i, p]) => S.products.splice(i, 0, p)); save(); render();
+    unaVez('quitar', async () => {
+      if (!await guardar(d => d.eliminarProducto(ids))) return;
+      ui.selected.clear(); ui.editMode = false; render();
+      toast(`${ids.length} producto${ids.length > 1 ? 's' : ''} quitado${ids.length > 1 ? 's' : ''}`, deshacer(d => d.restaurarProducto(ids)));
     });
   }
   function openAddMenu() {
@@ -992,6 +1023,8 @@
   }
 
   // ---------- Catálogo de gaseosas ----------
+  // Ficha del catálogo convertida en producto de la bodega (todavía sin stock)
+  const delCatalogo = c => ({ sku: c.sku, name: c.name, size: c.size, brand: c.brand, img: c.img, barcode: c.barcode, cat: 'Gaseosas', cost: c.cost, price: c.price, stock: 0, min: 6 });
   function openCatalog(brand) {
     const CAT = window.CASERITO_CATALOGO || [];
     let b = brand || 'Todas', q = '';
@@ -1001,6 +1034,7 @@
       <div id="ctL"></div>
       <p class="muted small">Precios sugeridos de referencia en Lima; puedes cambiarlos. Algunas fotos son referenciales.</p>`, body => {
       const paint = () => {
+        if (!$('#ctB') || !document.body.contains(body)) return;       // la hoja ya es otra
         $('#ctB').innerHTML = ['Todas', ...window.CASERITO_MARCAS].map(x => `<button class="chip ${b === x ? 'on' : ''}" data-b="${esc(x)}">${x === 'Todas' ? 'Todas las marcas' : esc(x)}</button>`).join('');
         const items = CAT.filter(c => (b === 'Todas' || c.brand === b) && `${c.name} ${c.size} ${c.envase}`.toLowerCase().includes(q));
         const brands = [...new Set(items.map(c => c.brand))];
@@ -1010,12 +1044,16 @@
             ${have ? `<span class="badge good">${ic('check', 'xs')} En tu lista</span>` : `<button class="btn sm ghost" data-sku="${c.sku}">${ic('plus', 'xs')} Agregar</button>`}</div>`;
         }).join('')).join('') || `<div class="empty">Sin resultados</div>`;
         body.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { b = x.dataset.b; paint(); });
-        body.querySelectorAll('[data-sku]').forEach(x => x.onclick = () => {
+        body.querySelectorAll('[data-sku]').forEach(x => x.onclick = () => unaVez('sku:' + x.dataset.sku, async () => {
           const c = CAT.find(k => k.sku === x.dataset.sku);
-          const p = { id: uid('p'), sku: c.sku, name: c.name, size: c.size, brand: c.brand, img: c.img, barcode: c.barcode, cat: 'Gaseosas', cost: c.cost, price: c.price, stock: 0, min: 6 };
-          S.products.push(p); save(); paint(); render();
-          toast(`${esc(fullName(p))} agregado. Registra su stock cuando llegue.`, () => { S.products = S.products.filter(z => z !== p); save(); paint(); render(); });
-        });
+          if (S.products.some(p => p.sku === c.sku)) return paint();    // ya se agregó en otra pestaña
+          const ok = await guardar(d => d.guardarProducto(delCatalogo(c)));
+          if (!ok) return;
+          const p = ok.r;
+          const repintar = () => { paint(); render(); };
+          repintar();
+          toast(`${esc(fullName(p))} agregado. Registra su stock cuando llegue.`, deshacer(d => d.eliminarProducto(p.id), repintar));
+        }));
       };
       $('#ctQ').oninput = e => { q = e.target.value.toLowerCase(); paint(); };
       paint();
@@ -1033,9 +1071,13 @@
       body.querySelectorAll('[data-ren]').forEach(x => x.onclick = () => {
         const old = x.dataset.ren; const nu = (prompt(`Nuevo nombre para "${old}"`, old) || '').trim();
         if (!nu || nu === old) return;
-        const changed = S.products.filter(p => p.cat === old); changed.forEach(p => { p.cat = nu; });
-        save(); render(); paint();
-        toast(`Categoría renombrada a ${esc(nu)}`, () => { changed.forEach(p => { p.cat = old; }); save(); render(); });
+        unaVez('categoria', async () => {
+          const ok = await guardar(d => d.renombrarCategoria(old, nu));
+          if (!ok) return;
+          const { anterior, nueva, ids } = ok.r;
+          render(); paint();
+          toast(`Categoría renombrada a ${esc(nueva)}`, deshacer(d => d.renombrarCategoria(nueva, anterior, { ids })));
+        });
       });
     });
     paint();
@@ -1088,14 +1130,17 @@
       $('#fMove').onsubmit = e => {
         e.preventDefault();
         const p = prod($('#mP').value); const q = Math.floor(+$('#mQ').value);
-        if (!p || q <= 0) return;
+        if (!p || !(q > 0)) return;
         if (!isIn && q > p.stock) { toast(`No puedes sacar más de ${p.stock}`); return; }
-        const oldCost = p.cost;
-        const m = { id: uid('m'), ts: Date.now(), pid: p.id, type, qty: q, note: $('#mN').value.trim() };
-        p.stock += isIn ? q : -q;
-        if (isIn && $('#mC').value) p.cost = +$('#mC').value;
-        S.moves.push(m); save(); closeSheet(); render();
-        toast(`${isIn ? '+' : '−'}${q} ${esc(fullName(p))}`, () => { p.stock -= isIn ? q : -q; p.cost = oldCost; S.moves = S.moves.filter(x => x !== m); save(); render(); });
+        const mov = { pid: p.id, type, qty: q, note: $('#mN').value.trim() };
+        if (isIn && $('#mC').value) mov.cost = +$('#mC').value;
+        unaVez('movimiento', async () => {
+          const ok = await guardar(d => d.registrarMovimiento(mov));
+          if (!ok) return;
+          const m = ok.r;
+          closeSheet(); render();
+          toast(`${isIn ? '+' : '−'}${q} ${esc(fullName(p))}`, deshacer(d => d.deshacerMovimiento(m.id)));
+        });
       };
       hint();
     });
@@ -1145,18 +1190,23 @@
       $('#pCo').oninput = hint; $('#pPr').oninput = hint; hint();
       $('#fProd').onsubmit = e => {
         e.preventDefault();
-        const data = { name: $('#pN').value.trim(), size: $('#pSz').value.trim(), brand: $('#pB').value.trim(), img, cat: $('#pC').value.trim() || 'Otros',
-          cost: +$('#pCo').value, price: +$('#pPr').value, stock: Math.floor(+$('#pSt').value), min: Math.floor(+$('#pMi').value) };
-        const bar = $('#pBar').value.replace(/\D/g, '');
-        if (bar) data.barcode = bar; else delete p.barcode;
-        if (id) Object.assign(p, data); else S.products.push({ id: uid('p'), ...data });
-        try { save(); } catch (err) { toast('No hay espacio para la foto; prueba con una más pequeña'); return; }
-        closeSheet(); render(); toast(id ? 'Producto actualizado' : `${esc(data.name)} agregado`);
+        const data = { name: $('#pN').value.trim(), size: $('#pSz').value.trim(), brand: $('#pB').value.trim(), img, barcode: $('#pBar').value.replace(/\D/g, ''),
+          cat: $('#pC').value.trim() || 'Otros', cost: +$('#pCo').value, price: +$('#pPr').value, stock: Math.floor(+$('#pSt').value), min: Math.floor(+$('#pMi').value) };
+        // Al editar solo se envía lo que se cambió: así no se pisa el stock de una venta hecha mientras tanto (otra pestaña)
+        const cambios = id ? { id } : data;
+        if (id) for (const [k, v] of Object.entries(data)) if (v !== (p[k] ?? '')) cambios[k] = v;
+        unaVez('producto', async () => {
+          if (!await guardar(d => d.guardarProducto(cambios))) return;
+          closeSheet(); render(); toast(id ? 'Producto actualizado' : `${esc(data.name)} agregado`);
+        });
       };
       if (id) $('#pDel').onclick = () => {
         if (!confirm(`¿Quitar "${fullName(p)}" de tu lista? Las ventas anteriores se conservan.`)) return;
-        const idx = S.products.indexOf(p); S.products.splice(idx, 1); save(); closeSheet(); render();
-        toast('Producto quitado', () => { S.products.splice(idx, 0, p); save(); render(); });
+        unaVez('quitar', async () => {
+          if (!await guardar(d => d.eliminarProducto(id))) return;
+          closeSheet(); render();
+          toast('Producto quitado', deshacer(d => d.restaurarProducto(id)));
+        });
       };
     });
   }
@@ -1528,6 +1578,7 @@
     const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos;
     if (!P) return openAvisoPagos();
     const e = await P.estado();
+    try { await recargar(); } catch (err) { return avisarError(err); }
     const desde = dayStart() - atras * DAY;
     const r = window.CaseritoCuadre.cuadrar(S.sales, e.pagos || [], { desde, hasta: desde + DAY, vigiladoDesde: e.desde || 0 });
     const filaVenta = v => `<button class="li" data-action="sale-detail" data-v="${v.id}"><div class="main"><div class="name">Venta de las ${timeStr(v.ts)}</div><div class="meta">Anotada como ${METHODS[v.method].n}</div></div><div class="end num">${money(v.total)}</div></button>`;
@@ -1573,7 +1624,11 @@
       <div class="spacer"></div>
       <button id="stEmpty" class="btn danger block">Empezar desde cero (borrar todo)</button>
       <p class="muted small">Caserito · prototipo v0.2 · <a href="img/productos/CREDITOS.md" target="_blank" rel="noopener">créditos de fotos</a></p>`, () => {
-      $('#stSave').onclick = () => { S.shopName = $('#stN').value.trim() || S.shopName; S.ownerName = $('#stO').value.trim(); save(); closeSheet(); render(); toast('Guardado'); };
+      $('#stSave').onclick = () => unaVez('ajustes', async () => {
+        const shopName = $('#stN').value.trim();
+        if (!await guardar(d => d.guardarAjustes({ shopName: shopName || undefined, ownerName: $('#stO').value.trim() }))) return;
+        closeSheet(); render(); toast('Guardado');
+      });
       $('#stIaOk').onclick = () => {
         if (!window.CaseritoIA.guardar($('#stIaU').value, $('#stIaC').value)) return toast('La dirección debe empezar con https://');
         closeSheet(); render(); toast(window.CaseritoIA.activa() ? 'IA activada' : 'IA apagada');
@@ -1582,13 +1637,39 @@
         window.CaseritoTema.guardar(b.dataset.modo);
         document.querySelectorAll('button[data-modo]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
       });
-      $('#stExp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'caserito-respaldo.json'; a.click(); };
-      $('#stReset').onclick = () => { if (confirm('¿Reemplazar tus datos por los de demostración?')) { S = window.CASERITO_DEMO(); save(); closeSheet(); ui.chat = []; ui.cart = {}; render(); toast('Datos de demostración restaurados'); } };
-      $('#stEmpty').onclick = () => { if (confirm('Se borrarán TODOS los productos, ventas y gastos. ¿Continuar?')) { S = { version: 1, demo: 0, shopName: S.shopName, ownerName: S.ownerName, mode: 'simple', products: [], sales: [], moves: [], expenses: [] }; save(); closeSheet(); ui.chat = []; ui.cart = {}; render(); toast('Listo. Empieza agregando tus productos.'); } };
+      $('#stExp').onclick = async () => {
+        let copia;
+        try { copia = await datos.exportarDatos(); } catch (e) { return avisarError(e); }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(copia, null, 1)], { type: 'application/json' })); a.download = 'caserito-respaldo.json'; a.click();
+      };
+      const reiniciar = (escritura, aviso) => unaVez('reiniciar', async () => {
+        if (!await guardar(escritura)) return;
+        closeSheet(); ui.chat = []; ui.cart = {}; render(); toast(aviso);
+      });
+      $('#stReset').onclick = () => { if (confirm('¿Reemplazar tus datos por los de demostración?')) reiniciar(d => d.restaurarDemo(), 'Datos de demostración restaurados'); };
+      $('#stEmpty').onclick = () => { if (confirm('Se borrarán TODOS los productos, ventas y gastos. ¿Continuar?')) reiniciar(d => d.empezarDeCero(), 'Listo. Empieza agregando tus productos.'); };
     });
   }
 
-  render();
+  // El primer pintado espera a que los datos estén cargados
+  async function iniciar() {
+    datos = window.CaseritoDatos.crearDatos();
+    await recargar();
+  }
+  iniciar().then(render, e => {
+    const conocido = e && e.name === 'ErrorDatos';
+    if (!conocido) console.error(e);
+    view.innerHTML = `<div class="empty" role="alert"><span class="circ">${ic('alert')}</span>${esc(conocido ? e.message : 'No se pudieron abrir tus datos. Cierra la app y vuelve a entrar.')}</div>`;
+  });
+  // Lo que se guarde en otra pestaña (o al volver atrás en el navegador) se vuelve a leer
+  const alDia = async () => {
+    if (!S) return;
+    try { await recargar(); } catch (e) { return avisarError(e); }
+    // Calcular y Asistente leen los datos al usarse; repintarlos borraría lo que se está escribiendo
+    if (ui.tab !== 'calcular' && ui.tab !== 'ia') render();
+  };
+  window.addEventListener('storage', e => { if (e.key === null || e.key === window.CaseritoDatos.CLAVE) alDia(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) alDia(); });
   // En el APK los archivos ya viajan dentro de la app: el service worker solo hace falta en la web
   const enApk = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   if (!enApk && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

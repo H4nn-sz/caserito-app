@@ -23,16 +23,17 @@ test('si paga menos del total no deja confirmar', async ({ page }) => {
   await expect(page.locator('#btnConfirm')).toBeDisabled();
 });
 
-test('Deshacer una venta devuelve el stock y la borra', async ({ page }) => {
+test('Deshacer una venta devuelve el stock y la anula', async ({ page }) => {
   const p = await productoConStock(page);
-  const antes = (await estado(page)).sales.length;
+  const activas = async () => (await estado(page)).sales.filter(s => !s.voided).length;   // anulada, no borrada
+  const antes = await activas();
   await irA(page, 'Vender');
   await page.locator(`.prod[data-v="${p.id}"]`).click();
   await page.locator('.cartbar [data-action="checkout"]').click();
   await page.locator('#btnConfirm').click();
   await page.locator('#toast [data-undo]').click();
   const s = await estado(page);
-  expect(s.sales.length).toBe(antes);
+  expect(await activas()).toBe(antes);
   expect(s.products.find(x => x.id === p.id).stock).toBe(p.stock);
 });
 
