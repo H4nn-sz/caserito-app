@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 07/12/2026. Sirve para continuar el trabajo en una conversación nueva sin leer las anteriores.
+**Actualizado:** 13/12/2026. Sirve para continuar el trabajo en una conversación nueva sin leer las anteriores.
 Quien termine un cambio importante actualiza este documento en el mismo commit.
 
 ## 1. Visión
@@ -42,7 +42,7 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 
 - **La IA del asistente está integrada pero apagada de fábrica** (issue #9): las reglas responden primero y, si no entienden, Qwen elige qué consultar. Probada solo en la computadora con `qwen3:4b` (20 de 24 preguntas; las 4 fallas dijeron "no entendí"). Para celulares falta publicar `server/` ([pasos](../server/README.md)) y revisión de seguridad. El dictado de ventas sigue con reglas.
 - **No hay base de datos ni nube.** Cada celular guarda lo suyo; si se desinstala la app, se pierde.
-- La interfaz aún no usa la capa de datos de `src/data/` (issue #5) ni SQLite (issue #4).
+- La app ya guarda solo por `src/data/` (fase 1 lista), pero sigue en `localStorage`: falta SQLite (issue #4, fase 2). Medido en el navegador: con unas 60 ventas al día, **a los 14–18 meses se llena**.
 
 ## 5. Pendientes
 
@@ -59,7 +59,7 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 4. **Prueba con 3 a 5 bodegas** ([guía](investigacion/guia-prueba-bodegas.md)).
 
 ### Por decidir
-- **Base de datos.** Propuesta, sin aprobar: SQLite en el celular y Supabase en la nube. Plan por fases en [`plan-base-de-datos.md`](plan-base-de-datos.md).
+- **Base de datos.** Aprobada y en curso: SQLite en el celular y Supabase en la nube. Fase 1 hecha; sigue la fase 2. Plan en [`plan-base-de-datos.md`](plan-base-de-datos.md).
 - **IA del asistente:** qué modelo y dónde corre. En ORB se usaron Qwen local y Claude Haiku en la nube.
 - **Marca y landing** (PR [#11](https://github.com/H4nn-sz/caserito-app/pull/11), ya unido): falta elegir el logo y después cambiar el ícono y los colores de la app.
 

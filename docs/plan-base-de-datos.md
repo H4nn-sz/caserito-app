@@ -1,6 +1,6 @@
 # Plan: conectar Caserito a una base de datos
 
-**Fecha:** 05/12/2026. **Estado:** propuesta, pendiente de aprobación.
+**Fecha:** 05/12/2026. **Estado:** aprobado; fase 1 terminada el 13/12/2026, sigue la fase 2.
 
 ## 1. La decisión
 

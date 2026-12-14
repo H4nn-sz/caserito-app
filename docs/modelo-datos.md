@@ -4,7 +4,7 @@ Dueño: agente **datos**. Cualquier cambio a este documento va en el mismo PR qu
 y frontend + ia deben revisarlo.
 
 Estado actual: todo se guarda como un solo objeto JSON en `localStorage` con la clave `caserito_v1`.
-La API de `src/data/datos.js` (ver abajo) ya cubre todo lo que la app necesita; falta que `app.js` pase a usarla (issue #5).
+La app lee y guarda **solo** por la API de `src/data/datos.js` (ver abajo), sobre `localStorage`.
 Destino (fase 2): SQLite en el celular con las mismas entidades, más sincronización opcional en la nube.
 
 ## Convenciones
@@ -198,7 +198,7 @@ Reglas de la API:
 - Montos de dinero: número ≥ 0 y menor a S/ 10 000 000.
 - Si no se puede guardar (almacén lleno), la operación falla con `SIN_ESPACIO` y **no queda nada a medias**.
 - Antes de usar los datos se vuelve a leer la clave si cambió (otra pestaña u otra instancia), para no pisar cambios ajenos.
-  Aun así, **nadie más debe escribir `caserito_v1`**: mientras `app.js` guarde por su cuenta (hasta el issue #5),
+  Aun así, **nadie más debe escribir `caserito_v1`**: (hay que pasar siempre por la API),
   no se deben usar las dos cosas a la vez sobre los mismos datos.
 - Los errores son `Error` con `name = "ErrorDatos"`, un `codigo` y un `message` en español listo para mostrar:
 
