@@ -1,10 +1,11 @@
 /* Caserito — capa de datos (API única).
    Frontend e IA usan SOLO estas funciones; nadie lee el almacenamiento directo.
    Contrato: docs/modelo-datos.md. Hoy guarda en localStorage (clave `caserito_v1`);
-   después se cambia por SQLite sin tocar a quien la usa.
+   después irá SQLite detrás. Por eso todas las funciones devuelven una Promesa.
 
    Navegador:  <script src="src/data/datos.js"></script>
                const datos = CaseritoDatos.crearDatos();
+               const venta = await datos.registrarVenta({ ... });
    Node:       const { crearDatos } = require('./src/data/datos.js');
 */
 (function (root, factory) {
@@ -18,6 +19,9 @@
   const VERSION = 2;
   const METODOS = ['efectivo', 'yape', 'plin', 'fiado'];
   const TIPOS_MOV = ['in', 'out'];
+  const MODOS = ['simple', 'completo'];
+  // Lo quitado o anulado no se borra: se pasa a estas listas, fuera de las que se leen a diario.
+  const LISTAS = ['products', 'sales', 'moves', 'expenses', 'removedProducts', 'voidedMoves', 'voidedExpenses'];
 
   // ---------- Utilidades ----------
   // Las sumas de dinero se hacen en céntimos enteros para evitar errores de redondeo.
@@ -25,6 +29,12 @@
   const aSoles = c => c / 100;
   const copia = o => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  // Copia de los parámetros tal cual (sin pasar por JSON, que cambiaría NaN por null).
+  function clonar(v) {
+    if (Array.isArray(v)) return v.map(clonar);
+    if (v === null || typeof v !== 'object') return v;
+    return Object.fromEntries(Object.keys(v).map(k => [k, clonar(v[k])]));
+  }
 
   function error(codigo, mensaje) {
     const e = new Error(mensaje);
@@ -43,7 +53,9 @@
   const esImagenValida = v => /^data:image\//i.test(v) || !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(v);
 
   function estadoVacio() {
-    return { version: VERSION, shopName: 'Mi bodega', mode: 'simple', products: [], sales: [], moves: [], expenses: [] };
+    const estado = { version: VERSION, shopName: 'Mi bodega', mode: 'simple' };
+    for (const k of LISTAS) estado[k] = [];
+    return estado;
   }
 
   // ---------- Migraciones ----------
@@ -60,7 +72,7 @@
   function migrar(estadoOriginal) {
     const estado = copia(estadoOriginal);
     if (!estado || typeof estado !== 'object') throw error('ESTADO_INVALIDO', 'Los datos guardados no son válidos.');
-    for (const k of ['products', 'sales', 'moves', 'expenses']) if (!Array.isArray(estado[k])) estado[k] = [];
+    for (const k of LISTAS) if (!Array.isArray(estado[k])) estado[k] = [];
     if (estado.version === undefined) estado.version = 1;
     if (estado.version > VERSION) {
       throw error('VERSION_FUTURA', `Los datos son de una versión más nueva de Caserito (${estado.version}). Actualiza la app.`);
@@ -77,13 +89,17 @@
   /**
    * @param {object} [opciones]
    * @param {Storage} [opciones.storage]  por defecto localStorage
-   * @param {Function} [opciones.semilla] devuelve el estado inicial si no hay datos (por defecto CASERITO_DEMO)
+   * @param {Function} [opciones.demo]    devuelve los datos de demostración (por defecto CASERITO_DEMO)
+   * @param {Function} [opciones.semilla] devuelve el estado inicial si no hay datos (por defecto la demo)
+   * @param {object[]} [opciones.catalogo] para renovar fotos (por defecto CASERITO_CATALOGO)
    * @param {Function} [opciones.ahora]   reloj, por defecto Date.now (para pruebas)
    */
   function crearDatos(opciones = {}) {
     const g = typeof globalThis !== 'undefined' ? globalThis : {};
     const storage = opciones.storage || g.localStorage;
-    const semilla = opciones.semilla || g.CASERITO_DEMO || estadoVacio;
+    const demo = opciones.demo || g.CASERITO_DEMO;
+    const semilla = opciones.semilla || demo || estadoVacio;
+    const catalogo = opciones.catalogo || g.CASERITO_CATALOGO || [];
     const ahora = opciones.ahora || Date.now;
     if (!storage) throw error('SIN_ALMACEN', 'No hay dónde guardar los datos.');
 
@@ -91,6 +107,7 @@
     // cambió (otra pestaña u otra instancia escribió), se vuelve a leer antes de usarlo.
     let S = null;
     let ultimoRaw = null;
+    let respaldoPendiente = null; // [clave, texto] que falta guardar antes de pisar datos migrados
 
     function escribir(clave, valor) {
       try { storage.setItem(clave, valor); } catch (e) {
@@ -98,46 +115,107 @@
       }
     }
 
+    function olvidar() { S = null; ultimoRaw = null; respaldoPendiente = null; }
+
     // Si no se puede guardar, se descarta lo cambiado en memoria: la próxima lectura
     // vuelve a lo último que sí quedó guardado.
     function guardar() {
       const raw = JSON.stringify(S);
-      try { escribir(CLAVE, raw); } catch (e) { S = null; ultimoRaw = null; throw e; }
+      try {
+        if (respaldoPendiente) escribir(...respaldoPendiente);
+        escribir(CLAVE, raw);
+      } catch (e) { olvidar(); throw e; }
+      respaldoPendiente = null;
       ultimoRaw = raw;
+    }
+
+    // Reemplaza todo el estado; si no se puede guardar, queda el anterior.
+    function reemplazar(estado) {
+      S = estado;
+      respaldoPendiente = null;
+      guardar();
+      return S;
     }
 
     const esEstado = e => e !== null && typeof e === 'object' && !Array.isArray(e);
 
+    // Demos viejas que la app reemplaza por la actual (gaseosas que no existen en tiendas).
+    const esDemoAntigua = e => (e.demo ? e.demo < 3
+      : Array.isArray(e.products) && e.products.some(p => p && p.name === 'Gaseosa amarilla 500 ml'));
+
+    // Arreglos que la app hacía al abrir. Devuelve true si cambió algo.
+    function ponerAlDia(estado) {
+      let cambio = false;
+      if (estado.demo && estado.ownerName === undefined) { estado.ownerName = 'Rosa'; cambio = true; }
+      if (!catalogo.length) return cambio;
+      // Las fotos del catálogo se renuevan solas (salvo las tomadas con la cámara).
+      for (const p of estado.products) {
+        if (!p.sku || String(p.img || '').startsWith('data:')) continue;
+        const c = catalogo.find(x => x.sku === p.sku);
+        const img = (c && c.img) || '';
+        if (img === (p.img || '')) continue;
+        if (img) p.img = img; else delete p.img;
+        cambio = true;
+      }
+      return cambio;
+    }
+
     function cargar() {
       const raw = storage.getItem(CLAVE);
       if (S && raw === ultimoRaw) return S;
+      olvidar();
       let estado = null;
       if (raw) {
         try { estado = JSON.parse(raw); } catch (e) { estado = null; }
         // No perder nada: lo ilegible se guarda aparte antes de empezar de nuevo.
         if (!esEstado(estado)) { escribir(CLAVE + '_corrupto_' + ahora(), raw); estado = null; }
       }
-      if (!estado) {
-        S = migrar(semilla());
-        guardar();
-        return S;
+      if (!estado) return reemplazar(migrar(semilla()));
+
+      if (demo && esDemoAntigua(estado)) {
+        try {
+          escribir(CLAVE + '_respaldo_demo', raw);
+          return reemplazar(migrar(demo()));
+        } catch (e) {
+          if (e.codigo !== 'SIN_ESPACIO') throw e;
+          olvidar(); // sin espacio: se sigue con lo que había
+        }
       }
+
       const versionAntes = estado.version === undefined ? 1 : estado.version;
       const migrado = migrar(estado);
-      if (versionAntes !== migrado.version) {
-        // Respaldo antes de migrar (se conserva uno por versión de origen).
-        escribir(CLAVE + '_respaldo_v' + versionAntes, raw);
-        S = migrado;
-        guardar();
-      } else {
-        S = migrado;
-        ultimoRaw = raw;
+      const cambio = ponerAlDia(migrado) || versionAntes !== migrado.version;
+      S = migrado;
+      ultimoRaw = raw;
+      // Respaldo antes de migrar (se conserva uno por versión de origen).
+      if (versionAntes !== migrado.version) respaldoPendiente = [CLAVE + '_respaldo_v' + versionAntes, raw];
+      if (cambio) {
+        try { guardar(); } catch (e) {
+          // Sin espacio para guardar el cambio: igual se puede leer. Se reintenta en la próxima escritura.
+          S = migrado;
+          ultimoRaw = raw;
+          if (versionAntes !== migrado.version) respaldoPendiente = [CLAVE + '_respaldo_v' + versionAntes, raw];
+        }
       }
       return S;
     }
 
     const producto = id => cargar().products.find(p => p.id === id);
+    const quitado = id => cargar().removedProducts.find(p => p.id === id);
+    // Para devolver o descontar stock también cuenta un producto quitado (así, si vuelve, cuadra).
+    const conStock = id => producto(id) || quitado(id);
     const venta = id => cargar().sales.find(s => s.id === id);
+    function ventaExistente(id) {
+      const s = venta(id);
+      if (!s) throw error('NO_EXISTE', 'Esa venta no existe.');
+      return s;
+    }
+    function fiado(id) {
+      const s = ventaExistente(id);
+      if (s.method !== 'fiado') throw error('NO_ES_FIADO', 'Esa venta no es fiada.');
+      if (s.voided) throw error('ANULADA', 'Esa venta está anulada.');
+      return s;
+    }
     const entre = (ts, desde, hasta) => ts >= desde && ts < hasta;
     function limite(v, siFalta, nombre) {
       if (v === undefined || v === null) return siFalta;
@@ -152,8 +230,9 @@
 
     // ---------- Productos ----------
     function listarProductos(filtro) {
-      const { categoria, soloStockBajo } = filtro || {};
+      const { categoria, soloStockBajo, incluirEliminados } = filtro || {};
       let lista = cargar().products;
+      if (incluirEliminados) lista = lista.concat(cargar().removedProducts);
       if (categoria) lista = lista.filter(p => p.cat === categoria);
       if (soloStockBajo) lista = lista.filter(p => p.stock <= p.min);
       return copia(lista);
@@ -164,6 +243,10 @@
       const existente = datos.id ? producto(datos.id) : null;
       if (datos.id && !existente) throw error('NO_EXISTE', 'Ese producto no existe.');
       const p = Object.assign({ cat: 'Otros', min: 0, stock: 0 }, copia(existente), copia(datos));
+      delete p.deletedAt;
+      delete p.deletedIndex;
+      // Un dato antiguo que no se está cambiando no impide guardar lo demás.
+      const revisar = k => !existente || p[k] !== existente[k];
       p.name = texto(p.name);
       p.cat = texto(p.cat) || 'Otros';
       for (const k of OPCIONALES_PRODUCTO) {
@@ -171,14 +254,14 @@
         if (typeof p[k] !== 'string') throw error('DATO_INVALIDO', `El campo ${k} debe ser texto.`);
         if (k !== 'img') p[k] = p[k].trim();
       }
-      if (p.img && !esImagenValida(p.img)) throw error('DATO_INVALIDO', 'La foto debe ser de la galería o una imagen de la app.');
+      if (p.img && revisar('img') && !esImagenValida(p.img)) throw error('DATO_INVALIDO', 'La foto debe ser de la galería o una imagen de la app.');
       if (!p.name) throw error('DATO_INVALIDO', 'Escribe el nombre del producto.');
-      if (!esDineroValido(p.cost)) throw error('DATO_INVALIDO', 'El costo debe ser un número de 0 a más.');
-      if (!esDineroValido(p.price)) throw error('DATO_INVALIDO', 'El precio debe ser un número de 0 a más.');
-      if (!esEnteroNoNeg(p.stock)) throw error('DATO_INVALIDO', 'El stock debe ser un número entero de 0 a más.');
-      if (!esEnteroNoNeg(p.min)) throw error('DATO_INVALIDO', 'El mínimo debe ser un número entero de 0 a más.');
-      p.cost = aSoles(aCent(p.cost));
-      p.price = aSoles(aCent(p.price));
+      if (revisar('cost') && !esDineroValido(p.cost)) throw error('DATO_INVALIDO', 'El costo debe ser un número de 0 a más.');
+      if (revisar('price') && !esDineroValido(p.price)) throw error('DATO_INVALIDO', 'El precio debe ser un número de 0 a más.');
+      if (revisar('stock') && !esEnteroNoNeg(p.stock)) throw error('DATO_INVALIDO', 'El stock debe ser un número entero de 0 a más.');
+      if (revisar('min') && !esEnteroNoNeg(p.min)) throw error('DATO_INVALIDO', 'El mínimo debe ser un número entero de 0 a más.');
+      if (revisar('cost')) p.cost = aSoles(aCent(p.cost));
+      if (revisar('price')) p.price = aSoles(aCent(p.price));
       if (existente) {
         for (const k of Object.keys(existente)) if (!(k in p)) delete existente[k];
         Object.assign(existente, p);
@@ -190,7 +273,64 @@
       return copia(existente || p);
     }
 
+    const comoLista = ids => {
+      const lista = [...new Set(Array.isArray(ids) ? ids : [ids])];
+      if (!lista.length || lista.some(id => typeof id !== 'string' || !id)) throw error('DATO_INVALIDO', 'Elige al menos un producto.');
+      return lista;
+    };
+
+    function eliminarProducto(ids) {
+      const lista = comoLista(ids);
+      for (const id of lista) if (!conStock(id)) throw error('NO_EXISTE', 'Ese producto no existe.');
+      const estado = cargar();
+      // Posiciones antes de quitar nada, para poder devolver cada uno a su sitio.
+      const quitar = lista.map(id => estado.products.findIndex(p => p.id === id)).filter(i => i >= 0).sort((a, b) => b - a);
+      if (!quitar.length) return;
+      const cuando = ahora();
+      for (const i of quitar) {
+        const [p] = estado.products.splice(i, 1);
+        estado.removedProducts.push(Object.assign(p, { deletedAt: cuando, deletedIndex: i }));
+      }
+      guardar();
+    }
+
+    function restaurarProducto(ids) {
+      const lista = comoLista(ids);
+      for (const id of lista) if (!conStock(id)) throw error('NO_EXISTE', 'Ese producto no existe.');
+      const estado = cargar();
+      const vuelven = lista.map(quitado).filter(Boolean).sort((a, b) => a.deletedIndex - b.deletedIndex);
+      if (!vuelven.length) return;
+      for (const p of vuelven) {
+        estado.removedProducts.splice(estado.removedProducts.indexOf(p), 1);
+        estado.products.splice(Math.min(p.deletedIndex, estado.products.length), 0, p);
+        delete p.deletedAt;
+        delete p.deletedIndex;
+      }
+      guardar();
+    }
+
+    function renombrarCategoria(anterior, nueva, opcionesRenombrar) {
+      const de = texto(anterior), a = texto(nueva);
+      const { ids } = opcionesRenombrar || {};
+      if (!de || !a) throw error('DATO_INVALIDO', 'Escribe el nombre de la categoría.');
+      if (ids !== undefined && ids !== null && !Array.isArray(ids)) throw error('DATO_INVALIDO', 'La lista de productos no es válida.');
+      const enCategoria = cargar().products.filter(p => texto(p.cat) === de);
+      if (!ids && !enCategoria.length) throw error('NO_EXISTE', 'Esa categoría no existe.');
+      const cambian = de === a ? [] : enCategoria.filter(p => !ids || ids.includes(p.id));
+      for (const p of cambian) p.cat = a;
+      if (cambian.length) guardar();
+      return { anterior: de, nueva: a, ids: cambian.map(p => p.id) };
+    }
+
     // ---------- Ventas ----------
+    function listarVentas(filtro) {
+      const { incluirAnuladas } = filtro || {};
+      const [desde, hasta] = rango(filtro);
+      return copia(cargar().sales.filter(s => (incluirAnuladas || !s.voided) && entre(s.ts, desde, hasta)));
+    }
+
+    function obtenerVenta(id) { return copia(ventaExistente(id)); }
+
     function registrarVenta(datos) {
       const { items, method, customer } = datos || {};
       if (!METODOS.includes(method)) throw error('DATO_INVALIDO', 'Elige cómo te pagaron: efectivo, Yape, Plin o fiado.');
@@ -228,24 +368,45 @@
     }
 
     function anularVenta(id) {
-      const s = venta(id);
-      if (!s) throw error('NO_EXISTE', 'Esa venta no existe.');
+      const s = ventaExistente(id);
       if (s.voided) return; // ya anulada: no se devuelve el stock dos veces
       s.voided = true;
       for (const it of s.items) {
-        const p = producto(it.pid);
-        if (p) p.stock += it.qty; // si el producto fue eliminado, no hay a dónde devolver
+        const p = conStock(it.pid);
+        if (p) p.stock += it.qty;
       }
       guardar();
     }
 
+    // Deshace una anulación: la venta vuelve a contar y se descuenta el stock otra vez.
+    function restaurarVenta(id) {
+      const s = ventaExistente(id);
+      if (!s.voided) return;
+      const porProducto = new Map();
+      for (const it of s.items) porProducto.set(it.pid, (porProducto.get(it.pid) || 0) + it.qty);
+      for (const [pid, qty] of porProducto) {
+        const p = conStock(pid);
+        if (p && qty > p.stock) throw error('SIN_STOCK', `No se puede recuperar la venta: solo quedan ${p.stock} de ${p.name}.`);
+      }
+      for (const [pid, qty] of porProducto) {
+        const p = conStock(pid);
+        if (p) p.stock -= qty;
+      }
+      s.voided = false;
+      guardar();
+    }
+
     function cobrarFiado(ventaId) {
-      const s = venta(ventaId);
-      if (!s) throw error('NO_EXISTE', 'Esa venta no existe.');
-      if (s.method !== 'fiado') throw error('NO_ES_FIADO', 'Esa venta no es fiada.');
-      if (s.voided) throw error('ANULADA', 'Esa venta está anulada.');
+      const s = fiado(ventaId);
       if (s.paid) return;
       s.paid = true;
+      guardar();
+    }
+
+    function deshacerCobro(ventaId) {
+      const s = fiado(ventaId);
+      if (!s.paid) return;
+      s.paid = false;
       guardar();
     }
 
@@ -257,12 +418,13 @@
       if (!TIPOS_MOV.includes(type)) throw error('DATO_INVALIDO', 'El movimiento debe ser entrada o salida.');
       if (!esEnteroPos(qty)) throw error('DATO_INVALIDO', 'La cantidad debe ser un número entero mayor a 0.');
       if (type === 'out' && qty > p.stock) throw error('SIN_STOCK', `No puedes sacar más de ${p.stock}.`);
+      const m = { id: uid('m'), ts: ahora(), pid, type, qty, note: texto(note) };
       if (cost !== undefined && cost !== null && cost !== '') {
         if (type !== 'in') throw error('DATO_INVALIDO', 'El costo solo se actualiza cuando llega mercadería.');
         if (!esDineroValido(cost)) throw error('DATO_INVALIDO', 'El costo debe ser un número de 0 a más.');
-        p.cost = aSoles(aCent(cost));
+        m.prevCost = p.cost;
+        m.cost = p.cost = aSoles(aCent(cost));
       }
-      const m = { id: uid('m'), ts: ahora(), pid, type, qty, note: texto(note) };
       p.stock += type === 'in' ? qty : -qty;
       cargar().moves.push(m);
       guardar();
@@ -278,6 +440,102 @@
       cargar().expenses.push(gasto);
       guardar();
       return copia(gasto);
+    }
+
+    function deshacerMovimiento(id) {
+      const estado = cargar();
+      const i = estado.moves.findIndex(m => m.id === id);
+      if (i < 0) {
+        if (estado.voidedMoves.some(m => m.id === id)) return;
+        throw error('NO_EXISTE', 'Ese movimiento no existe.');
+      }
+      const m = estado.moves[i];
+      const p = conStock(m.pid);
+      if (p) {
+        if (m.type === 'in' && m.qty > p.stock) {
+          throw error('SIN_STOCK', `No se puede deshacer: de ${p.name} solo quedan ${p.stock}.`);
+        }
+        p.stock += m.type === 'in' ? -m.qty : m.qty;
+        // El costo vuelve al anterior solo si nadie lo cambió después.
+        if (m.prevCost !== undefined && p.cost === m.cost) p.cost = m.prevCost;
+      }
+      estado.moves.splice(i, 1);
+      estado.voidedMoves.push(Object.assign(m, { voidedAt: ahora() }));
+      guardar();
+    }
+
+    function anularGasto(id) {
+      const estado = cargar();
+      const i = estado.expenses.findIndex(e => e.id === id);
+      if (i < 0) {
+        if (estado.voidedExpenses.some(e => e.id === id)) return;
+        throw error('NO_EXISTE', 'Ese gasto no existe.');
+      }
+      const [gasto] = estado.expenses.splice(i, 1);
+      estado.voidedExpenses.push(Object.assign(gasto, { voidedAt: ahora() }));
+      guardar();
+    }
+
+    function listarMovimientos(filtro) {
+      const { pid } = filtro || {};
+      const [desde, hasta] = rango(filtro);
+      return copia(cargar().moves.filter(m => (!pid || m.pid === pid) && entre(m.ts, desde, hasta)));
+    }
+
+    function listarGastos(periodo) {
+      const [desde, hasta] = rango(periodo);
+      return copia(cargar().expenses.filter(e => entre(e.ts, desde, hasta)));
+    }
+
+    // ---------- Ajustes, copia de seguridad y reinicio ----------
+    function leerAjustes() {
+      const e = cargar();
+      return {
+        shopName: e.shopName || '',
+        ownerName: e.ownerName || '',
+        mode: e.mode === 'completo' ? 'completo' : 'simple',
+        hideAmounts: !!e.hideAmounts,
+        demo: !!e.demo,
+      };
+    }
+
+    function guardarAjustes(cambios) {
+      if (!cambios || typeof cambios !== 'object') throw error('DATO_INVALIDO', 'Faltan los ajustes.');
+      const nuevos = {};
+      for (const [k, v] of Object.entries(cambios)) {
+        if (v === undefined) continue;
+        if (k === 'shopName') {
+          if (!texto(v)) throw error('DATO_INVALIDO', 'Escribe el nombre de tu bodega.');
+          nuevos[k] = texto(v);
+        } else if (k === 'ownerName') {
+          if (v !== null && typeof v !== 'string') throw error('DATO_INVALIDO', 'El nombre debe ser texto.');
+          nuevos[k] = texto(v);
+        } else if (k === 'mode') {
+          if (!MODOS.includes(v)) throw error('DATO_INVALIDO', 'Esa vista no existe.');
+          nuevos[k] = v;
+        } else if (k === 'hideAmounts') {
+          if (typeof v !== 'boolean') throw error('DATO_INVALIDO', 'Ocultar montos debe ser sí o no.');
+          nuevos[k] = v;
+        } else {
+          throw error('DATO_INVALIDO', `No existe el ajuste "${k}".`);
+        }
+      }
+      Object.assign(cargar(), nuevos);
+      guardar();
+      return leerAjustes();
+    }
+
+    function exportarDatos() { return copia(cargar()); }
+
+    function restaurarDemo() {
+      if (!demo) throw error('SIN_DEMO', 'No hay datos de demostración.');
+      cargar(); // así no se toca nada si los datos son de una versión más nueva
+      reemplazar(migrar(demo()));
+    }
+
+    function empezarDeCero() {
+      const { shopName, ownerName } = cargar();
+      reemplazar(Object.assign(estadoVacio(), { demo: 0, shopName }, ownerName === undefined ? {} : { ownerName }));
     }
 
     // ---------- Consultas (cálculos oficiales) ----------
@@ -322,12 +580,31 @@
       return copia(cargar().sales.filter(s => s.method === 'fiado' && !s.paid && !s.voided));
     }
 
-    return {
-      listarProductos, guardarProducto,
-      registrarVenta, anularVenta, cobrarFiado,
-      registrarMovimiento, registrarGasto,
-      resumen, estadisticasProductos, stockBajo, fiadosPendientes,
+    const api = {
+      listarProductos, guardarProducto, eliminarProducto, restaurarProducto, renombrarCategoria,
+      listarVentas, obtenerVenta, registrarVenta, anularVenta, deshacerVenta: anularVenta, restaurarVenta,
+      cobrarFiado, deshacerCobro, fiadosPendientes,
+      listarMovimientos, registrarMovimiento, deshacerMovimiento,
+      listarGastos, registrarGasto, anularGasto,
+      resumen, estadisticasProductos, stockBajo,
+      leerAjustes, guardarAjustes, exportarDatos, restaurarDemo, empezarDeCero,
     };
+
+    // Las operaciones se atienden de una en una, en el orden en que se piden (aunque no se esperen).
+    // Los parámetros se copian al llamar: cambiarlos después (ej. vaciar la canasta) no afecta.
+    let cola = Promise.resolve();
+    const enCola = fn => (...args) => {
+      const recibidos = clonar(args);
+      const resultado = cola.then(() => {
+        try { return fn(...recibidos); } catch (e) {
+          if (e.name !== 'ErrorDatos') olvidar(); // falla inesperada: nada a medias en memoria
+          throw e;
+        }
+      });
+      cola = resultado.catch(() => {});
+      return resultado;
+    };
+    return Object.fromEntries(Object.entries(api).map(([nombre, fn]) => [nombre, enCola(fn)]));
   }
 
   return { crearDatos, migrar, VERSION, CLAVE };
