@@ -117,15 +117,37 @@
 
     function olvidar() { S = null; ultimoRaw = null; respaldoPendiente = null; }
 
+    // Las copias de seguridad son un extra: NUNCA pueden impedir que se guarde una venta.
+    const sinFotos = raw => JSON.stringify(JSON.parse(raw, (k, v) => (k === 'img' && typeof v === 'string' && v.startsWith('data:') ? undefined : v)));
+
+    function respaldar(clave, raw) {
+      try { storage.setItem(clave, raw); return; } catch (e) { /* no cabe completa */ }
+      // Sin las fotos de cámara ocupa mucho menos (las fotos no cambian al migrar).
+      try { storage.setItem(clave, sinFotos(raw)); } catch (e) { /* se sigue sin copia */ }
+    }
+
+    // Todas las copias guardadas aparte (respaldos y datos ilegibles).
+    function copiasGuardadas() {
+      const claves = new Set([CLAVE + '_respaldo_v1', CLAVE + '_respaldo_demo']);
+      for (let i = 0; i < (storage.length || 0); i++) {
+        const k = storage.key(i);
+        if (k && k.startsWith(CLAVE + '_')) claves.add(k);
+      }
+      return [...claves];
+    }
+
     // Si no se puede guardar, se descarta lo cambiado en memoria: la próxima lectura
     // vuelve a lo último que sí quedó guardado.
     function guardar() {
       const raw = JSON.stringify(S);
+      if (respaldoPendiente) { respaldar(...respaldoPendiente); respaldoPendiente = null; }
       try {
-        if (respaldoPendiente) escribir(...respaldoPendiente);
-        escribir(CLAVE, raw);
+        try { escribir(CLAVE, raw); } catch (e) {
+          // Falta espacio: se sueltan las copias de versiones anteriores y se reintenta.
+          copiasGuardadas().filter(k => k.startsWith(CLAVE + '_respaldo_')).forEach(k => storage.removeItem(k));
+          escribir(CLAVE, raw);
+        }
       } catch (e) { olvidar(); throw e; }
-      respaldoPendiente = null;
       ultimoRaw = raw;
     }
 
@@ -531,11 +553,13 @@
       if (!demo) throw error('SIN_DEMO', 'No hay datos de demostración.');
       cargar(); // así no se toca nada si los datos son de una versión más nueva
       reemplazar(migrar(demo()));
+      copiasGuardadas().forEach(k => storage.removeItem(k)); // tienen fiados con nombres
     }
 
     function empezarDeCero() {
       const { shopName, ownerName } = cargar();
       reemplazar(Object.assign(estadoVacio(), { demo: 0, shopName }, ownerName === undefined ? {} : { ownerName }));
+      copiasGuardadas().forEach(k => storage.removeItem(k)); // "borrar todo" borra también las copias
     }
 
     // ---------- Consultas (cálculos oficiales) ----------

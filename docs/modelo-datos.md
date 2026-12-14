@@ -234,7 +234,7 @@ Al cargar, si los datos tienen una `version` menor a la actual, la capa de datos
 1. guarda el JSON original tal cual en `caserito_v1_respaldo_v<versión anterior>`;
 2. aplica los pasos de migración en orden y guarda el resultado.
 
-Si no hay espacio para guardarlo, los datos se pueden leer igual y no se pisa nada; el respaldo se reintenta en la siguiente escritura.
+Si no cabe completa, se guarda sin las fotos de cámara; si tampoco cabe, se sigue sin copia: **una copia nunca impide guardar una venta**. Si después falta espacio, se sueltan las copias `_respaldo_` para poder guardar. «Empezar desde cero» y «Restaurar demo» borran también todas las copias (tienen nombres de clientes).
 
 Si el JSON está dañado o no es un objeto de estado, se guarda aparte en `caserito_v1_corrupto_<ts>` y se empieza con los datos de demostración.
 Si la versión es mayor a la que conoce la app, no toca nada y lanza `VERSION_FUTURA`.

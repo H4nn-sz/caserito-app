@@ -265,3 +265,43 @@ test('sin espacio para migrar: se puede leer, no se pisa nada y luego se respald
   await datos.registrarGasto({ concept: 'X', amount: 1 });
   assert.equal(storage.getItem('caserito_v1_respaldo_v1'), raw);
 });
+
+// Almacén con un tope de caracteres, como el del navegador
+function almacenConTope(tope, inicial) {
+  const m = new Map(Object.entries(inicial));
+  const usado = () => [...m].reduce((a, [k, v]) => a + k.length + v.length, 0);
+  return {
+    getItem: k => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => {
+      const antes = m.has(k) ? k.length + m.get(k).length : 0;
+      if (usado() - antes + k.length + String(v).length > tope) throw new Error('QuotaExceededError');
+      m.set(k, String(v));
+    },
+    removeItem: k => m.delete(k),
+    get length() { return m.size; },
+    key: i => [...m.keys()][i] ?? null,
+  };
+}
+
+test('con el almacén casi lleno, actualizar no impide seguir vendiendo', async () => {
+  const viejo = estadoBase();
+  viejo.version = 1;
+  viejo.products[0].img = 'data:image/jpeg;base64,' + 'A'.repeat(60000);
+  const raw = JSON.stringify(viejo);
+  const storage = almacenConTope(raw.length + 4000, { caserito_v1: raw });
+  const datos = crearDatos({ storage });
+  for (let i = 0; i < 3; i++) await datos.registrarVenta({ items: [{ pid: 'p1', qty: 1 }], method: 'efectivo' });
+  const g = JSON.parse(storage.getItem('caserito_v1'));
+  assert.equal(g.sales.length, 3);
+  assert.equal(g.products[0].stock, 7);
+  assert.equal(g.products[0].img, viejo.products[0].img);
+});
+
+test('empezar de cero borra también las copias con nombres de clientes', async () => {
+  const { datos, storage } = nuevaApi();
+  storage.setItem('caserito_v1_respaldo_v1', '{"sales":[{"customer":"Juan"}]}');
+  storage.setItem('caserito_v1_respaldo_demo', '{}');
+  await datos.empezarDeCero();
+  assert.equal(storage.getItem('caserito_v1_respaldo_v1'), null);
+  assert.equal(storage.getItem('caserito_v1_respaldo_demo'), null);
+});
