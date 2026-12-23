@@ -15,7 +15,7 @@ test('una venta, su Deshacer y la recarga dejan los datos bien', async ({ page }
 
   await armarCobro(page, p.id);
   await page.locator('#btnConfirm').click();
-  await expect(page.locator('#toast')).toContainText('registrada');
+  await expect(page.locator('#ventaLista')).toBeVisible();
   await page.reload();
   let s = await estado(page);
   const venta = s.sales.at(-1);
@@ -25,7 +25,7 @@ test('una venta, su Deshacer y la recarga dejan los datos bien', async ({ page }
 
   await armarCobro(page, p.id);
   await page.locator('#btnConfirm').click();
-  await page.locator('#toast [data-undo]').click();
+  await page.locator('#vkUndo').click();
   await expect(page.locator(`.prod[data-v="${p.id}"] .ps`)).toHaveText(`Quedan ${p.stock - 1}`);
   await page.reload();
   s = await estado(page);
@@ -83,7 +83,8 @@ test('un doble toque no registra dos veces la venta, el gasto ni la mercadería'
 
   await armarCobro(page, p.id);
   await dobleToque('#btnConfirm');
-  await expect(page.locator('#toast')).toContainText('registrada');
+  await expect(page.locator('#ventaLista')).toBeVisible();
+  await page.locator('#vkListo').click();
 
   await irA(page, 'Inicio');
   await page.locator('button[data-action="new-expense"]').click();
@@ -112,7 +113,7 @@ test('si no se puede guardar, lo dice y no anuncia la venta', async ({ page }) =
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; });
   await page.locator('#btnConfirm').click();
   await expect(page.locator('#toast')).toContainText('no tiene espacio');
-  await expect(page.locator('#toast')).not.toContainText('registrada');
+  await expect(page.locator('#ventaLista')).toHaveCount(0);
   await expect(page.locator('#sheetWrap')).toBeVisible();                       // la canasta no se pierde
   await expect(page.locator('.cartbar')).toContainText('1 producto');
   expect((await estado(page)).sales.length).toBe(antes.sales.length);
@@ -124,6 +125,7 @@ test('Deshacer una anulación sin stock suficiente avisa y no cambia nada', asyn
   await armarCobro(page, p.id);
   await page.locator('#btnConfirm').click();
   const venta = (await estado(page)).sales.at(-1);
+  await page.locator('#vkListo').click();
   await irA(page, 'Inicio');
   page.once('dialog', d => d.accept());
   await page.locator(`[data-action="sale-detail"][data-v="${venta.id}"]`).click();

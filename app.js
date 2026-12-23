@@ -699,11 +699,32 @@
         const ok = await guardar(d => d.registrarVenta({ items, method, customer }));
         if (!ok) return;
         const sale = ok.r;
+        const pagado = method === 'efectivo' ? +$('#paid').value || sale.total : 0;
         ui.cart = {}; closeSheet(); render();
-        const lows = sale.items.map(it => prod(it.pid)).filter(p => p && p.stock <= p.min);
-        toast(`Venta de ${money(sale.total)} registrada${lows.length ? ` · ${esc(fullName(lows[0]))} por acabarse` : ''}`,
-          deshacer(d => d.deshacerVenta(sale.id)), { label: 'WhatsApp', fn: () => abrirWhatsApp(textoNotaVenta(sale)) });
+        openVentaLista(sale, Math.max(0, pagado - sale.total));
       });
+    });
+  }
+  // Confirmación grande después de cobrar. "Listo" va abajo: un toque repetido nunca deshace la venta.
+  function openVentaLista(sale, vuelto) {
+    const lows = sale.items.map(it => prod(it.pid)).filter(p => p && p.stock <= p.min);
+    const digital = sale.method === 'yape' || sale.method === 'plin';
+    const pago = sale.method === 'fiado' ? `Fiado a <b>${esc(sale.customer)}</b>`
+      : `${digital ? 'Anotado por ti como' : 'Pagó con'} <b>${METHODS[sale.method].n}</b>`;
+    sheet('Venta registrada', `
+      <div id="ventaLista" class="venta-ok">
+        <span class="venta-check">${ic('check')}</span>
+        <div class="venta-amt num">${money(sale.total)}</div>
+        <div>${pago}</div>
+        <div class="muted small">${timeStr(sale.ts)}</div>
+        ${vuelto > 0.001 ? `<div class="change"><span>Vuelto</span><span class="num">${money(vuelto)}</span></div>` : ''}
+        ${lows.length ? `<div class="muted small">${esc(fullName(lows[0]))} por acabarse</div>` : ''}
+      </div>
+      <div class="grid2"><button id="vkUndo" class="btn light">Deshacer</button><button id="vkWa" class="btn light">WhatsApp</button></div>
+      <button id="vkListo" class="btn block venta-listo">Listo</button>`, () => {
+      $('#vkListo').onclick = closeSheet;
+      $('#vkWa').onclick = () => abrirWhatsApp(textoNotaVenta(sale));
+      $('#vkUndo').onclick = () => { closeSheet(); deshacer(d => d.deshacerVenta(sale.id), () => { render(); toast('Venta deshecha'); })(); };
     });
   }
 

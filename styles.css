@@ -282,7 +282,8 @@ td.r, th.r { text-align: right; }
 .prod.in-cart { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset; }
 .pos-pad { height: 90px; }
 .cartbar { position: absolute; left: 12px; right: 12px; bottom: 84px; background: var(--ink); color: var(--on-ink); border-radius: 16px; padding: 10px 10px 10px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 12px 28px rgba(16,24,40,.3); z-index: 5; }
-.cartbar b { font-size: 18px; }
+.cartbar b { font-size: 24px; }
+.cartbar .btn.sm { min-height: 48px; }
 .cartbar .btn.light { background: var(--on-ink-soft); color: var(--on-ink); border: 0; }
 .cartbar .btn.go { background: var(--on-ink); color: var(--ink); }
 .qtyctl { display: flex; align-items: center; gap: 6px; }
@@ -295,6 +296,11 @@ td.r, th.r { text-align: right; }
 .bills { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
 .change { background: var(--good-50); color: var(--good); border-radius: 12px; padding: 14px; font-weight: 700; display: flex; justify-content: space-between; margin: 8px 0 14px; font-size: 16px; }
 .change.bad { background: var(--bad-50); color: var(--bad); }
+.venta-ok { text-align: center; padding: 4px 0 16px; display: grid; gap: 4px; justify-items: center; }
+.venta-check { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-50); color: var(--brand); }
+.venta-amt { font-size: 48px; font-weight: 700; letter-spacing: -1px; }
+.venta-ok .change { justify-self: stretch; }
+.venta-listo { margin-top: 10px; min-height: 56px; }
 .total-box { text-align: center; padding: 6px 0 4px; }
 .total-box .muted { font-size: 13px; }
 .total-box .amt { font-size: 38px; font-weight: 700; letter-spacing: -.8px; }

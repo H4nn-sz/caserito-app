@@ -54,7 +54,7 @@ test('después de vender se puede mandar la nota por WhatsApp', async ({ page })
   await page.locator(`.prod[data-v="${p.id}"]`).click();
   await page.locator('.cartbar [data-action="checkout"]').click();
   await page.locator('#btnConfirm').click();
-  await page.locator('#toast [data-extra]').click();
+  await page.locator('#vkWa').click();
   const url = (await page.evaluate(() => window.__wa))[0];
   expect(url).toMatch(/^https:\/\/wa\.me\/\?text=/);
   const texto = decodeURIComponent(url.split('text=')[1]);

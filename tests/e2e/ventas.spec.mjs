@@ -9,7 +9,7 @@ test('venta en efectivo con vuelto baja el stock', async ({ page }) => {
   await page.locator('#paid').fill('20');
   await expect(page.locator('#chg')).toContainText(`S/ ${(20 - p.price).toFixed(2)}`);
   await page.locator('#btnConfirm').click();
-  await expect(page.locator('#toast')).toContainText('registrada');
+  await expect(page.locator('#ventaLista')).toBeVisible();
   expect((await producto(page, p.id)).stock).toBe(p.stock - 1);
 });
 
@@ -31,7 +31,7 @@ test('Deshacer una venta devuelve el stock y la anula', async ({ page }) => {
   await page.locator(`.prod[data-v="${p.id}"]`).click();
   await page.locator('.cartbar [data-action="checkout"]').click();
   await page.locator('#btnConfirm').click();
-  await page.locator('#toast [data-undo]').click();
+  await page.locator('#vkUndo').click();
   const s = await estado(page);
   expect(await activas()).toBe(antes);
   expect(s.products.find(x => x.id === p.id).stock).toBe(p.stock);
@@ -47,6 +47,7 @@ test('venta fiada queda en el cuaderno y se cobra con "Ya pagó"', async ({ page
   await expect(page.locator('#toast')).toContainText('Escribe el nombre');     // sin nombre no se fía
   await page.locator('#cust').fill('Vecina Prueba');
   await page.locator('#btnConfirm').click();
+  await page.locator('#vkListo').click();
   await irA(page, 'Inicio');
   await page.locator('.quick [data-action="fiados"], button[data-action="fiados"]').first().click();
   const tarjeta = page.locator('#sheetBody .card', { hasText: 'Vecina Prueba' });
@@ -76,6 +77,7 @@ test('anular una venta devuelve los productos al inventario', async ({ page }) =
   await page.locator('#btnConfirm').click();
   const venta = (await estado(page)).sales.at(-1);
   expect((await producto(page, p.id)).stock).toBe(p.stock - 2);
+  await page.locator('#vkListo').click();
   await irA(page, 'Inicio');
   page.once('dialog', d => d.accept());
   await page.locator(`[data-action="sale-detail"][data-v="${venta.id}"]`).click();
