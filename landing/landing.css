@@ -90,7 +90,7 @@ section{padding:88px 0}
 .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
 .bento .card{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:28px}
 .bento .card p{color:var(--gris)}
-.ancho{grid-column:span 2}
+.ancho{grid-column:span 2}.bento .ancho:last-child{grid-column:1/-1}
 .gaseosas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
 .gaseosas img{width:100%;height:130px;object-fit:contain;background:#F6F3EA;border-radius:14px;padding:10px}
 .pagos{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:16px 0 0;list-style:none}
