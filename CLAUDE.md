@@ -62,6 +62,17 @@ Ver [`docs/flujo-de-trabajo.md`](docs/flujo-de-trabajo.md). Resumen:
 | revisor | `.claude/agents/revisor.md` | solo lectura |
 | seguridad | `.claude/agents/seguridad.md` | solo lectura: nube, cuentas, permisos y datos personales |
 
+### Equipo de la landing page
+
+Para cambios en `landing/` y `marca/`. Estos agentes reemplazan a `qa` y `revisor` de la app en esos cambios.
+
+| Agente | Archivo | Es dueño de |
+|---|---|---|
+| landing-diseno | `.claude/agents/landing/landing-diseno.md` | `marca/` |
+| landing-frontend | `.claude/agents/landing/landing-frontend.md` | `landing/` |
+| landing-qa | `.claude/agents/landing/landing-qa.md` | solo lectura |
+| landing-revisor | `.claude/agents/landing/landing-revisor.md` | solo lectura |
+
 **Regla de oro: un archivo, un dueño.** Si un agente necesita cambiar algo que no es suyo, lo pide en el issue o el PR, no lo edita.
 
 ## Flujo de trabajo
