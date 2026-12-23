@@ -15,7 +15,7 @@ Prototipo de app móvil para **bodegas peruanas**: ventas, inventario, ganancias
 | 🏠 **Inicio – vista simple** | Cuánto vendiste hoy (vs. ayer a la misma hora), ganancia de hoy y neta de 30 días, productos por acabarse, cuaderno de fiados, consejo del asistente, últimas ventas. |
 | 📊 **Inicio – vista completa** | Filtro 7 días / 30 días / mes; KPIs (ventas, ganancia bruta, gastos, ganancia neta, ticket promedio); ventas o ganancia por día; lo más y lo menos vendido; horas pico; métodos de pago (efectivo, Yape, Plin, fiado); entradas, ventas y mermas de inventario; valor del inventario. |
 | 🛒 **Vender** | Productos con foto, agrupados por categoría y por marca (Inca Kola, Coca-Cola, Sprite, Pepsi, 7Up…), búsqueda, canasta, cobro con cálculo de vuelto y billetes rápidos, Yape/Plin, fiado con nombre del cliente. Descuenta stock y avisa si algo se acaba. |
-| 📦 **Inventario** | Lista agrupada por categoría y marca (secciones plegables), **catálogo de 36 gaseosas peruanas con foto** para agregar con un toque, **Editar lista** para quitar varios productos a la vez, renombrar categorías, foto propia desde la cámara, semáforo de stock, ficha por producto (días que le alcanza el stock, margen, ganancia), registrar entradas (mercadería), salidas (merma, consumo propio), crear, editar y eliminar productos. |
+| 📦 **Inventario** | Lista agrupada por categoría y marca (secciones plegables), **catálogo de 204 gaseosas y aguas con foto** para agregar con un toque, **Editar lista** para quitar varios productos a la vez, renombrar categorías, foto propia desde la cámara, semáforo de stock, ficha por producto (días que le alcanza el stock, margen, ganancia), registrar entradas (mercadería), salidas (merma, consumo propio), crear, editar y eliminar productos. |
 | 🧮 **Calcular** | Calculadora con historial y %; precio sugerido según cuánto quieres ganar (desde el costo del paquete); reparto de ganancias entre socios con reserva para reponer y ahorro. |
 | ✨ **Asistente** | Chat que responde con tus datos: lo más/menos vendido, qué reponer (con pedido sugerido y costo), ganancia del mes, horas pico, fiados, métodos de pago, consejos. Hoy son reglas locales; está listo para conectarse a un LLM. |
 
@@ -36,14 +36,14 @@ Otros criterios: botones de 48 px o más, botón central de *Vender* al alcance 
 
 ## Fotos de productos
 
-Las gaseosas usan fotos reales con licencia libre (Open Food Facts y Wikimedia Commons). Detalle y licencias en [`img/productos/CREDITOS.md`](img/productos/CREDITOS.md). Algunas presentaciones usan la foto de otra presentación de la misma marca mientras se consigue la exacta.
+Las fotos son de los catálogos en línea de supermercados del Perú y **tienen derechos de sus dueños**: sirven solo para el prototipo y se reemplazarán por fotos propias antes de usar la app con clientes. Detalle en [`img/productos/CREDITOS.md`](img/productos/CREDITOS.md).
 
 ## Estructura
 
 ```
 index.html      Esqueleto y navegación
 styles.css      Diseño mobile-first
-catalogo.js     Catálogo de gaseosas del mercado peruano (marca, tamaño, precio sugerido, código de barras)
+catalogo.js     Catálogo de gaseosas y aguas del mercado peruano (marca, tamaño, precio sugerido, código de barras)
 img/productos/  Fotos de productos
 data.js         Datos de demostración (46 productos, 60 días de ventas)
 app.js          Lógica: pantallas, ventas, inventario, calculadora, gráficos, asistente

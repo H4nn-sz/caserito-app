@@ -1,0 +1,3308 @@
+[
+ {
+  "marca": "San Luis",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {},
+  "pack": {
+   "makro": {
+    "unidades": 12,
+    "precio": 12.0,
+    "por_unidad": 1.0,
+    "nombre": "Agua sin Gas SAN LUIS Paquete 12 Botellas 500ml c/u"
+   }
+  },
+  "ean": [],
+  "img": {},
+  "nombres": [
+   "Agua sin Gas SAN LUIS Paquete 12 Botellas 500ml c/u"
+  ],
+  "links": {
+   "makro": "https://www.makro.plazavea.com.pe/pack-agua-sin-gas-san-luis-botella-500ml-x-12/p"
+  },
+  "precio_min": null,
+  "precio_max": null,
+  "por_unidad_en_pack_min": 1.0,
+  "tiendas": [
+   "makro"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 750,
+  "unidad": {
+   "plazavea": 1.7,
+   "wong": 1.7,
+   "metro": 1.7
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 15,
+    "precio": 16.9,
+    "por_unidad": 1.13,
+    "nombre": "Agua sin Gas SAN LUIS Botella 750ml Paquete 15un"
+   },
+   "wong": {
+    "unidades": 15,
+    "precio": 16.9,
+    "por_unidad": 1.13,
+    "nombre": "Pack x15 Agua de Mesa Sin Gas San Luis Botella 750ml"
+   },
+   "metro": {
+    "unidades": 15,
+    "precio": 16.9,
+    "por_unidad": 1.13,
+    "nombre": "Pack x15 Agua de Mesa Sin Gas San Luis Botella 750ml"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 19.2,
+    "por_unidad": 1.28,
+    "nombre": "Agua SAN LUIS sin Gas Paquete 15 Botellas 750ml c/u"
+   }
+  },
+  "ean": [
+   "7750182007269"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303065/20281279.jpg?v=639264188916500000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724514/Agua-de-Mesa-Sin-Gas-San-Luis-Botella-750ml-1-323718529.jpg?v=638621051103830000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544025/969011-01-96090.jpg?v=638621049729000000"
+  },
+  "nombres": [
+   "Agua SAN LUIS sin Gas Paquete 15 Botellas 750ml c/u",
+   "Agua de Mesa Sin Gas San Luis Botella 750ml",
+   "Agua sin Gas SAN LUIS Botella 750ml",
+   "Agua sin Gas SAN LUIS Botella 750ml Paquete 15un",
+   "Agua sin Gas SAN LUIS Botella 750ml Paquete 6un",
+   "Pack x15 Agua de Mesa Sin Gas San Luis Botella 750ml",
+   "Sixpack Agua Sin Gas San Luis Botella 750ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-san-luis-botella-750ml-paquete-6un-20281538/p",
+   "wong": "https://www.wong.pe/pack-x15-agua-de-mesa-sin-gas-san-luis-botella-750ml-969013/p",
+   "metro": "https://www.metro.pe/pack-x15-agua-de-mesa-sin-gas-san-luis-botella-750ml-969013/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-san-luis-sin-gas-paquete-15-botellas-750ml-cu/p"
+  },
+  "precio_min": 1.7,
+  "precio_max": 1.7,
+  "por_unidad_en_pack_min": 1.13,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 1000,
+  "unidad": {
+   "plazavea": 1.9,
+   "metro": 2.3
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 10.5,
+    "por_unidad": 1.75,
+    "nombre": "Agua SAN LUIS sin Gas Botella 1L Six Pack"
+   },
+   "makro": {
+    "unidades": 6,
+    "precio": 12.0,
+    "por_unidad": 2.0,
+    "nombre": "Agua San Luis Sin Gas Paquete 6 Botellas 1L c/u"
+   }
+  },
+  "ean": [
+   "7750182005685"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/29505707/918448.jpg?v=638621568445230000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544026/890786-01-44221.jpg?v=638621049732770000"
+  },
+  "nombres": [
+   "Agua Mineral SAN LUIS sin Gas Botella 1L",
+   "Agua Mineral SAN LUIS sin Gas Paquete 6 Botellas 1L c/u",
+   "Agua SAN LUIS Sport sin Gas Botella 1L Six Pack",
+   "Agua SAN LUIS sin Gas Botella 1L Six Pack",
+   "Agua San Luis Sin Gas Botella 1L",
+   "Agua San Luis Sin Gas Paquete 6 Botellas 1L c/u",
+   "Agua Sin Gas San Luis Botella 1L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-san-luis-sin-gas-sport-botella-1l/p",
+   "metro": "https://www.metro.pe/agua-sin-gas-san-luis-botella-1l-890786/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-san-luis-sin-gas-paquete-6-botellas-1l-cu/p"
+  },
+  "precio_min": 1.9,
+  "precio_max": 2.3,
+  "por_unidad_en_pack_min": 1.75,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 3000,
+  "unidad": {
+   "plazavea": 3.2,
+   "wong": 3.0,
+   "metro": 3.0,
+   "makro": 3.2
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 16.2,
+    "por_unidad": 2.7,
+    "nombre": "Agua sin Gas SAN LUIS Botella 3L Paquete 6un"
+   },
+   "wong": {
+    "unidades": 6,
+    "precio": 17.1,
+    "por_unidad": 2.85,
+    "nombre": "Sixpack Agua de Mesa Sin Gas San Luis Botella 3L"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 17.1,
+    "por_unidad": 2.85,
+    "nombre": "Sixpack Agua de Mesa Sin Gas San Luis Botella 3L"
+   }
+  },
+  "ean": [
+   "7750182008938"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771144/20571520.jpg?v=639295831647900000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/827570/59545002-01-4594.jpg?v=639123898070700000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/642503/59545002-01-23730.jpg?v=639123898019630000",
+   "makro": "https://plazavea.vteximg.com.br/arquivos/ids/36771144/20571520.jpg?v=639295831647900000"
+  },
+  "nombres": [
+   "Agua de Mesa Sin Gas San Luis Botella 3L",
+   "Agua sin Gas SAN LUIS Botella 3L",
+   "Agua sin Gas SAN LUIS Botella 3L Paquete 6un",
+   "Sixpack Agua de Mesa Sin Gas San Luis Botella 3L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-san-luis-botella-3l-20571520/p",
+   "wong": "https://www.wong.pe/sixpack-agua-de-mesa-sin-gas-san-luis-botella-3l-212660/p",
+   "metro": "https://www.metro.pe/sixpack-agua-de-mesa-sin-gas-san-luis-botella-3l-212660/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-sin-gas-san-luis-botella-3l-20571520/p"
+  },
+  "precio_min": 3.0,
+  "precio_max": 3.2,
+  "por_unidad_en_pack_min": 2.7,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sin gas",
+  "envase": "Bidón",
+  "ml": 7000,
+  "unidad": {
+   "plazavea": 5.6,
+   "wong": 6.7,
+   "metro": 7.7,
+   "makro": 6.5
+  },
+  "pack": {},
+  "ean": [
+   "7750182000925"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302698/945088.jpg?v=639264187438400000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724506/320786-01-4784.jpg?v=638621051072230000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544011/320786-01-79312.jpg?v=638621049681200000",
+   "makro": "https://plazavea.vteximg.com.br/arquivos/ids/36302698/945088.jpg?v=639264187438400000"
+  },
+  "nombres": [
+   "Agua de Mesa SAN LUIS Sin Gas Bidón 7L",
+   "Agua de Mesa Sin Gas San Luis Bidón 7L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-san-luis-sin-gas-bidon-7l-945088/p",
+   "wong": "https://www.wong.pe/agua-de-mesa-sin-gas-san-luis-bid-n-7l-320786/p",
+   "metro": "https://www.metro.pe/agua-de-mesa-sin-gas-san-luis-bid-n-7l-320786/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-san-luis-sin-gas-bidon-7l-945088/p"
+  },
+  "precio_min": 5.6,
+  "precio_max": 7.7,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sin gas",
+  "envase": "Caja",
+  "ml": 20000,
+  "unidad": {
+   "plazavea": 23.5,
+   "wong": 25.5,
+   "metro": 25.5,
+   "makro": 22.9
+  },
+  "pack": {},
+  "ean": [
+   "7755064072656"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303679/3936.jpg?v=639264191591800000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724508/37250-01-4835.jpg?v=638621051079370000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544009/37250-01-23766.jpg?v=638621049665300000",
+   "makro": "https://plazavea.vteximg.com.br/arquivos/ids/36303679/3936.jpg?v=639264191591800000"
+  },
+  "nombres": [
+   "Agua de Mesa SAN LUIS Sin Gas Caja 20L",
+   "Agua de Mesa Sin Gas San Luis Caja 20L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-san-luis-sin-gas-caja-20l-3936/p",
+   "wong": "https://www.wong.pe/agua-de-mesa-sin-gas-san-luis-caja-20l-37250/p",
+   "metro": "https://www.metro.pe/agua-de-mesa-sin-gas-san-luis-caja-20l-37250-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-san-luis-sin-gas-caja-20l-3936/p"
+  },
+  "precio_min": 22.9,
+  "precio_max": 25.5,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.9,
+   "wong": 2.0,
+   "metro": 2.0
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 10.2,
+    "por_unidad": 1.7,
+    "nombre": "Agua de Mesa SAN LUIS Con Gas Paquete 6un Botella 625ml"
+   },
+   "wong": {
+    "unidades": 6,
+    "precio": 10.2,
+    "por_unidad": 1.7,
+    "nombre": "Sixpack Agua de Mesa Con Gas San Luis Botella 625ml"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 9.9,
+    "por_unidad": 1.65,
+    "nombre": "Sixpack Agua de Mesa Con Gas San Luis Botella 625ml"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 22.8,
+    "por_unidad": 1.52,
+    "nombre": "Agua Mineral SAN LUIS Con Gas Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7750182001199"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303693/126884.jpg?v=639264191683200000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724505/361501-01-4776.jpg?v=638621051069230000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544012/361501-01-23777.jpg?v=638621049685000000"
+  },
+  "nombres": [
+   "Agua Mineral SAN LUIS Con Gas Paquete 15 Botellas 625ml c/u",
+   "Agua de Mesa Con Gas San Luis Botella 625ml",
+   "Agua de Mesa SAN LUIS Con Gas Paquete 6un Botella 625ml",
+   "Agua de Mesa SAN LUIS Con gas Botella 625ml",
+   "Sixpack Agua de Mesa Con Gas San Luis Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-san-luis-con-gas-paquete-6un-botella-625ml-131527/p",
+   "wong": "https://www.wong.pe/sixpack-agua-de-mesa-con-gas-san-luis-botella-625ml-364256/p",
+   "metro": "https://www.metro.pe/sixpack-agua-de-mesa-con-gas-san-luis-botella-625ml-364256/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-san-luis-con-gas-paquete-15-botellas-625ml-cu/p"
+  },
+  "precio_min": 1.9,
+  "precio_max": 2.0,
+  "por_unidad_en_pack_min": 1.52,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 2500,
+  "unidad": {
+   "plazavea": 3.2,
+   "wong": 3.0,
+   "metro": 3.0
+  },
+  "pack": {
+   "makro": {
+    "unidades": 6,
+    "precio": 19.2,
+    "por_unidad": 3.2,
+    "nombre": "Agua Mineral SAN LUIS Con Gas Paquete 6 Botellas 2.5L c/u"
+   }
+  },
+  "ean": [
+   "7750298000710"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303697/131594.jpg?v=639264191715400000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724498/59545001-01-4595.jpg?v=638621051046470000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544019/59545001-01-23729.jpg?v=638621049707970000"
+  },
+  "nombres": [
+   "Agua Mineral SAN LUIS Con Gas Paquete 6 Botellas 2.5L c/u",
+   "Agua de Mesa Con Gas San Luis Botella 2.5L",
+   "Agua de Mesa SAN LUIS Con Gas Botella 2.5L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-san-luis-con-gas-botella-25l-131594/p",
+   "wong": "https://www.wong.pe/agua-de-mesa-con-gas-san-luis-botella-2-5l-59545001/p",
+   "metro": "https://www.metro.pe/agua-de-mesa-con-gas-san-luis-botella-2-5l-59545001-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-san-luis-con-gas-paquete-6-botellas-2-5l-cu/p"
+  },
+  "precio_min": 3.0,
+  "precio_max": 3.2,
+  "por_unidad_en_pack_min": 3.2,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sabor Arándano",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 2.0
+  },
+  "pack": {
+   "wong": {
+    "unidades": 6,
+    "precio": 10.98,
+    "por_unidad": 1.83,
+    "nombre": "Sixpack Agua Gasificada San Luis Sabor Arándano Botella 625ml"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 10.98,
+    "por_unidad": 1.83,
+    "nombre": "Sixpack Agua Gasificada San Luis Sabor Arándano Botella 625ml"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 26.1,
+    "por_unidad": 1.74,
+    "nombre": "Agua sin Gas SAN LUIS Sabor a Arándano Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7750182008761"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303568/20565813.jpg?v=639264191050700000"
+  },
+  "nombres": [
+   "Agua sin Gas SAN LUIS Sabor a Arándano Botella 625ml",
+   "Agua sin Gas SAN LUIS Sabor a Arándano Paquete 15 Botellas 625ml c/u",
+   "Sixpack Agua Gasificada San Luis Sabor Arándano Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-san-luis-sabor-a-arandano-botella-625ml-20565813/p",
+   "wong": "https://www.wong.pe/sixpack-agua-gasificada-san-luis-sabor-ar-ndano-botella-625ml-1058722/p",
+   "metro": "https://www.metro.pe/sixpack-agua-gasificada-san-luis-sabor-ar-ndano-botella-625ml-1058722/p",
+   "makro": "https://www.makro.plazavea.com.pe/pack-agua-sin-gas-san-luis-sabor-a-arandano-botella-625ml-x-15un/p"
+  },
+  "precio_min": 2.0,
+  "precio_max": 2.0,
+  "por_unidad_en_pack_min": 1.74,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sabor Lima",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "wong": 2.2,
+   "metro": 2.2
+  },
+  "pack": {},
+  "ean": [
+   "7750182009607"
+  ],
+  "img": {
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/867492/Agua-con-Gas-San-Luis-Sabor-Lima-Botella-625ml-1-351736085.jpg?v=639318190045430000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/680126/Agua-con-Gas-San-Luis-Sabor-Lima-Botella-625ml-1-379912.jpg?v=639318190035200000"
+  },
+  "nombres": [
+   "Agua con Gas San Luis Sabor Lima Botella 625ml"
+  ],
+  "links": {
+   "wong": "https://www.wong.pe/agua-con-gas-san-luis-sabor-lima-botella-625ml-1081843/p",
+   "metro": "https://www.metro.pe/agua-con-gas-san-luis-sabor-lima-botella-625ml-1081843/p"
+  },
+  "precio_min": 2.2,
+  "precio_max": 2.2,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sabor Limón",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 2.0,
+   "wong": 2.2,
+   "metro": 2.2
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 10.6,
+    "por_unidad": 1.77,
+    "nombre": "Agua sin Gas SAN LUIS Limón Botella 625ml Paquete 6un"
+   },
+   "wong": {
+    "unidades": 6,
+    "precio": 9.9,
+    "por_unidad": 1.65,
+    "nombre": "Sixpack Bebida San Luis Sabor Limón Botella 625ml"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 10.98,
+    "por_unidad": 1.83,
+    "nombre": "Sixpack Bebida San Luis Sabor Limón Botella 625ml"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 26.1,
+    "por_unidad": 1.74,
+    "nombre": "Agua sin Gas SAN LUIS Sabor Limón Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7750182006958"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303091/20325720.jpg?v=639264189009500000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724517/Agua-Sin-Gas-Sabor-Lim-n-San-Luis-Botella-625ml-1-351639052.jpg?v=638621051113200000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544027/981121-01-158964.jpg?v=638621049736370000"
+  },
+  "nombres": [
+   "Agua sin Gas SAN LUIS Limón Botella 625ml Paquete 6un",
+   "Agua sin Gas SAN LUIS Sabor Limón Botella 625ml",
+   "Agua sin Gas SAN LUIS Sabor Limón Paquete 15 Botellas 625ml c/u",
+   "Bebida de Agua San Luis Sabor Limón Botella 625ml",
+   "Sixpack Bebida San Luis Sabor Limón Botella 625ml",
+   "Sixpack Bebida de Agua San Luis Sabor Limón Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-san-luis-sabor-limon-botella-625ml-20325720/p",
+   "wong": "https://www.wong.pe/sixpack-bebida-san-luis-sabor-limon-botella-625ml-1014622001/p",
+   "metro": "https://www.metro.pe/sixpack-bebida-san-luis-sabor-limon-botella-625ml-1014622001/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-sin-gas-san-luis-sabor-limon-paquete-15-botellas-625ml-cu/p"
+  },
+  "precio_min": 2.0,
+  "precio_max": 2.2,
+  "por_unidad_en_pack_min": 1.65,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sabor Limón",
+  "envase": "Botella",
+  "ml": 1500,
+  "unidad": {
+   "plazavea": 4.0,
+   "wong": 4.0
+  },
+  "pack": {},
+  "ean": [
+   "7750182007962"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302999/20392650.jpg?v=639264188686770000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/757879/Bebida-de-Agua-San-Luis-Sabor-Lim-n-Botella-1-5L-1-351662060.jpg?v=638768362926470000"
+  },
+  "nombres": [
+   "Agua sin Gas SAN LUIS Limón Botella 1.5L",
+   "Bebida de Agua San Luis Sabor Limón Botella 1.5L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-san-luis-limon-botella-15l-20392650/p",
+   "wong": "https://www.wong.pe/bebida-de-agua-san-luis-sabor-lim-n-botella-1-5l-1004434001/p"
+  },
+  "precio_min": 4.0,
+  "precio_max": 4.0,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sabor Manzana",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 2.0,
+   "wong": 2.2,
+   "metro": 2.2
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 9.9,
+    "por_unidad": 1.65,
+    "nombre": "Agua con Gas SAN LUIS Sabor a Manzana Botella 625ml Paquete 6un"
+   },
+   "wong": {
+    "unidades": 6,
+    "precio": 9.9,
+    "por_unidad": 1.65,
+    "nombre": "Sixpack Bebida Gasificada San Luis Sabor Manzana Botella 625ml"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 10.5,
+    "por_unidad": 1.75,
+    "nombre": "Sixpack Bebida Gasificada San Luis Sabor Manzana Botella 625ml"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 26.1,
+    "por_unidad": 1.74,
+    "nombre": "Agua con Gas SAN LUIS Sabor a Manzana Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7750182007757"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303129/20376680.jpg?v=639264189159870000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724519/Bebida-con-Gas-San-Luis-Manzana-Botella-625ml-1-351656256.jpg?v=638621051120900000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544030/998023001-1-239377.jpg?v=638621049746400000"
+  },
+  "nombres": [
+   "Agua con Gas SAN LUIS Sabor a Manzana Botella 625ml",
+   "Agua con Gas SAN LUIS Sabor a Manzana Botella 625ml Paquete 6un",
+   "Agua con Gas SAN LUIS Sabor a Manzana Paquete 15 Botellas 625ml c/u",
+   "Bebida Con Gas San Luis Manzana Botella 625ml",
+   "Sixpack Bebida Gasificada San Luis Sabor Manzana Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-san-luis-sabor-a-manzana-botella-625ml-paquete-6un-20426986/p",
+   "wong": "https://www.wong.pe/sixpack-bebida-gasificada-san-luis-sabor-manzana-botella-625ml-1014622002/p",
+   "metro": "https://www.metro.pe/sixpack-bebida-gasificada-san-luis-sabor-manzana-botella-625ml-1014622002/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-con-gas-san-luis-sabor-a-manzana-paquete-15-botellas-625ml-cu/p"
+  },
+  "precio_min": 2.0,
+  "precio_max": 2.2,
+  "por_unidad_en_pack_min": 1.65,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sabor Manzana",
+  "envase": "Botella",
+  "ml": 1500,
+  "unidad": {
+   "plazavea": 4.0,
+   "wong": 4.0,
+   "metro": 4.0
+  },
+  "pack": {
+   "makro": {
+    "unidades": 6,
+    "precio": 23.46,
+    "por_unidad": 3.91,
+    "nombre": "Agua con Gas SAN LUIS Sabor a Manzana Paquete 6 Botellas 1.5L c/u"
+   }
+  },
+  "ean": [
+   "7750182008730"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303196/20505658.jpg?v=639264189482000000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/774865/Bebida-con-Gas-San-Luis-Sabor-Manzana-Botella-1-5L-1-351699143.jpg?v=638856921689270000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/592403/Bebida-con-Gas-San-Luis-Sabor-Manzana-Botella-1-5L-1-295821.jpg?v=638856921698770000"
+  },
+  "nombres": [
+   "Agua con Gas SAN LUIS Sabor a Manzana Botella 1.5L",
+   "Agua con Gas SAN LUIS Sabor a Manzana Paquete 6 Botellas 1.5L c/u",
+   "Bebida con Gas San Luis Sabor Manzana Botella 1.5L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-san-luis-sabor-a-manzana-botella-15l-20505658/p",
+   "wong": "https://www.wong.pe/bebida-con-gas-san-luis-sabor-manzana-botella-1-5l-1041790001/p",
+   "metro": "https://www.metro.pe/bebida-con-gas-san-luis-sabor-manzana-botella-1-5l-1041790001/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-con-gas-san-luis-sabor-a-manzana-paquete-6-botellas-1-5l-c-u/p"
+  },
+  "precio_min": 4.0,
+  "precio_max": 4.0,
+  "por_unidad_en_pack_min": 3.91,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Luis",
+  "tipo": "Sabor Maracuyá",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 2.0,
+   "wong": 2.2,
+   "metro": 2.2
+  },
+  "pack": {
+   "wong": {
+    "unidades": 6,
+    "precio": 10.98,
+    "por_unidad": 1.83,
+    "nombre": "Sixpack Bebida con Gas San Luis Maracuyá Botella 625ml"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 10.98,
+    "por_unidad": 1.83,
+    "nombre": "Sixpack Bebida con Gas San Luis Maracuyá Botella 625ml"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 26.1,
+    "por_unidad": 1.74,
+    "nombre": "Agua con Gas SAN LUIS Sabor a Maracuyá Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7750182007764"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303130/20376687.jpg?v=639264189166570000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724520/Bebida-con-Gas-San-Luis-Maracuy-Botella-625ml-1-351656257.jpg?v=638621051124670000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544031/998023002-1-239378.jpg?v=638621049751630000"
+  },
+  "nombres": [
+   "Agua con Gas SAN LUIS Sabor a Maracuyá Botella 625ml",
+   "Agua con Gas SAN LUIS Sabor a Maracuyá Paquete 15 Botellas 625ml c/u",
+   "Bebida Con Gas San Luis Maracuyá Botella 625ml",
+   "Sixpack Bebida con Gas San Luis Maracuyá Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-san-luis-sabor-a-maracuya-botella-625ml-20376687/p",
+   "wong": "https://www.wong.pe/sixpack-bebida-con-gas-san-luis-maracuy-botella-625ml-1013085/p",
+   "metro": "https://www.metro.pe/sixpack-bebida-con-gas-san-luis-maracuy-botella-625ml-1013085/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-con-gas-san-luis-sabor-a-maracuya-paquete-15-botellas-625ml-cu/p"
+  },
+  "precio_min": 2.0,
+  "precio_max": 2.2,
+  "por_unidad_en_pack_min": 1.74,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 350,
+  "unidad": {},
+  "pack": {
+   "plazavea": {
+    "unidades": 24,
+    "precio": 15.9,
+    "por_unidad": 0.66,
+    "nombre": "Agua sin Gas CIELO Botella 350ml Paquete 24un"
+   },
+   "wong": {
+    "unidades": 24,
+    "precio": 15.9,
+    "por_unidad": 0.66,
+    "nombre": "Pack x24 Botellas Agua Cielo 350ml"
+   },
+   "metro": {
+    "unidades": 24,
+    "precio": 15.7,
+    "por_unidad": 0.65,
+    "nombre": "Pack x24 Botellas Agua Cielo 350ml"
+   },
+   "makro": {
+    "unidades": 24,
+    "precio": 12.5,
+    "por_unidad": 0.52,
+    "nombre": "Agua sin Gas CIELO Botella 350ml Paquete 24un"
+   }
+  },
+  "ean": [],
+  "img": {},
+  "nombres": [
+   "Agua sin Gas CIELO Botella 350ml Paquete 24un",
+   "Pack x24 Botellas Agua Cielo 350ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-cielo-botella-350ml-paquete-24un-20279648/p",
+   "wong": "https://www.wong.pe/pack-x24-botellas-agua-cielo-350ml-952096-2/p",
+   "metro": "https://www.metro.pe/pack-x24-botellas-agua-cielo-350ml-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-sin-gas-cielo-botella-350ml-paquete-24un-20279648/p"
+  },
+  "precio_min": null,
+  "precio_max": null,
+  "por_unidad_en_pack_min": 0.52,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.3,
+   "wong": 1.3,
+   "metro": 1.3
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 6.9,
+    "por_unidad": 1.15,
+    "nombre": "Agua sin Gas CIELO Botella 625ml Paquete 6un"
+   },
+   "wong": {
+    "unidades": 6,
+    "precio": 6.9,
+    "por_unidad": 1.15,
+    "nombre": "Agua Sin Gas Cielo Pack 6 Unidades de 625 ml c/u"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 6.9,
+    "por_unidad": 1.15,
+    "nombre": "Agua Sin Gas Cielo Pack 6 Unidades de 625 ml c/u"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 11.25,
+    "por_unidad": 0.75,
+    "nombre": "Agua de Mesa CIELO Sin gas Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7750670244954"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303582/1005652001.jpg?v=639264191104000000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724665/113736002-01-4590.jpg?v=638621159557400000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544464/113736002-01-37674.jpg?v=638621165004970000"
+  },
+  "nombres": [
+   "Agua Sin Gas Cielo Botella 625ml",
+   "Agua Sin Gas Cielo Pack 6 Unidades de 625 ml c/u",
+   "Agua de Mesa CIELO Sin gas Botella 625ml",
+   "Agua de Mesa CIELO Sin gas Paquete 15 Botellas 625ml c/u",
+   "Agua sin Gas CIELO Botella 625ml Paquete 6un"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-cielo-sin-gas-botella-625ml-1005652001/p",
+   "wong": "https://www.wong.pe/agua-sin-gas-cielo-pack-6-unidades-de-625-ml-c-u-206388/p",
+   "metro": "https://www.metro.pe/agua-sin-gas-cielo-botella-625-ml-113736002/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-cielo-sin-gas-paquete-15-botellas-625ml-cu/p"
+  },
+  "precio_min": 1.3,
+  "precio_max": 1.3,
+  "por_unidad_en_pack_min": 0.75,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 1000,
+  "unidad": {
+   "plazavea": 2.4,
+   "wong": 2.5,
+   "metro": 2.5
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 14.5,
+    "por_unidad": 2.42,
+    "nombre": "Agua sin Gas CIELO Sport Botella 1L Paquete 6un"
+   },
+   "wong": {
+    "unidades": 6,
+    "precio": 14.5,
+    "por_unidad": 2.42,
+    "nombre": "Sixpack Agua de Mesa Sin Gas Cielo Botella 1L"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 14.5,
+    "por_unidad": 2.42,
+    "nombre": "Sixpack Agua de Mesa Sin Gas Cielo Botella 1L"
+   },
+   "makro": {
+    "unidades": 6,
+    "precio": 10.02,
+    "por_unidad": 1.67,
+    "nombre": "Agua sin Gas CIELO Sport Paquete 6 Botellas 1L c/u"
+   }
+  },
+  "ean": [
+   "7750670009041"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36770997/20032267.jpg?v=639295831122100000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724669/373642-01-4765.jpg?v=638621159575630000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544458/373642-01-38559.jpg?v=638621164982000000"
+  },
+  "nombres": [
+   "Agua Sin Gas Cielo Botella 1L",
+   "Agua sin Gas CIELO Sport Botella 1L",
+   "Agua sin Gas CIELO Sport Botella 1L Paquete 6un",
+   "Agua sin Gas CIELO Sport Paquete 6 Botellas 1L c/u",
+   "Sixpack Agua de Mesa Sin Gas Cielo Botella 1L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-cielo-sport-botella-1l-20032267/p",
+   "wong": "https://www.wong.pe/agua-sin-gas-cielo-botella-1l-373642/p",
+   "metro": "https://www.metro.pe/sixpack-agua-de-mesa-sin-gas-cielo-botella-1l-1063066/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-sin-gas-cielo-tapa-sport-paquete-6-botellas-1l-cu/p"
+  },
+  "precio_min": 2.4,
+  "precio_max": 2.5,
+  "por_unidad_en_pack_min": 1.67,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 2500,
+  "unidad": {
+   "plazavea": 2.9,
+   "metro": 2.9
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 15.4,
+    "por_unidad": 2.57,
+    "nombre": "Agua sin Gas CIELO Botella 2.5L Paquete 6un"
+   },
+   "wong": {
+    "unidades": 6,
+    "precio": 16.2,
+    "por_unidad": 2.7,
+    "nombre": "Sixpack Agua Sin Gas Cielo 2.5L"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 16.2,
+    "por_unidad": 2.7,
+    "nombre": "Sixpack Agua Sin Gas Cielo 2.5L"
+   },
+   "makro": {
+    "unidades": 6,
+    "precio": 16.8,
+    "por_unidad": 2.8,
+    "nombre": "Agua sin Gas CIELO Paquete 6 Botellas 2.5L c/u"
+   }
+  },
+  "ean": [
+   "7750670313537"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303612/1046239002.jpg?v=639264191279200000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544465/113738002-01-37671.jpg?v=638621165007600000"
+  },
+  "nombres": [
+   "Agua Natural Sin Gas Cielo Botella 2.5L",
+   "Agua de Mesa CIELO Sin Gas Botella 2.5L",
+   "Agua sin Gas CIELO Botella 2.5L Paquete 6un",
+   "Agua sin Gas CIELO Paquete 6 Botellas 2.5L c/u",
+   "Sixpack Agua Sin Gas Cielo 2.5L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-cielo-sin-gas-botella-25l-1046239002/p",
+   "wong": "https://www.wong.pe/sixpack-agua-sin-gas-cielo-25l-336152/p",
+   "metro": "https://www.metro.pe/agua-natural-sin-gas-cielo-botella-2-5l-113738002/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-sin-gas-cielo-paquete-6-botellas-2-5l-cu/p"
+  },
+  "precio_min": 2.9,
+  "precio_max": 2.9,
+  "por_unidad_en_pack_min": 2.57,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sin gas",
+  "envase": "Bidón",
+  "ml": 7000,
+  "unidad": {
+   "plazavea": 6.4,
+   "wong": 7.7,
+   "metro": 7.7,
+   "makro": 6.4
+  },
+  "pack": {},
+  "ean": [
+   "7750670000734",
+   "7751731001042"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36726820/118275.jpg?v=639293245750200000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724676/286135-01-8023.jpg?v=638621159612330000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544456/286135-01-39001.jpg?v=638621164975100000",
+   "makro": "https://plazavea.vteximg.com.br/arquivos/ids/36726820/118275.jpg?v=639293245750200000"
+  },
+  "nombres": [
+   "Agua Sin Gas Cielo Bidón 7 L",
+   "Agua de Mesa CIELO sin Gas Bidón 7L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-cielo-sin-gas-bidon-7l-118275/p",
+   "wong": "https://www.wong.pe/agua-sin-gas-cielo-bidon-7-l-286135/p",
+   "metro": "https://www.metro.pe/agua-sin-gas-cielo-bidon-7-l-286135/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-cielo-sin-gas-bidon-7l-118275/p"
+  },
+  "precio_min": 6.4,
+  "precio_max": 7.7,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sin gas",
+  "envase": "Caja",
+  "ml": 20000,
+  "unidad": {
+   "plazavea": 25.0,
+   "wong": 25.0,
+   "metro": 25.0,
+   "makro": 21.0
+  },
+  "pack": {},
+  "ean": [
+   "7750670009454"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36726821/20039976.jpg?v=639293245753670000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724674/419103-01-8869.jpg?v=638621159604030000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544461/419103-01-37208.jpg?v=638621164994970000",
+   "makro": "https://plazavea.vteximg.com.br/arquivos/ids/36726821/20039976.jpg?v=639293245753670000"
+  },
+  "nombres": [
+   "Agua Sin Gas Cielo Caja 20 L",
+   "Agua de Mesa CIELO sin Gas Caja 20L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-cielo-sin-gas-caja-20l-20039976/p",
+   "wong": "https://www.wong.pe/agua-sin-gas-cielo-caja-20-l-419103/p",
+   "metro": "https://www.metro.pe/agua-sin-gas-cielo-caja-20-l-419103/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-cielo-sin-gas-caja-20l-20039976/p"
+  },
+  "precio_min": 21.0,
+  "precio_max": 25.0,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Alcalina",
+  "envase": "Botella",
+  "ml": 350,
+  "unidad": {},
+  "pack": {
+   "plazavea": {
+    "unidades": 15,
+    "precio": 15.5,
+    "por_unidad": 1.03,
+    "nombre": "Agua Alcalina sin Gas CIELO Botella 350ml Paquete 15un"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 15.0,
+    "por_unidad": 1.0,
+    "nombre": "Agua Alcalina sin Gas CIELO Botella 350ml Paquete 15un"
+   }
+  },
+  "ean": [],
+  "img": {},
+  "nombres": [
+   "Agua Alcalina sin Gas CIELO Botella 350ml Paquete 15un"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-alcalina-sin-gas-cielo-botella-350ml-paquete-15un-20326649/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-alcalina-sin-gas-cielo-botella-350ml-paquete-15un-20326649/p"
+  },
+  "precio_min": null,
+  "precio_max": null,
+  "por_unidad_en_pack_min": 1.0,
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Alcalina",
+  "envase": "Botella",
+  "ml": 650,
+  "unidad": {
+   "plazavea": 1.3,
+   "wong": 1.5,
+   "metro": 1.9,
+   "makro": 1.3
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 10.2,
+    "por_unidad": 1.7,
+    "nombre": "Agua sin Gas CIELO Alcalina Botella 650ml Paquete 6un"
+   },
+   "wong": {
+    "unidades": 6,
+    "precio": 9.9,
+    "por_unidad": 1.65,
+    "nombre": "Pack x6 Agua Alcalina Cielo Botella 650ml"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 9.9,
+    "por_unidad": 1.65,
+    "nombre": "Pack x6 Agua Alcalina Cielo Botella 650ml"
+   }
+  },
+  "ean": [
+   "7750670015325"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302923/20197002.jpg?v=639264188351200000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/724700/Agua-Cielo-Alcalina-Botella-650ml-1-135173591.jpg?v=638621159707300000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/544480/786716-01-51667.jpg?v=638621166862170000",
+   "makro": "https://plazavea.vteximg.com.br/arquivos/ids/36302923/20197002.jpg?v=639264188351200000"
+  },
+  "nombres": [
+   "Agua Cielo Alcalina Botella 650ml",
+   "Agua sin Gas CIELO Alcalina Botella 650ml",
+   "Agua sin Gas CIELO Alcalina Botella 650ml Paquete 6un",
+   "Pack x6 Agua Alcalina Cielo Botella 650ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-cielo-alcalina-botella-650ml-20197002/p",
+   "wong": "https://www.wong.pe/pack-x6-agua-alcalina-cielo-botella-650ml-786870-2-2/p",
+   "metro": "https://www.metro.pe/agua-cielo-alcalina-botella-650-ml-786716/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-sin-gas-cielo-alcalina-botella-650ml-20197002/p"
+  },
+  "precio_min": 1.3,
+  "precio_max": 1.9,
+  "por_unidad_en_pack_min": 1.65,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.3,
+   "wong": 1.3
+  },
+  "pack": {
+   "makro": {
+    "unidades": 15,
+    "precio": 12.0,
+    "por_unidad": 0.8,
+    "nombre": "Agua de Mesa CIELO con Gas Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7750670336901",
+   "7751731156247"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303589/1005652002.jpg?v=639264191153830000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/157779/Agua-Con-Gas-Cielo-Botella-625-ml-113736001.jpg?v=636088742502700000"
+  },
+  "nombres": [
+   "Agua Con Gas Cielo Botella 625 ml",
+   "Agua de Mesa CIELO con Gas Paquete 15 Botellas 625ml c/u",
+   "Agua de mesa CIELO Con gas Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-cielo-con-gas-botella-625ml-1005652002/p",
+   "wong": "https://www.wong.pe/agua-con-gas-cielo-botella-625-ml-113736001/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-cielo-con-gas-paquete-15-botellas-625ml-cu/p"
+  },
+  "precio_min": 1.3,
+  "precio_max": 1.3,
+  "por_unidad_en_pack_min": 0.8,
+  "tiendas": [
+   "makro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sabor Limón",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 1.7,
+   "wong": 1.9,
+   "metro": 1.9
+  },
+  "pack": {
+   "makro": {
+    "unidades": 12,
+    "precio": 22.8,
+    "por_unidad": 1.9,
+    "nombre": "Agua con Gas CIELO Sabor a Limón Paquete 12 Botellas 600ml c/u"
+   }
+  },
+  "ean": [
+   "7750670020909"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303171/20505655.jpg?v=639264189387370000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/776686/BEB-CIELO-C-G-600ML-LIMON-1-351700902.jpg?v=638870421627370000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/594137/BEB-CIELO-C-G-600ML-LIMON-1-297555.jpg?v=638870421640200000"
+  },
+  "nombres": [
+   "Agua Gasificada con Antioxidantes Cielo Sabor Limón Botella 600ml",
+   "Agua con Gas CIELO Sabor a Limón Botella 600ml",
+   "Agua con Gas CIELO Sabor a Limón Paquete 12 Botellas 600ml c/u"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-cielo-sabor-a-limon-botella-600ml-20505655/p",
+   "wong": "https://www.wong.pe/agua-gasificada-con-antioxidantes-cielo-sabor-lim-n-botella-600ml-1043408001/p",
+   "metro": "https://www.metro.pe/agua-gasificada-con-antioxidantes-cielo-sabor-lim-n-botella-600ml-1043408001/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-con-gas-cielo-limon-paquete-12-botellas-600ml-c-u/p"
+  },
+  "precio_min": 1.7,
+  "precio_max": 1.9,
+  "por_unidad_en_pack_min": 1.9,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sabor Limón",
+  "envase": "Botella",
+  "ml": 1720,
+  "unidad": {
+   "plazavea": 3.9,
+   "wong": 4.5,
+   "metro": 4.5
+  },
+  "pack": {
+   "makro": {
+    "unidades": 6,
+    "precio": 21.0,
+    "por_unidad": 3.5,
+    "nombre": "Agua con Gas CIELO Sabor a a Limón Paquete 6 Botellas 1.72L c/u"
+   }
+  },
+  "ean": [
+   "7750670021043"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303565/20565395.jpg?v=639264191042270000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/791780/Agua-Gasificada-con-Antioxidantes-Cielo-Lim-n-Botella-1-72L-1-351706366.jpg?v=638944293891330000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/608327/Agua-Gasificada-con-Antioxidantes-Cielo-Lim-n-Botella-1-72L-1-302838.jpg?v=638944293887270000"
+  },
+  "nombres": [
+   "Agua Gasificada con Antioxidantes Cielo Limón Botella 1.72L",
+   "Agua con Gas CIELO Sabor a a Limón Botella 1.72L",
+   "Agua con Gas CIELO Sabor a a Limón Paquete 6 Botellas 1.72L c/u"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-cielo-sabor-a-a-limon-botella-172l-20565395/p",
+   "wong": "https://www.wong.pe/agua-gasificada-con-antioxidantes-cielo-lim-n-botella-1-72l-1049319002/p",
+   "metro": "https://www.metro.pe/agua-gasificada-con-antioxidantes-cielo-lim-n-botella-1-72l-1049319002/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-con-gas-cielo-sabor-a-limon-paquete-6-botellas-1-72l-c-u/p"
+  },
+  "precio_min": 3.9,
+  "precio_max": 4.5,
+  "por_unidad_en_pack_min": 3.5,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sabor Manzana",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 1.7,
+   "wong": 1.9,
+   "metro": 1.9
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 9.9,
+    "por_unidad": 1.65,
+    "nombre": "Agua con Gas CIELO Sabor a Manzana Botella 600ml Paquete 6un"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 9.9,
+    "por_unidad": 1.65,
+    "nombre": "Sixpack Agua Gasificada con Antioxidantes Cielo Manzana Botella 600ml"
+   },
+   "makro": {
+    "unidades": 12,
+    "precio": 22.8,
+    "por_unidad": 1.9,
+    "nombre": "Agua con Gas CIELO Sabor a Manzana Paquete 12 Botellas 600ml c/u"
+   }
+  },
+  "ean": [
+   "7750670020893"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303213/20505660.jpg?v=639264189536030000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/776687/BEB-CIELO-C-G-600ML-MANZANA-1-351700903.jpg?v=638870421643930000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/594138/BEB-CIELO-C-G-600ML-MANZANA-1-297556.jpg?v=638870421660700000"
+  },
+  "nombres": [
+   "Agua Gasificada con Antioxidantes Cielo Sabor Manzana Botella 600ml",
+   "Agua con Gas CIELO Sabor a Manzana Botella 600ml",
+   "Agua con Gas CIELO Sabor a Manzana Botella 600ml Paquete 6un",
+   "Agua con Gas CIELO Sabor a Manzana Paquete 12 Botellas 600ml c/u",
+   "Sixpack Agua Gasificada con Antioxidantes Cielo Manzana Botella 600ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-cielo-sabor-a-manzana-botella-600ml-paquete-6un-20565388/p",
+   "wong": "https://www.wong.pe/agua-gasificada-con-antioxidantes-cielo-sabor-manzana-botella-600ml-1043408002/p",
+   "metro": "https://www.metro.pe/agua-gasificada-con-antioxidantes-cielo-sabor-manzana-botella-600ml-1043408002/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-con-gas-cielo-manzana-paquete-12-botellas-600ml-c-u/p"
+  },
+  "precio_min": 1.7,
+  "precio_max": 1.9,
+  "por_unidad_en_pack_min": 1.65,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sabor Manzana",
+  "envase": "Botella",
+  "ml": 1720,
+  "unidad": {
+   "plazavea": 3.9,
+   "wong": 4.5,
+   "metro": 4.5
+  },
+  "pack": {},
+  "ean": [
+   "7750670021029"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303570/20565397.jpg?v=639264191061430000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/791779/Agua-Gasificada-con-Antioxidantes-Cielo-Manzana-Botella-1-72L-1-351706364.jpg?v=638944293887600000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/608326/Agua-Gasificada-con-Antioxidantes-Cielo-Manzana-Botella-1-72L-1-302836.jpg?v=638944293882500000"
+  },
+  "nombres": [
+   "Agua Gasificada con Antioxidantes Cielo Manzana Botella 1.72L",
+   "Agua con Gas CIELO Sabor a a Manzana Botella 1.72L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-cielo-sabor-a-a-manzana-botella-172l-20565397/p",
+   "wong": "https://www.wong.pe/agua-gasificada-con-antioxidantes-cielo-manzana-botella-1-72l-1049319001/p",
+   "metro": "https://www.metro.pe/agua-gasificada-con-antioxidantes-cielo-manzana-botella-1-72l-1049319001/p"
+  },
+  "precio_min": 3.9,
+  "precio_max": 4.5,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sabor Maracuyá",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 1.7,
+   "wong": 1.9,
+   "metro": 1.9
+  },
+  "pack": {
+   "metro": {
+    "unidades": 6,
+    "precio": 9.9,
+    "por_unidad": 1.65,
+    "nombre": "Sixpack Agua Gasificada con Antioxidantes Cielo Maracuyá Botella 600ml"
+   },
+   "makro": {
+    "unidades": 12,
+    "precio": 22.8,
+    "por_unidad": 1.9,
+    "nombre": "Agua con Gas CIELO Sabor a Maracuyá Paquete 12 Botellas 600ml c/u"
+   }
+  },
+  "ean": [
+   "7750670020916"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303197/20505659.jpg?v=639264189489770000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/776688/BEB-CIELO-C-G-600ML-MARACUYA-1-351700904.jpg?v=638870421649230000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/594139/BEB-CIELO-C-G-600ML-MARACUYA-1-297557.jpg?v=638870421665070000"
+  },
+  "nombres": [
+   "Agua Gasificada con Antioxidantes Cielo Sabor Maracuyá Botella 600ml",
+   "Agua con Gas CIELO Sabor a Maracuyá Botella 600ml",
+   "Agua con Gas CIELO Sabor a Maracuyá Paquete 12 Botellas 600ml c/u",
+   "Sixpack Agua Gasificada con Antioxidantes Cielo Maracuyá Botella 600ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-cielo-sabor-a-maracuya-botella-600ml-20505659/p",
+   "wong": "https://www.wong.pe/agua-gasificada-con-antioxidantes-cielo-sabor-maracuy-botella-600ml-1043408003/p",
+   "metro": "https://www.metro.pe/agua-gasificada-con-antioxidantes-cielo-sabor-maracuy-botella-600ml-1043408003/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-con-gas-cielo-maracuya-paquete-12-botellas-600ml-c-u/p"
+  },
+  "precio_min": 1.7,
+  "precio_max": 1.9,
+  "por_unidad_en_pack_min": 1.65,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Cielo",
+  "tipo": "Sabor Naranja",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 1.7,
+   "wong": 1.9,
+   "metro": 1.9
+  },
+  "pack": {
+   "makro": {
+    "unidades": 12,
+    "precio": 18.0,
+    "por_unidad": 1.5,
+    "nombre": "Agua con Gas CIELO Gasificada Sabor a Naranja Paquete 12 Botellas 600ml c/u"
+   }
+  },
+  "ean": [
+   "7750670020985"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303444/20571239.jpg?v=639264190616300000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/827475/Bebida-Gasificada-Cielo-Sabor-Naranja-Botella-600ml-1-351722216.jpg?v=639123141701170000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/642427/Bebida-Gasificada-Cielo-Sabor-Naranja-Botella-600ml-1-366535.jpg?v=639123141731270000"
+  },
+  "nombres": [
+   "Agua con Gas CIELO Gasificada Sabor a Naranja Botella 600ml",
+   "Agua con Gas CIELO Gasificada Sabor a Naranja Paquete 12 Botellas 600ml c/u",
+   "Bebida Gasificada Cielo Sabor Naranja Botella 600ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-cielo-gasificada-sabor-a-naranja-botella-600ml-20571239/p",
+   "wong": "https://www.wong.pe/bebida-gasificada-cielo-sabor-naranja-botella-600ml-1043408004/p",
+   "metro": "https://www.metro.pe/bebida-gasificada-cielo-sabor-naranja-botella-600ml-1043408004/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-con-gas-cielo-gasificada-sabor-a-naranja-paquete-12-botellas-600ml-c-u/p"
+  },
+  "precio_min": 1.7,
+  "precio_max": 1.9,
+  "por_unidad_en_pack_min": 1.5,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Mateo",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 350,
+  "unidad": {},
+  "pack": {
+   "plazavea": {
+    "unidades": 15,
+    "precio": 17.9,
+    "por_unidad": 1.19,
+    "nombre": "Agua sin Gas SAN MATEO Botellas 350ml Paquete 15un"
+   }
+  },
+  "ean": [],
+  "img": {},
+  "nombres": [
+   "Agua sin Gas SAN MATEO Botellas 350ml Paquete 15un"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-san-mateo-botellas-350ml-paquete-15un-20715934/p"
+  },
+  "precio_min": null,
+  "precio_max": null,
+  "por_unidad_en_pack_min": 1.19,
+  "tiendas": [
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "San Mateo",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 2.0,
+   "wong": 2.1,
+   "metro": 2.0
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 10.5,
+    "por_unidad": 1.75,
+    "nombre": "Agua Mineral SAN MATEO sin Gas Botella 600ml Paquete 6un"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 10.9,
+    "por_unidad": 1.82,
+    "nombre": "Agua Sin Gas Mineral San Mateo Pack 6 Unidades de 600 ml c/u"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 22.05,
+    "por_unidad": 1.47,
+    "nombre": "Agua Mineral SAN MATEO sin Gas Paquete 15 Botellas 600ml c/u"
+   }
+  },
+  "ean": [
+   "7757754299824",
+   "77530967",
+   "77543165"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302680/830010.jpg?v=639264187361600000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/353245/49359002-1.jpg?v=637219053545400000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/237690/49359002-1.jpg?v=638173813649400000"
+  },
+  "nombres": [
+   "Agua Mineral SAN MATEO Sin Gas Botella 600ml",
+   "Agua Mineral SAN MATEO sin Gas Botella 600ml Paquete 6un",
+   "Agua Mineral SAN MATEO sin Gas Paquete 15 Botellas 600ml c/u",
+   "Agua Sin Gas Mineral San Mateo Botella 600ml",
+   "Agua Sin Gas Mineral San Mateo Pack 6 Unidades de 600 ml c/u"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-san-mateo-sin-gas-botella-600ml-paquete-6un-31592/p",
+   "wong": "https://www.wong.pe/agua-sin-gas-mineral-san-mateo-botella-600ml-49359002/p",
+   "metro": "https://www.metro.pe/agua-sin-gas-mineral-san-mateo-pack-6-unidades-de-600-ml-c-u-195095002-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-san-mateo-sin-gas-paquete-15-botellas-600ml-cu/p"
+  },
+  "precio_min": 2.0,
+  "precio_max": 2.1,
+  "por_unidad_en_pack_min": 1.47,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Mateo",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 2500,
+  "unidad": {
+   "plazavea": 3.5,
+   "wong": 3.7,
+   "metro": 3.7
+  },
+  "pack": {
+   "makro": {
+    "unidades": 6,
+    "precio": 19.98,
+    "por_unidad": 3.33,
+    "nombre": "Agua Mineral SAN MATEO sin Gas Paquete 6 Botellas 2.5L c/u"
+   }
+  },
+  "ean": [
+   "7751271987417",
+   "7753749002295"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302699/968063.jpg?v=639264187441070000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/353198/245734-1.jpg?v=637219024787970000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/237452/245734-1.jpg?v=638173812346200000"
+  },
+  "nombres": [
+   "Agua Mineral SAN MATEO Sin Gas Botella 2.5L",
+   "Agua Mineral SAN MATEO sin Gas Paquete 6 Botellas 2.5L c/u",
+   "Agua Sin Gas Mineral San Mateo Botella 2.5 L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-san-mateo-sin-gas-botella-25l-968063/p",
+   "wong": "https://www.wong.pe/agua-sin-gas-mineral-san-mateo-botella-2-5-l-245734/p",
+   "metro": "https://www.metro.pe/agua-san-mateo-sin-gas-2-5l-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-san-mateo-sin-gas-paquete-6-botellas-2-5l-cu/p"
+  },
+  "precio_min": 3.5,
+  "precio_max": 3.7,
+  "por_unidad_en_pack_min": 3.33,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Mateo",
+  "tipo": "Sin gas",
+  "envase": "Bidón",
+  "ml": 7000,
+  "unidad": {
+   "plazavea": 8.2,
+   "wong": 10.2,
+   "metro": 10.0,
+   "makro": 8.9
+  },
+  "pack": {},
+  "ean": [
+   "7751271987349",
+   "7753749002059"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302740/20063486.jpg?v=639264187618330000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/353212/455567-1.jpg?v=637219031564630000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/237569/455567-1.jpg?v=638173813007470000",
+   "makro": "https://plazavea.vteximg.com.br/arquivos/ids/36302740/20063486.jpg?v=639264187618330000"
+  },
+  "nombres": [
+   "Agua Mineral SAN MATEO Sin Gas Bidón 7L",
+   "Agua Sin Gas Mineral San Mateo Bidón 7L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-san-mateo-sin-gas-bidon-7l-20063486/p",
+   "wong": "https://www.wong.pe/agua-sin-gas-mineral-san-mateo-bidon-7l-455567/p",
+   "metro": "https://www.metro.pe/agua-sin-gas-mineral-san-mateo-bidon-7l-455567/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-san-mateo-sin-gas-bidon-7l-20063486/p"
+  },
+  "precio_min": 8.2,
+  "precio_max": 10.2,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Mateo",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 2.0,
+   "wong": 2.1,
+   "metro": 2.0
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 10.5,
+    "por_unidad": 1.75,
+    "nombre": "Agua Mineral SAN MATEO Con Gas Botella 600ml Paquete 6un"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 10.9,
+    "por_unidad": 1.82,
+    "nombre": "Agua Con Gas Mineral San Mateo Pack 6 Unidades de 600 ml c/u"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 30.0,
+    "por_unidad": 2.0,
+    "nombre": "Agua Mineral SAN MATEO Con Gas Paquete 15 Botellas 600ml c/u"
+   }
+  },
+  "ean": [
+   "7757754299831",
+   "77530974"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302686/737791.jpg?v=639264187389770000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/353244/49359001-1.jpg?v=637219053261500000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/237689/49359001-1.jpg?v=638173813647200000"
+  },
+  "nombres": [
+   "Agua Con Gas Mineral San Mateo Pack 6 Unidades de 600 ml c/u",
+   "Agua Mineral SAN MATEO Con Gas Botella 600ml",
+   "Agua Mineral SAN MATEO Con Gas Botella 600ml Paquete 6un",
+   "Agua Mineral SAN MATEO Con Gas Paquete 15 Botellas 600ml c/u",
+   "Agua con Gas Mineral San Mateo Botella 600ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-san-mateo-con-gas-paquete-6un-botella-600ml/p",
+   "wong": "https://www.wong.pe/agua-con-gas-mineral-san-mateo-botella-600ml-49359001/p",
+   "metro": "https://www.metro.pe/agua-con-gas-mineral-san-mateo-pack-6-unidades-de-600-ml-c-u-195095001-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-san-mateo-con-gas-paquete-15-botellas-600ml-cu/p"
+  },
+  "precio_min": 2.0,
+  "precio_max": 2.1,
+  "por_unidad_en_pack_min": 1.75,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Mateo",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 1500,
+  "unidad": {
+   "plazavea": 2.9,
+   "wong": 3.2,
+   "metro": 3.0
+  },
+  "pack": {
+   "makro": {
+    "unidades": 6,
+    "precio": 15.0,
+    "por_unidad": 2.5,
+    "nombre": "Agua Mineral SAN MATEO Con Gas Paquete 6 Botellas 1.5L c/u"
+   }
+  },
+  "ean": [
+   "7751271987370",
+   "7753749002257"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/16380953/20077910.jpg?v=637970147762870000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/353215/470480-1.jpg?v=637219032454730000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/237610/470480-1.jpg?v=638173813238730000"
+  },
+  "nombres": [
+   "Agua Con Gas Mineral San Mateo Botella 1.5 L",
+   "Agua Mineral SAN MATEO Con Gas Botella 1.5L",
+   "Agua Mineral SAN MATEO Con Gas Paquete 6 Botellas 1.5L c/u"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-san-mateo-con-gas-botella-1-5l/p",
+   "wong": "https://www.wong.pe/agua-con-gas-mineral-san-mateo-botella-1-5-l-470480/p",
+   "metro": "https://www.metro.pe/agua-con-gas-mineral-san-mateo-botella-1-5-l-470480/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-san-mateo-con-gas-paquete-6-botellas-1-5l-cu/p"
+  },
+  "precio_min": 2.9,
+  "precio_max": 3.2,
+  "por_unidad_en_pack_min": 2.5,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Carlos",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {
+   "plazavea": 0.99,
+   "wong": 1.2,
+   "metro": 1.2
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 20,
+    "precio": 14.5,
+    "por_unidad": 0.72,
+    "nombre": "Agua de Mesa SAN CARLOS sin Gas Botella 500ml Paquete 20un"
+   },
+   "wong": {
+    "unidades": 20,
+    "precio": 14.9,
+    "por_unidad": 0.74,
+    "nombre": "Agua Sin Gas San Carlos Pack 20 Unidades de 500ml c/u"
+   },
+   "metro": {
+    "unidades": 20,
+    "precio": 14.9,
+    "por_unidad": 0.74,
+    "nombre": "Agua Sin Gas San Carlos Pack 20 Unidades de 500ml c/u"
+   },
+   "makro": {
+    "unidades": 20,
+    "precio": 11.0,
+    "por_unidad": 0.55,
+    "nombre": "Agua de Mesa SAN CARLOS sin Gas Botella 500ml Paquete 20un"
+   }
+  },
+  "ean": [
+   "7401005909856",
+   "7751912000284"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771074/20402221.jpg?v=639295831355330000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/574286/Agua-de-Mesa-San-Carlos-Botella-500ml-1-144394.jpg?v=637970685313000000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/394585/Agua-de-Mesa-San-Carlos-Botella-500ml-1-144394.jpg?v=638180617981070000"
+  },
+  "nombres": [
+   "Agua Sin Gas San Carlos Pack 20 Unidades de 500ml c/u",
+   "Agua de Mesa SAN CARLOS sin Gas Botella 500ml Paquete 20un",
+   "Agua de Mesa San Carlos Botella 500ml",
+   "Agua sin Gas SAN CARLOS Botella 500ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-san-carlos-sin-gas-botella-500ml-paquete-20un-20173636/p",
+   "wong": "https://www.wong.pe/agua-sin-gas-san-carlos-pack-20-unidades-de-500ml-cu-746250-2/p",
+   "metro": "https://www.metro.pe/pack-agua-san-carlos-500ml-x-20-746250-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-san-carlos-sin-gas-botella-500ml-paquete-20un-20173636/p"
+  },
+  "precio_min": 0.99,
+  "precio_max": 1.2,
+  "por_unidad_en_pack_min": 0.55,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Carlos",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 3000,
+  "unidad": {
+   "plazavea": 3.2,
+   "wong": 3.5,
+   "metro": 3.5
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 2,
+    "precio": 6.9,
+    "por_unidad": 3.45,
+    "nombre": "Agua sin Gas SAN CARLOS Botella 3L Paquete 2un"
+   },
+   "makro": {
+    "unidades": 4,
+    "precio": 14.0,
+    "por_unidad": 3.5,
+    "nombre": "Agua sin Gas SAN CARLOS Paquete 4 Botellas 3L c/u"
+   }
+  },
+  "ean": [
+   "7751655000763"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771007/20119837.jpg?v=639295831154300000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/353726/Agua-sin-Gas-San-Carlos-Botella-3-Litros-1-184196.jpg?v=637226144671900000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/412986/Agua-sin-Gas-San-Carlos-Botella-3-Litros-1-184196.jpg?v=638279055138300000"
+  },
+  "nombres": [
+   "Agua sin Gas SAN CARLOS Botella 3L",
+   "Agua sin Gas SAN CARLOS Botella 3L Paquete 2un",
+   "Agua sin Gas SAN CARLOS Paquete 4 Botellas 3L c/u",
+   "Agua sin Gas San Carlos Botella 3 L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-san-carlos-botella-3l-20119837/p",
+   "wong": "https://www.wong.pe/agua-sin-gas-san-carlos-botella-3-l-557782-2/p",
+   "metro": "https://www.metro.pe/agua-san-carlos-3-l-557782-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-sin-gas-san-carlos-paquete-4-botellas-3l-cu/p"
+  },
+  "precio_min": 3.2,
+  "precio_max": 3.5,
+  "por_unidad_en_pack_min": 3.45,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Carlos",
+  "tipo": "Sin gas",
+  "envase": "Caja",
+  "ml": 20000,
+  "unidad": {
+   "plazavea": 23.9,
+   "wong": 23.9,
+   "makro": 22.7
+  },
+  "pack": {},
+  "ean": [
+   "7401005909962"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771021/20189389.jpg?v=639295831195400000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/371692/768365-1.jpg?v=637316472837200000",
+   "makro": "https://plazavea.vteximg.com.br/arquivos/ids/36771021/20189389.jpg?v=639295831195400000"
+  },
+  "nombres": [
+   "Agua San Carlos Caja 20 Litros",
+   "Agua de Mesa SAN CARLOS Sin Gas Caja 20L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-san-carlos-sin-gas-caja-20l-20189389/p",
+   "wong": "https://www.wong.pe/agua-san-carlos-caja-20-litros-768365-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-san-carlos-sin-gas-caja-20l-20189389/p"
+  },
+  "precio_min": 22.7,
+  "precio_max": 23.9,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "makro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Carlos",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {
+   "plazavea": 1.0,
+   "wong": 1.5,
+   "metro": 1.5
+  },
+  "pack": {
+   "makro": {
+    "unidades": 15,
+    "precio": 13.2,
+    "por_unidad": 0.88,
+    "nombre": "Agua de Mesa SAN CARLOS con Gas Paquete 15 Botellas 500ml c/u"
+   }
+  },
+  "ean": [
+   "7751912000291"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303705/20046229.jpg?v=639264191750500000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/549113/106564001-1.jpg?v=637897107468730000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/267221/106564001-1.jpg?v=638176580813270000"
+  },
+  "nombres": [
+   "Agua con Gas San Carlos Botella 500ml",
+   "Agua de Mesa SAN CARLOS con Gas Paquete 15 Botellas 500ml c/u",
+   "Agua de mesa SAN CARLOS Con gas Botella 500ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-san-carlos-con-gas-botella-500ml-20046229/p",
+   "wong": "https://www.wong.pe/agua-con-gas-san-carlos-botella-500ml-106564001/p",
+   "metro": "https://www.metro.pe/agua-con-gas-san-carlos-botella-500ml-106564001/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-san-carlos-con-gas-paquete-15-botellas-500ml-cu/p"
+  },
+  "precio_min": 1.0,
+  "precio_max": 1.5,
+  "por_unidad_en_pack_min": 0.88,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "San Carlos",
+  "tipo": "Sabor Limón",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 1.5
+  },
+  "pack": {
+   "makro": {
+    "unidades": 15,
+    "precio": 15.6,
+    "por_unidad": 1.04,
+    "nombre": "Agua sin Gas SAN CARLOS Sabor a Limón Paquete 15 Botellas 600ml c/u"
+   }
+  },
+  "ean": [
+   "7401005916854"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/37142109/20634787.jpg?v=639329420093330000"
+  },
+  "nombres": [
+   "Agua sin Gas SAN CARLOS Sabor a Limón Botella 600ml",
+   "Agua sin Gas SAN CARLOS Sabor a Limón Paquete 15 Botellas 600ml c/u"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-san-carlos-sabor-a-limon-botella-600ml-20634787/p",
+   "makro": "https://www.makro.plazavea.com.pe/m0000000591-san-carlos-agua-s-gas-limon-bt-600-ml/p"
+  },
+  "precio_min": 1.5,
+  "precio_max": 1.5,
+  "por_unidad_en_pack_min": 1.04,
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "San Carlos",
+  "tipo": "Sabor Manzana",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 1.5
+  },
+  "pack": {
+   "makro": {
+    "unidades": 15,
+    "precio": 15.6,
+    "por_unidad": 1.04,
+    "nombre": "Agua sin Gas SAN CARLOS Sabor a Manzana Paquete 15 Botellas 600ml c/u"
+   }
+  },
+  "ean": [
+   "7401005916847"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/37142262/20634584.jpg?v=639329420719300000"
+  },
+  "nombres": [
+   "Agua sin Gas SAN CARLOS Sabor a Manzana Botella 600ml",
+   "Agua sin Gas SAN CARLOS Sabor a Manzana Paquete 15 Botellas 600ml c/u"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-san-carlos-sabor-a-manzana-botella-600ml-20634584/p",
+   "makro": "https://www.makro.plazavea.com.pe/m0000000590-san-carlos-agua-s-gas-manzana-bt-600-ml/p"
+  },
+  "precio_min": 1.5,
+  "precio_max": 1.5,
+  "por_unidad_en_pack_min": 1.04,
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.3,
+   "wong": 1.5,
+   "metro": 1.5
+  },
+  "pack": {
+   "makro": {
+    "unidades": 15,
+    "precio": 11.9,
+    "por_unidad": 0.79,
+    "nombre": "Agua LOA sin Gas Botella 625ml 15 Pack"
+   }
+  },
+  "ean": [
+   "7751731004418"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302911/20190927.jpg?v=639264188310030000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/774815/Agua-De-Mesa-Sin-Gas-Loa-Botella-625-ml-1-133278822.jpg?v=638854329875630000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/592334/786223-1-65792.jpg?v=638854329798470000"
+  },
+  "nombres": [
+   "Agua De  Mesa Sin Gas Loa Botella 625 ml",
+   "Agua LOA sin Gas Botella 625ml 15 Pack",
+   "Agua de Mesa LOA Sin Gas Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-loa-sin-gas-botella-625ml-20190927/p",
+   "wong": "https://www.wong.pe/agua-de-mesa-sin-gas-loa-botella-625-ml-2/p",
+   "metro": "https://www.metro.pe/agua-de-mesa-sin-gas-loa-botella-625-ml/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-loa-sin-gas-botella-625ml-15-pack/p"
+  },
+  "precio_min": 1.3,
+  "precio_max": 1.5,
+  "por_unidad_en_pack_min": 0.79,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 1000,
+  "unidad": {
+   "plazavea": 2.4,
+   "metro": 2.3
+  },
+  "pack": {
+   "makro": {
+    "unidades": 12,
+    "precio": 30.0,
+    "por_unidad": 2.5,
+    "nombre": "Agua de Mesa LOA sin Gas Paquete 12 Botellas 1L c/u"
+   }
+  },
+  "ean": [
+   "7751731004432"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302998/20389697.jpg?v=639264188681300000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/680944/Agua-de-Mesa-Sin-Gas-Loa-Botella-1L-1-301523.jpg?v=639322834716300000"
+  },
+  "nombres": [
+   "Agua de Mesa LOA sin Gas Botella 1L",
+   "Agua de Mesa LOA sin Gas Paquete 12 Botellas 1L c/u",
+   "Agua de Mesa Sin Gas Loa Botella 1L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-loa-sin-gas-botella-1l-20389697/p",
+   "metro": "https://www.metro.pe/agua-de-mesa-sin-gas-loa-botella-1l-1049055/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-de-mesa-loa-sin-gas-paquete-12-botellas-1l-cu/p"
+  },
+  "precio_min": 2.3,
+  "precio_max": 2.4,
+  "por_unidad_en_pack_min": 2.5,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 2500,
+  "unidad": {
+   "plazavea": 2.5,
+   "wong": 2.5,
+   "metro": 2.5
+  },
+  "pack": {},
+  "ean": [
+   "7751731004449"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36302914/20190928.jpg?v=639264188320970000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/774816/Agua-De-Mesa-Loa-Sin-Gas-Botella-2-5-Litros-1-133278823.jpg?v=638854329881730000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/592335/786224-1-65793.jpg?v=638854329801430000"
+  },
+  "nombres": [
+   "Agua De Mesa Loa Sin Gas Botella 2.5 Litros",
+   "Agua de Mesa LOA Sin Gas Botella 2.5L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-de-mesa-loa-sin-gas-botella-25l-20190928/p",
+   "wong": "https://www.wong.pe/agua-de-mesa-loa-sin-gas-botella-2-5-litros-786224-2/p",
+   "metro": "https://www.metro.pe/agua-de-mesa-loa-sin-gas-botella-2-5-litros-786224/p"
+  },
+  "precio_min": 2.5,
+  "precio_max": 2.5,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sin gas",
+  "envase": "Caja",
+  "ml": 20000,
+  "unidad": {
+   "makro": 20.0
+  },
+  "pack": {},
+  "ean": [
+   "7751731004463"
+  ],
+  "img": {
+   "makro": "https://plazavea.vteximg.com.br/arquivos/ids/36301374/20360737.jpg?v=639264148393270000"
+  },
+  "nombres": [
+   "Agua Ligera Sin Gas LOA Bidón 20L"
+  ],
+  "links": {
+   "makro": "https://www.makro.plazavea.com.pe/agua-ligera-sin-gas-loa-bidon-20l-20360737/p"
+  },
+  "precio_min": 20.0,
+  "precio_max": 20.0,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "makro"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Con gas",
+  "envase": "Lata",
+  "ml": 355,
+  "unidad": {
+   "wong": 3.9,
+   "metro": 3.9
+  },
+  "pack": {},
+  "ean": [],
+  "img": {
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/833772/Agua-con-Gas-Loa-Lata-355ml-1-351723798.jpg?v=639160293740000000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/648352/Agua-con-Gas-Loa-Lata-355ml-LOA-LATA-SLEEK-CGAS-355ML-1-367988.jpg?v=639160293771700000"
+  },
+  "nombres": [
+   "Agua con Gas Loa Lata 355ml",
+   "Agua con Gas Loa Lata 355ml LOA LATA SLEEK CGAS 355ML"
+  ],
+  "links": {
+   "wong": "https://www.wong.pe/agua-con-gas-loa-lata-355ml-1068314/p",
+   "metro": "https://www.metro.pe/agua-con-gas-loa-lata-355ml-1068314/p"
+  },
+  "precio_min": 3.9,
+  "precio_max": 3.9,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.2,
+   "wong": 1.5,
+   "metro": 1.5
+  },
+  "pack": {
+   "makro": {
+    "unidades": 15,
+    "precio": 18.0,
+    "por_unidad": 1.2,
+    "nombre": "Agua Ligera LOA con Gas Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7751731006771"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303321/20501943.jpg?v=639264190130500000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/838526/Agua-con-Gas-Loa-Botella-625ml-1-351693654.jpg?v=639177574490400000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/653001/Agua-con-Gas-Loa-Botella-625ml-1-290647.jpg?v=639177574514300000"
+  },
+  "nombres": [
+   "Agua Ligera LOA con Gas Botella 625ml",
+   "Agua Ligera LOA con Gas Paquete 15 Botellas 625ml c/u",
+   "Agua con Gas Loa Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-ligera-loa-con-gas-botella-625ml-20501943/p",
+   "wong": "https://www.wong.pe/agua-con-gas-loa-botella-625ml-1037071/p",
+   "metro": "https://www.metro.pe/agua-con-gas-loa-botella-625ml-1037071/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-ligera-loa-con-gas-paquete-15-botellas-625ml-c-u/p"
+  },
+  "precio_min": 1.2,
+  "precio_max": 1.5,
+  "por_unidad_en_pack_min": 1.2,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Granadilla",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.4,
+   "wong": 1.65,
+   "metro": 1.65
+  },
+  "pack": {},
+  "ean": [
+   "7751731007563"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303626/20621702.jpg?v=639264191348730000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/819823/AGUA-LOA-625ML-GRANADILLA-1-351719568.jpg?v=639076377721100000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/634947/AGUA-LOA-625ML-GRANADILLA-1-364135.jpg?v=639076377842870000"
+  },
+  "nombres": [
+   "Agua Saborizada con Gas LOA Sabor a Granadilla Botella 625ml",
+   "Bebida Gasificada Loa Sabor Granadilla Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-saborizada-con-gas-loa-sabor-a-granadilla-botella-625ml-20621702/p",
+   "wong": "https://www.wong.pe/bebida-gasificada-loa-sabor-granadilla-botella-625ml-1037070005/p",
+   "metro": "https://www.metro.pe/bebida-gasificada-loa-sabor-granadilla-botella-625ml-1037070005/p"
+  },
+  "precio_min": 1.4,
+  "precio_max": 1.65,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Lima limón",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.4,
+   "wong": 1.7,
+   "metro": 1.7
+  },
+  "pack": {
+   "makro": {
+    "unidades": 15,
+    "precio": 22.5,
+    "por_unidad": 1.5,
+    "nombre": "Agua Ligera Saborizada LOA de Lima Limón Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7751731006825"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303322/20501940.jpg?v=639264190136900000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/838533/Bebida-Gasificada-Loa-Sabor-Lima-Lim-n-Botella-625ml-1-351695578.jpg?v=639177574563830000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/653008/Bebida-Gasificada-Loa-Sabor-Lima-Lim-n-Botella-625ml-1-291978.jpg?v=639177574596530000"
+  },
+  "nombres": [
+   "Agua Ligera Saborizada LOA de Lima Limón Botella 625ml",
+   "Agua Ligera Saborizada LOA de Lima Limón Paquete 15 Botellas 625ml c/u",
+   "Bebida Gasificada Loa Sabor Lima Limón Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-ligera-saborizada-loa-de-lima-limon-botella-625ml-20501940/p",
+   "wong": "https://www.wong.pe/bebida-gasificada-loa-sabor-lima-lim-n-botella-625ml-1037070002/p",
+   "metro": "https://www.metro.pe/bebida-gasificada-loa-sabor-lima-lim-n-botella-625ml-1037070002/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-ligera-saborizada-loa-lima-limon-paquete-15-botellas-625ml-c-u/p"
+  },
+  "precio_min": 1.4,
+  "precio_max": 1.7,
+  "por_unidad_en_pack_min": 1.5,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Lima limón",
+  "envase": "Botella",
+  "ml": 1500,
+  "unidad": {
+   "metro": 3.9
+  },
+  "pack": {},
+  "ean": [
+   "7751731007334"
+  ],
+  "img": {
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/648200/Bebida-Gasificada-Loa-Sabor-Lima-Lim-n-Botella-1-5L-1-365135.jpg?v=639159537862970000"
+  },
+  "nombres": [
+   "Bebida Gasificada Loa Sabor Lima Limón Botella 1.5L"
+  ],
+  "links": {
+   "metro": "https://www.metro.pe/bebida-gasificada-loa-sabor-lima-lim-n-botella-1-5l-1063273001/p"
+  },
+  "precio_min": 3.9,
+  "precio_max": 3.9,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Limón",
+  "envase": "Lata",
+  "ml": 355,
+  "unidad": {
+   "wong": 3.9,
+   "metro": 3.9
+  },
+  "pack": {},
+  "ean": [
+   "7751731007228"
+  ],
+  "img": {
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/841835/LOA-LATA-SLEEK-355ML-Lim-n-1-351724653.jpg?v=639201765733100000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/656258/LOA-LATA-SLEEK-355ML-Lim-n-1-368822.jpg?v=639201765868770000"
+  },
+  "nombres": [
+   "LOA LATA SLEEK 355ML , Limón"
+  ],
+  "links": {
+   "wong": "https://www.wong.pe/loa-lata-sleek-355ml-limon/p",
+   "metro": "https://www.metro.pe/loa-lata-sleek-355ml-limon/p"
+  },
+  "precio_min": 3.9,
+  "precio_max": 3.9,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Mandarina",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.4,
+   "wong": 1.65,
+   "metro": 1.65
+  },
+  "pack": {},
+  "ean": [
+   "7751731007570"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303627/20621703.jpg?v=639264191354030000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/819822/AGUA-LOA-625ML-MANDARINA-1-351719567.jpg?v=639076377715530000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/634946/AGUA-LOA-625ML-MANDARINA-1-364134.jpg?v=639076377838700000"
+  },
+  "nombres": [
+   "Agua Saborizada con Gas LOA Sabor a Mandarina Botella 625ml",
+   "Bebida Gasificada Loa Sabor Mandarina Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-saborizada-con-gas-loa-sabor-a-mandarina-botella-625ml-20621703/p",
+   "wong": "https://www.wong.pe/bebida-gasificada-loa-sabor-mandarina-botella-625ml-1037070004/p",
+   "metro": "https://www.metro.pe/bebida-gasificada-loa-sabor-mandarina-botella-625ml-1037070004/p"
+  },
+  "precio_min": 1.4,
+  "precio_max": 1.65,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Manzana",
+  "envase": "Lata",
+  "ml": 355,
+  "unidad": {
+   "wong": 3.9,
+   "metro": 3.9
+  },
+  "pack": {},
+  "ean": [
+   "7751731007242"
+  ],
+  "img": {
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/841833/LOA-LATA-SLEEK-355ML-Manzana-1-351724651.jpg?v=639201765725770000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/656256/LOA-LATA-SLEEK-355ML-Manzana-1-368820.jpg?v=639201765858170000"
+  },
+  "nombres": [
+   "LOA LATA SLEEK 355ML , Manzana"
+  ],
+  "links": {
+   "wong": "https://www.wong.pe/loa-lata-sleek-355ml-manzana/p",
+   "metro": "https://www.metro.pe/loa-lata-sleek-355ml-manzana/p"
+  },
+  "precio_min": 3.9,
+  "precio_max": 3.9,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Manzana",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.4,
+   "wong": 1.7,
+   "metro": 1.7
+  },
+  "pack": {
+   "wong": {
+    "unidades": 6,
+    "precio": 7.9,
+    "por_unidad": 1.32,
+    "nombre": "Sixpack Bebida Gasificada Loa Sabor Manzana Botella 625ml"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 7.9,
+    "por_unidad": 1.32,
+    "nombre": "Sixpack Bebida Gasificada Loa Sabor Manzana Botella 625ml"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 22.5,
+    "por_unidad": 1.5,
+    "nombre": "Agua LOA Gasificada Sabor a Manzana Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7751731007112"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303393/20503662.jpg?v=639264190381170000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/838536/Bebida-Gasificada-Loa-Sabor-Manzana-Botella-625ml-1-351698596.jpg?v=639177574599800000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/653011/Bebida-Gasificada-Loa-Sabor-Manzana-Botella-625ml-1-295270.jpg?v=639177574608570000"
+  },
+  "nombres": [
+   "Agua Gasificada LOA Sabor a Manzana Botella 625ml",
+   "Agua LOA Gasificada Sabor a Manzana Paquete 15 Botellas 625ml c/u",
+   "Bebida Gasificada Loa Sabor Manzana Botella 625ml",
+   "Sixpack Bebida Gasificada Loa Sabor Manzana Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-gasificada-loa-sabor-a-manzana-botella-625ml-20503662/p",
+   "wong": "https://www.wong.pe/bebida-gasificada-loa-sabor-manzana-botella-625ml-1037070003/p",
+   "metro": "https://www.metro.pe/bebida-gasificada-loa-sabor-manzana-botella-625ml-1037070003/p",
+   "makro": "https://www.makro.plazavea.com.pe/pack-agua-loa-gasificada-sabor-a-manzana-botella-625ml-x-15/p"
+  },
+  "precio_min": 1.4,
+  "precio_max": 1.7,
+  "por_unidad_en_pack_min": 1.32,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Piña",
+  "envase": "Lata",
+  "ml": 355,
+  "unidad": {
+   "wong": 3.9,
+   "metro": 3.9
+  },
+  "pack": {},
+  "ean": [
+   "7751731007235"
+  ],
+  "img": {
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/841834/LOA-LATA-SLEEK-355ML-Pi-a-1-351724652.jpg?v=639201765729670000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/656257/LOA-LATA-SLEEK-355ML-Pi-a-1-368821.jpg?v=639201765863600000"
+  },
+  "nombres": [
+   "LOA LATA SLEEK 355ML , Piña"
+  ],
+  "links": {
+   "wong": "https://www.wong.pe/loa-lata-sleek-355ml-pina/p",
+   "metro": "https://www.metro.pe/loa-lata-sleek-355ml-pina/p"
+  },
+  "precio_min": 3.9,
+  "precio_max": 3.9,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Piña",
+  "envase": "Botella",
+  "ml": 625,
+  "unidad": {
+   "plazavea": 1.4,
+   "wong": 1.7,
+   "metro": 1.7
+  },
+  "pack": {
+   "wong": {
+    "unidades": 6,
+    "precio": 7.9,
+    "por_unidad": 1.32,
+    "nombre": "Sixpack Bebida Gasificada Loa Sabor Piña Botella 625ml"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 7.9,
+    "por_unidad": 1.32,
+    "nombre": "Sixpack Bebida Gasificada Loa Sabor Piña Botella 625ml"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 22.5,
+    "por_unidad": 1.5,
+    "nombre": "Agua Ligera Saborizada LOA de Piña Paquete 15 Botellas 625ml c/u"
+   }
+  },
+  "ean": [
+   "7751731006818"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303320/20501939.jpg?v=639264190122330000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/838532/Bebida-Gasificada-Loa-Sabor-Pi-a-Botella-625ml-1-351695577.jpg?v=639177574558830000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/653007/Bebida-Gasificada-Loa-Sabor-Pi-a-Botella-625ml-1-291977.jpg?v=639177574590130000"
+  },
+  "nombres": [
+   "Agua Ligera Saborizada LOA de Piña Botella 625ml",
+   "Agua Ligera Saborizada LOA de Piña Paquete 15 Botellas 625ml c/u",
+   "Bebida Gasificada Loa Sabor Piña Botella 625ml",
+   "Sixpack Bebida Gasificada Loa Sabor Piña Botella 625ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-ligera-saborizada-loa-de-pina-botella-625ml-20501939/p",
+   "wong": "https://www.wong.pe/bebida-gasificada-loa-sabor-pi-a-botella-625ml-1037070001/p",
+   "metro": "https://www.metro.pe/bebida-gasificada-loa-sabor-pi-a-botella-625ml-1037070001/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-ligera-saborizada-loa-pina-paquete-16-botellas-625ml-c-u/p"
+  },
+  "precio_min": 1.4,
+  "precio_max": 1.7,
+  "por_unidad_en_pack_min": 1.32,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Loa",
+  "tipo": "Sabor Piña",
+  "envase": "Botella",
+  "ml": 1500,
+  "unidad": {
+   "plazavea": 3.2,
+   "metro": 2.9
+  },
+  "pack": {},
+  "ean": [
+   "7751731007327"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303625/20621701.jpg?v=639264191343800000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/648202/Bebida-Gasificada-Loa-Sabor-Pi-a-Botella-1-5L-1-365137.jpg?v=639159537874000000"
+  },
+  "nombres": [
+   "Agua Saborizada con Gas LOA Sabor a Piña Botella 1.5L",
+   "Bebida Gasificada Loa Sabor Piña Botella 1.5L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-saborizada-con-gas-loa-sabor-a-pina-botella-15l-20621701/p",
+   "metro": "https://www.metro.pe/bebida-gasificada-loa-sabor-pi-a-botella-1-5l-1063273003/p"
+  },
+  "precio_min": 2.9,
+  "precio_max": 3.2,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {
+   "plazavea": 2.0,
+   "wong": 2.0,
+   "metro": 1.5
+  },
+  "pack": {},
+  "ean": [
+   "7755224000000"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36966393/20717741.jpg?v=639313176946600000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/859741/Agua-Mineral-Sin-Gas-Socosani-Botella-500ml-1-351732787.jpg?v=639292594271100000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/673098/Agua-Mineral-Sin-Gas-Socosani-Botella-500ml-1-376854.jpg?v=639292594188470000"
+  },
+  "nombres": [
+   "Agua Mineral SOCOSANI Sin Gas Botella 500ml",
+   "Agua Mineral Sin Gas Socosani Botella 500ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-socosani-sin-gas-botella-500ml-20717741/p",
+   "wong": "https://www.wong.pe/agua-mineral-sin-gas-socosani-botella-500ml-1078406/p",
+   "metro": "https://www.metro.pe/agua-mineral-sin-gas-socosani-botella-500ml-1078406/p"
+  },
+  "precio_min": 1.5,
+  "precio_max": 2.0,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Con gas",
+  "envase": "Vidrio",
+  "ml": 355,
+  "unidad": {
+   "plazavea": 3.6,
+   "wong": 3.6
+  },
+  "pack": {
+   "wong": {
+    "unidades": 6,
+    "precio": 21.5,
+    "por_unidad": 3.58,
+    "nombre": "Sixpack Agua Mineral con Gas Socosani Botella 355ml"
+   }
+  },
+  "ean": [
+   "7755224000383"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771075/20281534.jpg?v=639295831359500000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/252215/Agua-Con-Gas-Socosani-Botella-Vidrio-355-ml-1-18745.jpg?v=636754932555500000"
+  },
+  "nombres": [
+   "Agua Con Gas Socosani Botella Vidrio 355 ml",
+   "Agua Mineral con Gas SOCOSANI Botella 355ml",
+   "Sixpack Agua Mineral con Gas Socosani Botella 355ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-con-gas-socosani-botella-355ml-20281534/p",
+   "wong": "https://www.wong.pe/sixpack-agua-mineral-con-gas-socosani-botella-355ml/p"
+  },
+  "precio_min": 3.6,
+  "precio_max": 3.6,
+  "por_unidad_en_pack_min": 3.58,
+  "tiendas": [
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {
+   "plazavea": 1.8,
+   "wong": 2.0,
+   "metro": 2.0
+  },
+  "pack": {
+   "plazavea": {
+    "unidades": 6,
+    "precio": 10.9,
+    "por_unidad": 1.82,
+    "nombre": "Agua Mineral con Gas SOCOSANI Botella 500ml Paquete 6un"
+   },
+   "wong": {
+    "unidades": 6,
+    "precio": 11.5,
+    "por_unidad": 1.92,
+    "nombre": "Sixpack Agua Mineral con Gas Socosani Botella 500ml"
+   },
+   "metro": {
+    "unidades": 6,
+    "precio": 10.9,
+    "por_unidad": 1.82,
+    "nombre": "Sixpack Agua Mineral con Gas Socosani Botella 500ml"
+   },
+   "makro": {
+    "unidades": 15,
+    "precio": 29.85,
+    "por_unidad": 1.99,
+    "nombre": "Agua Mineral SOCOSANI Con Gas Paquete 15 Botellas 500ml c/u"
+   }
+  },
+  "ean": [
+   "7755224778213",
+   "7755224000284"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771001/20100954.jpg?v=639295831135030000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/252192/50100001-01-18742.jpg?v=636754932463500000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/249303/50100001-01-18742.jpg?v=638173950121500000"
+  },
+  "nombres": [
+   "Agua Mineral Con Gas Socosani Botella 500 ml",
+   "Agua Mineral SOCOSANI Con Gas Botella 500ml",
+   "Agua Mineral SOCOSANI Con Gas Paquete 15 Botellas 500ml c/u",
+   "Agua Mineral con Gas SOCOSANI Botella 500ml Paquete 6un",
+   "Sixpack Agua Mineral con Gas Socosani Botella 500ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-con-gas-socosani-botella-500ml-paquete-6un-20325719/p",
+   "wong": "https://www.wong.pe/sixpack-agua-mineral-con-gas-socosani-botella-500ml/p",
+   "metro": "https://www.metro.pe/sixpack-agua-mineral-con-gas-socosani-botella-500ml-2-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-socosani-con-gas-paquete-15-botellas-500ml-cu/p"
+  },
+  "precio_min": 1.8,
+  "precio_max": 2.0,
+  "por_unidad_en_pack_min": 1.82,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 750,
+  "unidad": {
+   "wong": 7.2
+  },
+  "pack": {},
+  "ean": [
+   "7755224000864"
+  ],
+  "img": {
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/634957/Agua-Mineral-con-Gas-Socosani-Botella-750ml-1-351649511.jpg?v=638207094663630000"
+  },
+  "nombres": [
+   "Agua Mineral con Gas Socosani Botella 750ml"
+  ],
+  "links": {
+   "wong": "https://www.wong.pe/agua-mineral-con-gas-socosani-botella-750ml-991141-2/p"
+  },
+  "precio_min": 7.2,
+  "precio_max": 7.2,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "wong"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 1500,
+  "unidad": {
+   "plazavea": 5.5,
+   "wong": 5.0,
+   "metro": 5.0
+  },
+  "pack": {
+   "makro": {
+    "unidades": 6,
+    "precio": 27.0,
+    "por_unidad": 4.5,
+    "nombre": "Agua Mineral SOCOSANI con Gas Paquete 6 Botellas 1.5L c/u"
+   }
+  },
+  "ean": [
+   "7755224000307",
+   "7755224135931"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771014/20100955.jpg?v=639295831172100000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/252185/3789-01-18740.jpg?v=636754932428900000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/249299/3789-01-18740.jpg?v=638173950113070000"
+  },
+  "nombres": [
+   "Agua Mineral Con Gas Socosani Botella 1.5 L",
+   "Agua Mineral SOCOSANI con Gas Paquete 6 Botellas 1.5L c/u",
+   "Agua Mineral con Gas SOCOSANI Botella 1.5L"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-con-gas-socosani-botella-15l-20100955/p",
+   "wong": "https://www.wong.pe/agua-mineral-con-gas-socosani-botella-1-5-l-3789/p",
+   "metro": "https://www.metro.pe/agua-mineral-con-gas-socosani-botella-1-5-l-3789-2/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-socosani-con-gas-paquete-6-botellas-1-5l-cu/p"
+  },
+  "precio_min": 5.0,
+  "precio_max": 5.5,
+  "por_unidad_en_pack_min": 4.5,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Sabor Frutos rojos",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {
+   "plazavea": 1.6,
+   "wong": 2.0,
+   "metro": 2.0
+  },
+  "pack": {
+   "makro": {
+    "unidades": 12,
+    "precio": 24.0,
+    "por_unidad": 2.0,
+    "nombre": "Agua Mineral SOCOSANI Frutos Rojos Paquete 12 Botellas 500ml c/u"
+   }
+  },
+  "ean": [
+   "7755224000376"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303106/20327848.jpg?v=639264189063830000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/252173/550533003-01-34903.jpg?v=636754932315130000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/247662/550533003-01-34903.jpg?v=638173945748470000"
+  },
+  "nombres": [
+   "Agua Mineral SOCOSANI Frutos Rojos Botella 500ml",
+   "Agua Mineral SOCOSANI Frutos Rojos Paquete 12 Botellas 500ml c/u",
+   "Agua Socosani Saborizada Frutos Rojos Botella 500 ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-socosani-frutos-rojos-botella-500ml-20327848/p",
+   "wong": "https://www.wong.pe/agua-socosani-saborizada-frutos-rojos-botella-500-ml-550533003/p",
+   "metro": "https://www.metro.pe/agua-socosani-saborizada-frutos-rojos-botella-500-ml-550533003/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-socosani-frutos-rojos-paquete-12-botellas-500ml-c-u/p"
+  },
+  "precio_min": 1.6,
+  "precio_max": 2.0,
+  "por_unidad_en_pack_min": 2.0,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Sabor Limón",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {
+   "plazavea": 1.6,
+   "wong": 2.0,
+   "metro": 2.0
+  },
+  "pack": {
+   "makro": {
+    "unidades": 12,
+    "precio": 23.88,
+    "por_unidad": 1.99,
+    "nombre": "Agua Mineral SOCOSANI Limón Paquete 12 Botellas 500ml c/u"
+   }
+  },
+  "ean": [
+   "7755224283762"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303112/20327849.jpg?v=639264189088170000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/252218/Agua-Socosani-Saborizada-Limon-Botella-500-ml-1-46213.jpg?v=636754932568500000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/250126/Agua-Socosani-Saborizada-Limon-Botella-500-ml-1-46213.jpg?v=638173952586000000"
+  },
+  "nombres": [
+   "Agua Mineral SOCOSANI Limón Botella 500ml",
+   "Agua Mineral SOCOSANI Limón Paquete 12 Botellas 500ml c/u",
+   "Agua Socosani Saborizada Limon Botella 500 ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-socosani-limon-botella-500ml-20327849/p",
+   "wong": "https://www.wong.pe/agua-socosani-saborizada-limon-botella-500-ml-550533001/p",
+   "metro": "https://www.metro.pe/agua-socosani-saborizada-limon-botella-500-ml-550533001/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-socosani-limon-paquete-12-botellas-500ml-c-u/p"
+  },
+  "precio_min": 1.6,
+  "precio_max": 2.0,
+  "por_unidad_en_pack_min": 1.99,
+  "tiendas": [
+   "makro",
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Sabor Manzana",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {
+   "wong": 2.0,
+   "metro": 2.0
+  },
+  "pack": {},
+  "ean": [
+   "7755224000352"
+  ],
+  "img": {
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/252172/550533002-01-34902.jpg?v=636754932311770000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/247660/550533002-01-34902.jpg?v=638173945742970000"
+  },
+  "nombres": [
+   "Agua Socosani Saborizada Manzana Botella 500 ml"
+  ],
+  "links": {
+   "wong": "https://www.wong.pe/agua-socosani-saborizada-manzana-botella-500-ml-550533002/p",
+   "metro": "https://www.metro.pe/agua-socosani-saborizada-manzana-botella-500-ml-550533002/p"
+  },
+  "precio_min": 2.0,
+  "precio_max": 2.0,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Sabor Pera",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {
+   "plazavea": 2.3
+  },
+  "pack": {
+   "makro": {
+    "unidades": 12,
+    "precio": 24.0,
+    "por_unidad": 2.0,
+    "nombre": "Agua Mineral SOCOSANI Pera Paquete 12 Botellas 500ml c/u"
+   }
+  },
+  "ean": [
+   "7755224000369"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303113/20327852.jpg?v=639264189092130000"
+  },
+  "nombres": [
+   "Agua Mineral SOCOSANI Pera Botella 500ml",
+   "Agua Mineral SOCOSANI Pera Paquete 12 Botellas 500ml c/u"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-socosani-pera-botella-500ml-20327852/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-socosani-pera-paquete-12-botellas-500ml-c-u/p"
+  },
+  "precio_min": 2.3,
+  "precio_max": 2.3,
+  "por_unidad_en_pack_min": 2.0,
+  "tiendas": [
+   "makro",
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "Socosani",
+  "tipo": "Sabor Piña",
+  "envase": "Botella",
+  "ml": 500,
+  "unidad": {
+   "plazavea": 1.6,
+   "wong": 2.0
+  },
+  "pack": {
+   "makro": {
+    "unidades": 12,
+    "precio": 23.88,
+    "por_unidad": 1.99,
+    "nombre": "Agua Mineral SOCOSANI Piña Paquete 12 Botellas 500ml c/u"
+   }
+  },
+  "ean": [
+   "7755224000017"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36303110/20327861.jpg?v=639264189079970000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/252193/Agua-Socosani-Saborizada-Piña-Botella-500-ml-1-46214.jpg?v=636754932469130000"
+  },
+  "nombres": [
+   "Agua Mineral SOCOSANI Piña Botella 500ml",
+   "Agua Mineral SOCOSANI Piña Paquete 12 Botellas 500ml c/u",
+   "Agua Socosani Saborizada Piña Botella 500 ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-socosani-pina-botella-500ml-20327861/p",
+   "wong": "https://www.wong.pe/agua-socosani-saborizada-pina-botella-500-ml-550533004/p",
+   "makro": "https://www.makro.plazavea.com.pe/agua-mineral-socosani-pina-paquete-12-botellas-500ml-c-u/p"
+  },
+  "precio_min": 1.6,
+  "precio_max": 2.0,
+  "por_unidad_en_pack_min": 1.99,
+  "tiendas": [
+   "makro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Andea",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 330,
+  "unidad": {
+   "plazavea": 3.9
+  },
+  "pack": {},
+  "ean": [
+   "7759267000010"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771036/20192289.jpg?v=639295831237230000"
+  },
+  "nombres": [
+   "Agua Mineral ANDEA sin Gas Botella 330ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-andea-sin-gas-botella-330ml-20192289/p"
+  },
+  "precio_min": 3.9,
+  "precio_max": 3.9,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "Andea",
+  "tipo": "Sin gas",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 2.0,
+   "wong": 2.6,
+   "metro": 2.6
+  },
+  "pack": {},
+  "ean": [
+   "7759267000034"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771102/20394896.jpg?v=639295831510900000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/850321/AGUA-MINERAL-ANDEA-PET-600-ML-SIN-GAS-1-351730365.jpg?v=639251985830230000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/664328/AGUA-MINERAL-ANDEA-PET-600-ML-SIN-GAS-1-374625.jpg?v=639251985828830000"
+  },
+  "nombres": [
+   "Agua Mineral Sin Gas Andea Botella 600ml",
+   "Agua sin Gas ANDEA Botella 600ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-sin-gas-andea-botella-600ml-20394896/p",
+   "wong": "https://www.wong.pe/agua-mineral-sin-gas-andea-botella-600ml-1075603/p",
+   "metro": "https://www.metro.pe/agua-mineral-sin-gas-andea-botella-600ml-1075603/p"
+  },
+  "precio_min": 2.0,
+  "precio_max": 2.6,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ },
+ {
+  "marca": "Andea",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 330,
+  "unidad": {
+   "plazavea": 3.9
+  },
+  "pack": {},
+  "ean": [
+   "7759267000027"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771046/20192290.jpg?v=639295831263500000"
+  },
+  "nombres": [
+   "Agua Mineral ANDEA con Gas Botella 330ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-mineral-andea-con-gas-botella-330ml-20192290/p"
+  },
+  "precio_min": 3.9,
+  "precio_max": 3.9,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "plazavea"
+  ]
+ },
+ {
+  "marca": "Andea",
+  "tipo": "Con gas",
+  "envase": "Botella",
+  "ml": 600,
+  "unidad": {
+   "plazavea": 2.2,
+   "wong": 2.6,
+   "metro": 2.6
+  },
+  "pack": {},
+  "ean": [
+   "7759267000331"
+  ],
+  "img": {
+   "plazavea": "https://plazavea.vteximg.com.br/arquivos/ids/36771101/20505654.jpg?v=639295831507930000",
+   "wong": "https://wongfood.vteximg.com.br/arquivos/ids/850322/AGUA-MINERAL-ANDEA-PET-600-ML-CON-GAS-1-351730372.jpg?v=639251985833370000",
+   "metro": "https://metroio.vteximg.com.br/arquivos/ids/664329/AGUA-MINERAL-ANDEA-PET-600-ML-CON-GAS-1-374632.jpg?v=639251985832130000"
+  },
+  "nombres": [
+   "Agua Mineral Con Gas Andea Botella 600ml",
+   "Agua con Gas ANDEA de Manantial Botella 600ml"
+  ],
+  "links": {
+   "plazavea": "https://www.plazavea.com.pe/agua-con-gas-andea-de-manantial-botella-600ml-20505654/p",
+   "wong": "https://www.wong.pe/agua-mineral-con-gas-andea-botella-600ml-1075610/p",
+   "metro": "https://www.metro.pe/agua-mineral-con-gas-andea-botella-600ml-1075610/p"
+  },
+  "precio_min": 2.2,
+  "precio_max": 2.6,
+  "por_unidad_en_pack_min": null,
+  "tiendas": [
+   "metro",
+   "plazavea",
+   "wong"
+  ]
+ }
+]

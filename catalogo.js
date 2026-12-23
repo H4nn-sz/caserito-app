@@ -1,12 +1,12 @@
-/* Catálogo de gaseosas del mercado peruano.
+/* Catálogo de gaseosas y aguas del mercado peruano.
    GENERADO por tools/catalogo/escribir_js.py — no editar a mano.
-   Fuente: sección Gaseosas de Plaza Vea, Wong, Metro y Makro (03/12/2026); ver docs/catalogo/README.md.
+   Fuente: Plaza Vea, Wong, Metro y Makro: Gaseosas (03/12/2026), Aguas (23/12/2026); ver docs/catalogo/README.md.
    Entra solo lo que se vende en 2 o más de esas tiendas.
    precio = precio más bajo del súper por unidad; costo = precio por unidad en paquete (Makro u otro).
    costoEstimado: true = no hay paquete con precio, el costo es el 80 % del precio. */
 (function () {
   const I = f => f ? 'img/productos/' + f : '';
-  // [sku, marca, nombre, tamaño, envase, costo, precio, foto, código de barras, costoEstimado, tiendas]
+  // [sku, marca, nombre, tamaño, envase, costo, precio, foto, código de barras, costoEstimado, tiendas, categoría (si falta, Gaseosas)]
   const L = [
     ['ik-500', 'Inca Kola', 'Inca Kola', '500 ml', 'Botella', 3.00, 3.60, 'inca-kola-500.webp', '', false, 'makro,plazavea'],
     ['ik-600', 'Inca Kola', 'Inca Kola', '600 ml', 'Botella', 3.00, 3.80, 'inca-kola-600.webp', '7750182006088', false, 'makro,metro,plazavea,wong'],
@@ -169,9 +169,81 @@
     ['cuisine-co-ginger-ale-sin-azucar-1-5-l', 'Cuisine & Co', 'Cuisine & Co Ginger ale sin azúcar', '1.5 L', 'Botella', 2.80, 3.50, 'cuisine-co-ginger-ale-sin-azucar-1-5-l.webp', '2050044470701', true, 'metro,wong'],
 
     ['triple-kola-3-l', 'Triple Kola', 'Triple Kola', '3 L', 'Botella', 3.20, 4.00, 'triple-kola-3-l.webp', '7751580001002', true, 'makro,plazavea'],
+
+    ['agua-san-luis-sin-gas-750-ml', 'San Luis', 'Agua San Luis sin gas', '750 ml', 'Botella', 1.13, 1.70, 'agua-san-luis-sin-gas-750-ml.webp', '7750182007269', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-sin-gas-1-l', 'San Luis', 'Agua San Luis sin gas', '1 L', 'Botella', 1.75, 1.90, 'agua-san-luis-sin-gas-1-l.webp', '7750182005685', false, 'makro,metro,plazavea', 'Aguas'],
+    ['agua-san-luis-sin-gas-3-l', 'San Luis', 'Agua San Luis sin gas', '3 L', 'Botella', 2.70, 3.00, 'agua-san-luis-sin-gas-3-l.webp', '7750182008938', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-sin-gas-bidon-7-l', 'San Luis', 'Agua San Luis sin gas', '7 L', 'Bidón', 4.48, 5.60, 'agua-san-luis-sin-gas-bidon-7-l.webp', '7750182000925', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-sin-gas-caja-20-l', 'San Luis', 'Agua San Luis sin gas', '20 L', 'Caja', 18.32, 22.90, 'agua-san-luis-sin-gas-caja-20-l.webp', '7755064072656', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-con-gas-625-ml', 'San Luis', 'Agua San Luis con gas', '625 ml', 'Botella', 1.52, 1.90, 'agua-san-luis-con-gas-625-ml.webp', '7750182001199', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-con-gas-2-5-l', 'San Luis', 'Agua San Luis con gas', '2.5 L', 'Botella', 2.40, 3.00, 'agua-san-luis-con-gas-2-5-l.webp', '7750298000710', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-sabor-arandano-625-ml', 'San Luis', 'Agua San Luis sabor Arándano', '625 ml', 'Botella', 1.74, 2.00, 'agua-san-luis-sabor-arandano-625-ml.webp', '7750182008761', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-sabor-lima-625-ml', 'San Luis', 'Agua San Luis sabor Lima', '625 ml', 'Botella', 1.76, 2.20, 'agua-san-luis-sabor-lima-625-ml.webp', '7750182009607', true, 'metro,wong', 'Aguas'],
+    ['agua-san-luis-sabor-limon-625-ml', 'San Luis', 'Agua San Luis sabor Limón', '625 ml', 'Botella', 1.65, 2.00, 'agua-san-luis-sabor-limon-625-ml.webp', '7750182006958', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-sabor-limon-1-5-l', 'San Luis', 'Agua San Luis sabor Limón', '1.5 L', 'Botella', 3.20, 4.00, 'agua-san-luis-sabor-limon-1-5-l.webp', '7750182007962', true, 'plazavea,wong', 'Aguas'],
+    ['agua-san-luis-sabor-manzana-625-ml', 'San Luis', 'Agua San Luis sabor Manzana', '625 ml', 'Botella', 1.65, 2.00, 'agua-san-luis-sabor-manzana-625-ml.webp', '7750182007757', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-sabor-manzana-1-5-l', 'San Luis', 'Agua San Luis sabor Manzana', '1.5 L', 'Botella', 3.91, 4.00, 'agua-san-luis-sabor-manzana-1-5-l.webp', '7750182008730', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-luis-sabor-maracuya-625-ml', 'San Luis', 'Agua San Luis sabor Maracuyá', '625 ml', 'Botella', 1.74, 2.00, 'agua-san-luis-sabor-maracuya-625-ml.webp', '7750182007764', false, 'makro,metro,plazavea,wong', 'Aguas'],
+
+    ['agua-cielo-sin-gas-350-ml', 'Cielo', 'Agua Cielo sin gas', '350 ml', 'Botella', 0.52, 0.60, '', '', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sin-gas-625-ml', 'Cielo', 'Agua Cielo sin gas', '625 ml', 'Botella', 0.75, 1.30, 'agua-cielo-sin-gas-625-ml.webp', '7750670244954', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sin-gas-1-l', 'Cielo', 'Agua Cielo sin gas', '1 L', 'Botella', 1.67, 2.40, 'agua-cielo-sin-gas-1-l.webp', '7750670009041', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sin-gas-2-5-l', 'Cielo', 'Agua Cielo sin gas', '2.5 L', 'Botella', 2.57, 2.90, 'agua-cielo-sin-gas-2-5-l.webp', '7750670313537', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sin-gas-bidon-7-l', 'Cielo', 'Agua Cielo sin gas', '7 L', 'Bidón', 5.12, 6.40, 'agua-cielo-sin-gas-bidon-7-l.webp', '7750670000734', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sin-gas-caja-20-l', 'Cielo', 'Agua Cielo sin gas', '20 L', 'Caja', 16.80, 21.00, 'agua-cielo-sin-gas-caja-20-l.webp', '7750670009454', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-alcalina-350-ml', 'Cielo', 'Agua Cielo alcalina', '350 ml', 'Botella', 1.00, 1.20, '', '', false, 'makro,plazavea', 'Aguas'],
+    ['agua-cielo-alcalina-650-ml', 'Cielo', 'Agua Cielo alcalina', '650 ml', 'Botella', 1.04, 1.30, 'agua-cielo-alcalina-650-ml.webp', '7750670015325', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-con-gas-625-ml', 'Cielo', 'Agua Cielo con gas', '625 ml', 'Botella', 0.80, 1.30, 'agua-cielo-con-gas-625-ml.webp', '7750670336901', false, 'makro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sabor-limon-600-ml', 'Cielo', 'Agua Cielo sabor Limón', '600 ml', 'Botella', 1.36, 1.70, 'agua-cielo-sabor-limon-600-ml.webp', '7750670020909', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sabor-limon-1-72-l', 'Cielo', 'Agua Cielo sabor Limón', '1.72 L', 'Botella', 3.50, 3.90, 'agua-cielo-sabor-limon-1-72-l.webp', '7750670021043', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sabor-manzana-600-ml', 'Cielo', 'Agua Cielo sabor Manzana', '600 ml', 'Botella', 1.65, 1.70, 'agua-cielo-sabor-manzana-600-ml.webp', '7750670020893', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sabor-manzana-1-72-l', 'Cielo', 'Agua Cielo sabor Manzana', '1.72 L', 'Botella', 3.12, 3.90, 'agua-cielo-sabor-manzana-1-72-l.webp', '7750670021029', true, 'metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sabor-maracuya-600-ml', 'Cielo', 'Agua Cielo sabor Maracuyá', '600 ml', 'Botella', 1.65, 1.70, 'agua-cielo-sabor-maracuya-600-ml.webp', '7750670020916', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-cielo-sabor-naranja-600-ml', 'Cielo', 'Agua Cielo sabor Naranja', '600 ml', 'Botella', 1.50, 1.70, 'agua-cielo-sabor-naranja-600-ml.webp', '7750670020985', false, 'makro,metro,plazavea,wong', 'Aguas'],
+
+    ['agua-san-mateo-sin-gas-600-ml', 'San Mateo', 'Agua San Mateo sin gas', '600 ml', 'Botella', 1.47, 2.00, 'agua-san-mateo-sin-gas-600-ml.webp', '7757754299824', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-mateo-sin-gas-2-5-l', 'San Mateo', 'Agua San Mateo sin gas', '2.5 L', 'Botella', 3.33, 3.50, 'agua-san-mateo-sin-gas-2-5-l.webp', '7751271987417', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-mateo-sin-gas-bidon-7-l', 'San Mateo', 'Agua San Mateo sin gas', '7 L', 'Bidón', 6.56, 8.20, 'agua-san-mateo-sin-gas-bidon-7-l.webp', '7751271987349', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-mateo-con-gas-600-ml', 'San Mateo', 'Agua San Mateo con gas', '600 ml', 'Botella', 1.75, 2.00, 'agua-san-mateo-con-gas-600-ml.webp', '7757754299831', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-mateo-con-gas-1-5-l', 'San Mateo', 'Agua San Mateo con gas', '1.5 L', 'Botella', 2.50, 2.90, 'agua-san-mateo-con-gas-1-5-l.webp', '7751271987370', false, 'makro,metro,plazavea,wong', 'Aguas'],
+
+    ['agua-san-carlos-sin-gas-500-ml', 'San Carlos', 'Agua San Carlos sin gas', '500 ml', 'Botella', 0.55, 1.00, 'agua-san-carlos-sin-gas-500-ml.webp', '7401005909856', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-carlos-sin-gas-3-l', 'San Carlos', 'Agua San Carlos sin gas', '3 L', 'Botella', 2.56, 3.20, 'agua-san-carlos-sin-gas-3-l.webp', '7751655000763', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-carlos-sin-gas-caja-20-l', 'San Carlos', 'Agua San Carlos sin gas', '20 L', 'Caja', 18.16, 22.70, 'agua-san-carlos-sin-gas-caja-20-l.webp', '7401005909962', true, 'makro,plazavea,wong', 'Aguas'],
+    ['agua-san-carlos-con-gas-500-ml', 'San Carlos', 'Agua San Carlos con gas', '500 ml', 'Botella', 0.88, 1.00, 'agua-san-carlos-con-gas-500-ml.webp', '7751912000291', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-san-carlos-sabor-limon-600-ml', 'San Carlos', 'Agua San Carlos sabor Limón', '600 ml', 'Botella', 1.04, 1.50, 'agua-san-carlos-sabor-limon-600-ml.webp', '7401005916854', false, 'makro,plazavea', 'Aguas'],
+    ['agua-san-carlos-sabor-manzana-600-ml', 'San Carlos', 'Agua San Carlos sabor Manzana', '600 ml', 'Botella', 1.04, 1.50, 'agua-san-carlos-sabor-manzana-600-ml.webp', '7401005916847', false, 'makro,plazavea', 'Aguas'],
+
+    ['agua-loa-sin-gas-625-ml', 'Loa', 'Agua Loa sin gas', '625 ml', 'Botella', 0.79, 1.30, 'agua-loa-sin-gas-625-ml.webp', '7751731004418', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-loa-sin-gas-1-l', 'Loa', 'Agua Loa sin gas', '1 L', 'Botella', 1.84, 2.30, 'agua-loa-sin-gas-1-l.webp', '7751731004432', true, 'makro,metro,plazavea', 'Aguas'],
+    ['agua-loa-sin-gas-2-5-l', 'Loa', 'Agua Loa sin gas', '2.5 L', 'Botella', 2.00, 2.50, 'agua-loa-sin-gas-2-5-l.webp', '7751731004449', true, 'metro,plazavea,wong', 'Aguas'],
+    ['agua-loa-con-gas-lata-355-ml', 'Loa', 'Agua Loa con gas', '355 ml', 'Lata', 3.12, 3.90, 'agua-loa-con-gas-lata-355-ml.webp', '', true, 'metro,wong', 'Aguas'],
+    ['agua-loa-con-gas-625-ml', 'Loa', 'Agua Loa con gas', '625 ml', 'Botella', 0.96, 1.20, 'agua-loa-con-gas-625-ml.webp', '7751731006771', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-loa-sabor-granadilla-625-ml', 'Loa', 'Agua Loa sabor Granadilla', '625 ml', 'Botella', 1.12, 1.40, 'agua-loa-sabor-granadilla-625-ml.webp', '7751731007563', true, 'metro,plazavea,wong', 'Aguas'],
+    ['agua-loa-sabor-lima-limon-625-ml', 'Loa', 'Agua Loa sabor Lima limón', '625 ml', 'Botella', 1.12, 1.40, 'agua-loa-sabor-lima-limon-625-ml.webp', '7751731006825', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-loa-sabor-limon-lata-355-ml', 'Loa', 'Agua Loa sabor Limón', '355 ml', 'Lata', 3.12, 3.90, 'agua-loa-sabor-limon-lata-355-ml.webp', '7751731007228', true, 'metro,wong', 'Aguas'],
+    ['agua-loa-sabor-mandarina-625-ml', 'Loa', 'Agua Loa sabor Mandarina', '625 ml', 'Botella', 1.12, 1.40, 'agua-loa-sabor-mandarina-625-ml.webp', '7751731007570', true, 'metro,plazavea,wong', 'Aguas'],
+    ['agua-loa-sabor-manzana-lata-355-ml', 'Loa', 'Agua Loa sabor Manzana', '355 ml', 'Lata', 3.12, 3.90, 'agua-loa-sabor-manzana-lata-355-ml.webp', '7751731007242', true, 'metro,wong', 'Aguas'],
+    ['agua-loa-sabor-manzana-625-ml', 'Loa', 'Agua Loa sabor Manzana', '625 ml', 'Botella', 1.32, 1.40, 'agua-loa-sabor-manzana-625-ml.webp', '7751731007112', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-loa-sabor-pina-lata-355-ml', 'Loa', 'Agua Loa sabor Piña', '355 ml', 'Lata', 3.12, 3.90, 'agua-loa-sabor-pina-lata-355-ml.webp', '7751731007235', true, 'metro,wong', 'Aguas'],
+    ['agua-loa-sabor-pina-625-ml', 'Loa', 'Agua Loa sabor Piña', '625 ml', 'Botella', 1.32, 1.40, 'agua-loa-sabor-pina-625-ml.webp', '7751731006818', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-loa-sabor-pina-1-5-l', 'Loa', 'Agua Loa sabor Piña', '1.5 L', 'Botella', 2.32, 2.90, 'agua-loa-sabor-pina-1-5-l.webp', '7751731007327', true, 'metro,plazavea', 'Aguas'],
+
+    ['agua-socosani-sin-gas-500-ml', 'Socosani', 'Agua Socosani sin gas', '500 ml', 'Botella', 1.20, 1.50, 'agua-socosani-sin-gas-500-ml.webp', '7755224000000', true, 'metro,plazavea,wong', 'Aguas'],
+    ['agua-socosani-con-gas-vidrio-355-ml', 'Socosani', 'Agua Socosani con gas', '355 ml', 'Vidrio', 3.58, 3.60, 'agua-socosani-con-gas-vidrio-355-ml.webp', '7755224000383', false, 'plazavea,wong', 'Aguas'],
+    ['agua-socosani-con-gas-500-ml', 'Socosani', 'Agua Socosani con gas', '500 ml', 'Botella', 1.44, 1.80, 'agua-socosani-con-gas-500-ml.webp', '7755224778213', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-socosani-con-gas-1-5-l', 'Socosani', 'Agua Socosani con gas', '1.5 L', 'Botella', 4.50, 5.00, 'agua-socosani-con-gas-1-5-l.webp', '7755224000307', false, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-socosani-sabor-frutos-rojos-500-ml', 'Socosani', 'Agua Socosani sabor Frutos rojos', '500 ml', 'Botella', 1.28, 1.60, 'agua-socosani-sabor-frutos-rojos-500-ml.webp', '7755224000376', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-socosani-sabor-limon-500-ml', 'Socosani', 'Agua Socosani sabor Limón', '500 ml', 'Botella', 1.28, 1.60, 'agua-socosani-sabor-limon-500-ml.webp', '7755224283762', true, 'makro,metro,plazavea,wong', 'Aguas'],
+    ['agua-socosani-sabor-manzana-500-ml', 'Socosani', 'Agua Socosani sabor Manzana', '500 ml', 'Botella', 1.60, 2.00, 'agua-socosani-sabor-manzana-500-ml.webp', '7755224000352', true, 'metro,wong', 'Aguas'],
+    ['agua-socosani-sabor-pera-500-ml', 'Socosani', 'Agua Socosani sabor Pera', '500 ml', 'Botella', 2.00, 2.30, 'agua-socosani-sabor-pera-500-ml.webp', '7755224000369', false, 'makro,plazavea', 'Aguas'],
+    ['agua-socosani-sabor-pina-500-ml', 'Socosani', 'Agua Socosani sabor Piña', '500 ml', 'Botella', 1.28, 1.60, 'agua-socosani-sabor-pina-500-ml.webp', '7755224000017', true, 'makro,plazavea,wong', 'Aguas'],
+
+    ['agua-andea-sin-gas-600-ml', 'Andea', 'Agua Andea sin gas', '600 ml', 'Botella', 1.60, 2.00, 'agua-andea-sin-gas-600-ml.webp', '7759267000034', true, 'metro,plazavea,wong', 'Aguas'],
+    ['agua-andea-con-gas-600-ml', 'Andea', 'Agua Andea con gas', '600 ml', 'Botella', 1.76, 2.20, 'agua-andea-con-gas-600-ml.webp', '7759267000331', true, 'metro,plazavea,wong', 'Aguas'],
   ];
-  window.CASERITO_CATALOGO = L.map(([sku, brand, name, size, envase, cost, price, foto, barcode, costoEstimado, tiendas]) => ({
-    sku, brand, name, size, envase, cost, price, img: I(foto), barcode, costoEstimado, tiendas: tiendas.split(','), cat: 'Gaseosas',
+  window.CASERITO_CATALOGO = L.map(([sku, brand, name, size, envase, cost, price, foto, barcode, costoEstimado, tiendas, cat = 'Gaseosas']) => ({
+    sku, brand, name, size, envase, cost, price, img: I(foto), barcode, costoEstimado, tiendas: tiendas.split(','), cat,
   }));
-  window.CASERITO_MARCAS = ['Inca Kola', 'Coca-Cola', 'Sprite', 'Fanta', 'Pepsi', '7Up', 'Guaraná', 'Concordia', 'Crush', 'Kola Real', 'Big Cola', 'Oro', 'Kola Escocesa', 'Hey Fit', 'Schweppes', 'Evervess', 'Canada Dry', 'Dr Pepper', 'Sunkist', 'Britvic', 'Cassinelli', 'Cuisine & Co', 'Triple Kola'];
+  window.CASERITO_MARCAS = ['Inca Kola', 'Coca-Cola', 'Sprite', 'Fanta', 'Pepsi', '7Up', 'Guaraná', 'Concordia', 'Crush', 'Kola Real', 'Big Cola', 'Oro', 'Kola Escocesa', 'Hey Fit', 'Schweppes', 'Evervess', 'Canada Dry', 'Dr Pepper', 'Sunkist', 'Britvic', 'Cassinelli', 'Cuisine & Co', 'Triple Kola', 'San Luis', 'Cielo', 'San Mateo', 'San Carlos', 'Loa', 'Socosani', 'Andea'];
 })();

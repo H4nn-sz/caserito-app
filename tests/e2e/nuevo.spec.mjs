@@ -74,3 +74,13 @@ test('recordar deuda arma un mensaje editable con el total', async ({ page }) =>
   const url = (await page.evaluate(() => window.__wa))[0];
   expect(decodeURIComponent(url.split('text=')[1])).toBe('Hola, ¿pasas mañana? Gracias');
 });
+
+test('el catálogo tiene aguas: se eligen por sección y entran en su categoría', async ({ page }) => {
+  await irA(page, 'Inventario');
+  await page.locator('[data-action="catalog"]').first().click();
+  await page.locator('[data-c="Aguas"]').click();
+  await expect(page.locator('#ctB [data-b="Inca Kola"]')).toHaveCount(0);
+  await page.locator('#ctB [data-b="San Mateo"]').click();
+  await page.locator('[data-sku="agua-san-mateo-sin-gas-600-ml"]').click();
+  await expect.poll(async () => (await estado(page)).products.find(p => p.sku === 'agua-san-mateo-sin-gas-600-ml')?.cat).toBe('Aguas');
+});

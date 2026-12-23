@@ -19,7 +19,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(os.path.dirname(AQUI))
 destino = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, 'fotos-originales', 'tiendas')
 os.makedirs(destino, exist_ok=True)
-CAT = json.load(open(os.path.join(AQUI, 'catalogo-app.json'), encoding='utf-8'))
+CAT = [c for f in ('catalogo-app.json', 'catalogo-aguas.json') for c in json.load(open(os.path.join(AQUI, f), encoding='utf-8'))]
 
 
 def bajar(url):

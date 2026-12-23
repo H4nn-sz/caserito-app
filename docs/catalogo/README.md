@@ -6,6 +6,7 @@ Esta carpeta guarda la evidencia.
 | Archivo | Qué es |
 |---|---|
 | [`gaseosas.md`](gaseosas.md) | Tabla legible de todas las gaseosas encontradas, por marca. |
+| [`aguas.md`](aguas.md), [`aguas-peru.json`](aguas-peru.json) | Lo mismo, para las aguas. |
 | [`gaseosas-peru.json`](gaseosas-peru.json) | Los mismos datos completos: código de barras, enlace a cada tienda, foto de cada tienda, precios. |
 
 ## Fuentes (gaseosas, 03/12/2026)
@@ -25,6 +26,15 @@ Después de limpiar se quitaron agua sin gas, vasos y juguetes. También se corr
 
 El resultado son **209 presentaciones** (191 gaseosas): marca + sabor + envase + tamaño.
 De las 191 gaseosas, **139 aparecen en 2 o más tiendas**.
+
+## Fuentes (aguas, 23/12/2026)
+
+La sección Aguas de las mismas tiendas: Plaza Vea 141 productos, Wong 171, Metro 129 y Makro 65. Resultado: **72 presentaciones**, de las que **65 aparecen en 2 o más tiendas** y entran a la app (San Luis, Cielo, San Mateo, San Carlos, Loa, Socosani y Andea).
+
+- No entran el agua tónica (ya está en gaseosas), las aguas importadas ni las marcas propias de los supermercados.
+- Se dejaron fuera San Luis 1 L (código 7750182001229) y San Luis 350 ml (7750182001823 y 7750182001816) porque las tiendas no coinciden en qué producto es.
+- Agua Cielo de 350 ml, sin gas y alcalina, no tiene foto de una sola botella: muestra sus iniciales.
+- Las fotos llevan fondo blanco (`tools/catalogo/fondo_blanco.py`).
 
 ## Lo que se encontró al comparar con el catálogo actual de la app
 
@@ -58,7 +68,7 @@ No hay vidrio de 625 ml ni de 1 L, ni botellas retornables. Esas se venden por d
 
 | Regla | Detalle |
 |---|---|
-| Qué entra | Solo gaseosas que aparecen en **2 o más** de las 4 tiendas. Hoy son 139 productos de 23 marcas. |
+| Qué entra | Solo productos que aparecen en **2 o más** de las 4 tiendas. Hoy son 139 gaseosas y 65 aguas. |
 | Precio sugerido | El precio más bajo de **una unidad** en supermercado, redondeado a 10 céntimos. Si solo se vende en paquete: costo por unidad × 1.25. |
 | Costo | El precio por unidad del **paquete** más barato (casi siempre Makro), si sale menor que el precio. Si no hay paquete, o el paquete sale más caro, se usa el 80 % del precio y el producto queda marcado `costoEstimado: true`. |
 | Envase | "Lata importada" cuando el código de barras de la lata no es peruano (no empieza con `775`). |
@@ -83,7 +93,20 @@ python tools/fotos/procesar.py --entrada fotos-originales/tiendas --sin-bordes-s
 python tools/catalogo/escribir_js.py       # escribe catalogo.js e img/productos/CREDITOS.md
 ```
 
-Solo usa la librería estándar de Python. Los precios cambian cada semana: la fecha de extracción va en `gaseosas.md`.
+Para las aguas:
+
+```bash
+mkdir datos && cd datos
+python ../tools/catalogo/descargar.py aguas
+python ../tools/catalogo/normalizar.py
+python ../tools/catalogo/aguas.py          # agrupa, elige y escribe docs/catalogo/aguas*
+cd ..
+python tools/catalogo/fotos.py fotos-originales/aguas
+python tools/catalogo/fondo_blanco.py fotos-originales/aguas
+python tools/catalogo/escribir_js.py
+```
+
+Los datos se leen solo con la librería estándar de Python; las fotos necesitan Pillow. Los precios cambian cada semana: la fecha de extracción va en `gaseosas.md`.
 
 ## Sobre las fotos
 

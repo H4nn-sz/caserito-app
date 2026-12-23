@@ -115,7 +115,7 @@
     plin: { n: 'Plin', ic: 'phone', cls: 'plin', badge: '<span class="pm" style="background:var(--plin)">P</span>' },
     fiado: { n: 'Fiado', ic: 'book', cls: 'fiado', badge: '<span class="pm" style="background:var(--warn)">F</span>' },
   };
-  const CAT_ORDER = ['Gaseosas', 'Bebidas', 'Abarrotes', 'Panadería', 'Snacks', 'Limpieza', 'Cuidado', 'Otros'];
+  const CAT_ORDER = ['Gaseosas', 'Aguas', 'Bebidas', 'Abarrotes', 'Panadería', 'Snacks', 'Limpieza', 'Cuidado', 'Otros'];
   const CAT_COLORS = ['#05603a', '#175cd3', '#b54708', '#c11574', '#6938ef', '#0e7090', '#475467', '#a15c07'];
   const cats = () => [...new Set(S.products.map(p => p.cat))].sort((a, b) => (CAT_ORDER.indexOf(a) + 1 || 99) - (CAT_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
   const catColor = c => CAT_COLORS[Math.abs([...c].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7)) % CAT_COLORS.length];
@@ -627,7 +627,7 @@
       <div class="row" style="gap:8px;align-items:stretch"><div class="search" style="flex:1;margin:0">${ic('search', 'sm')}<input id="posQ" class="input" placeholder="Buscar producto o marca" value="${esc(ui.posQuery)}" aria-label="Buscar producto"></div>
         <button class="btn light scan-btn" data-action="scan" data-v="vender" aria-label="Escanear código de barras">${ic('scan', 'sm')}</button></div>
       <div class="chips">${['Todas', ...allCats].map(c => `<button class="chip ${ui.posCat === c ? 'on' : ''}" data-action="pos-cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-      ${ui.posCat === 'Gaseosas' && brands.length > 1 ? `<div class="chips">${['Todas', ...brands].map(b => `<button class="chip ${ui.posBrand === b ? 'on' : ''}" data-action="pos-brand" data-v="${esc(b)}">${b === 'Todas' ? 'Todas las marcas' : esc(b)}</button>`).join('')}</div>` : ''}
+      ${ui.posCat !== 'Todas' && brands.length > 1 ? `<div class="chips">${['Todas', ...brands].map(b => `<button class="chip ${ui.posBrand === b ? 'on' : ''}" data-action="pos-brand" data-v="${esc(b)}">${b === 'Todas' ? 'Todas las marcas' : esc(b)}</button>`).join('')}</div>` : ''}
       ${grid || `<div class="empty"><span class="circ">${ic('search')}</span>${S.products.length ? 'No encontramos ese producto.' : 'Todavía no tienes productos. Agrega el primero para vender.'}<br><button class="btn sm ghost" data-action="add-menu" style="margin-top:10px">${ic('plus', 'xs')} Agregar producto</button></div>`}
       <div class="pos-pad"></div>
       ${count ? `<div class="cartbar"><div><div class="small" style="opacity:.75">${count} producto${count > 1 ? 's' : ''}</div><b class="num">${money(cartTotal())}</b></div>
@@ -938,7 +938,7 @@
         if (l) l.onclick = () => { closeSheet(); renderPOS(); };
         if (c) c.onclick = () => { renderPOS(); openCheckout(); };
       };
-      // Producto que no está en la lista: se busca en el catálogo de gaseosas; si no, se ofrece crearlo
+      // Producto que no está en la lista: se busca en el catálogo; si no, se ofrece crearlo
       const noEsta = codigo => {
         const c = E.buscar(codigo, window.CASERITO_CATALOGO || []);
         estado(`El código ${codigo} no está en tu lista.`, 'down');
@@ -1023,7 +1023,7 @@
       <div class="chips">
         ${['Todos', 'Por acabarse'].map(c => `<button class="chip ${ui.invFilter === c ? 'on' : ''}" data-action="inv-filter" data-v="${c}">${c}</button>`).join('')}
         <button class="chip" data-action="scan" data-v="inventario">${ic('scan', 'xs')} Escanear</button>
-        <button class="chip" data-action="catalog">${ic('grid', 'xs')} Catálogo de gaseosas</button>
+        <button class="chip" data-action="catalog">${ic('grid', 'xs')} Catálogo de bebidas</button>
         <button class="chip" data-action="categories">${ic('folder', 'xs')} Categorías</button>
       </div>
       ${em ? '<div class="muted small" style="margin:4px 2px">Marca los productos que no vendes y quítalos de tu lista.</div>' : ''}
@@ -1050,31 +1050,36 @@
   }
   function openAddMenu() {
     sheet('Agregar producto', `
-      <button class="alert-row" data-action="catalog"><span class="ai brand">${ic('grid', 'sm')}</span><span class="t"><b>Elegir del catálogo de gaseosas</b><span>${(window.CASERITO_CATALOGO || []).length} gaseosas que se venden en el Perú, con foto y precio de referencia</span></span>${ic('chev', 'sm')}</button>
+      <button class="alert-row" data-action="catalog"><span class="ai brand">${ic('grid', 'sm')}</span><span class="t"><b>Elegir del catálogo de bebidas</b><span>${(window.CASERITO_CATALOGO || []).length} gaseosas y aguas que se venden en el Perú, con foto y precio de referencia</span></span>${ic('chev', 'sm')}</button>
       <button class="alert-row" data-action="new-product"><span class="ai warn">${ic('edit', 'sm')}</span><span class="t"><b>Crear producto propio</b><span>Cualquier producto, con tu propia foto</span></span>${ic('chev', 'sm')}</button>`);
   }
 
-  // ---------- Catálogo de gaseosas ----------
+  // ---------- Catálogo de bebidas (gaseosas y aguas) ----------
   // Ficha del catálogo convertida en producto de la bodega (todavía sin stock)
-  const delCatalogo = c => ({ sku: c.sku, name: c.name, size: c.size, brand: c.brand, img: c.img, barcode: c.barcode, cat: 'Gaseosas', cost: c.cost, price: c.price, stock: 0, min: 6 });
+  const delCatalogo = c => ({ sku: c.sku, name: c.name, size: c.size, brand: c.brand, img: c.img, barcode: c.barcode, cat: c.cat, cost: c.cost, price: c.price, stock: 0, min: 6 });
   function openCatalog(brand) {
     const CAT = window.CASERITO_CATALOGO || [];
-    let b = brand || 'Todas', q = '';
-    sheet('Catálogo de gaseosas', `
+    const secciones = [...new Set(CAT.map(c => c.cat))];
+    let cat = 'Todas', b = brand || 'Todas', q = '';
+    sheet('Catálogo de bebidas', `
       <div class="search">${ic('search', 'sm')}<input id="ctQ" class="input" placeholder="Buscar: Inca Kola 1.5, lata…" aria-label="Buscar en catálogo"></div>
+      <div class="chips" id="ctC"></div>
       <div class="chips" id="ctB"></div>
       <div id="ctL"></div>
       <p class="muted small">Precios sugeridos de referencia en Lima; puedes cambiarlos. Algunas fotos son referenciales.</p>`, body => {
       const paint = () => {
         if (!$('#ctB') || !document.body.contains(body)) return;       // la hoja ya es otra
-        $('#ctB').innerHTML = ['Todas', ...window.CASERITO_MARCAS].map(x => `<button class="chip ${b === x ? 'on' : ''}" data-b="${esc(x)}">${x === 'Todas' ? 'Todas las marcas' : esc(x)}</button>`).join('');
-        const items = CAT.filter(c => (b === 'Todas' || c.brand === b) && `${c.name} ${c.size} ${c.envase}`.toLowerCase().includes(q));
+        const deSeccion = CAT.filter(c => cat === 'Todas' || c.cat === cat);
+        $('#ctC').innerHTML = ['Todas', ...secciones].map(x => `<button class="chip ${cat === x ? 'on' : ''}" data-c="${esc(x)}">${esc(x)}</button>`).join('');
+        $('#ctB').innerHTML = ['Todas', ...window.CASERITO_MARCAS.filter(m => deSeccion.some(c => c.brand === m))].map(x => `<button class="chip ${b === x ? 'on' : ''}" data-b="${esc(x)}">${x === 'Todas' ? 'Todas las marcas' : esc(x)}</button>`).join('');
+        const items = deSeccion.filter(c => (b === 'Todas' || c.brand === b) && `${c.name} ${c.size} ${c.envase}`.toLowerCase().includes(q));
         const brands = [...new Set(items.map(c => c.brand))];
         $('#ctL').innerHTML = brands.map(br => `<div class="subgroup-h">${esc(br)}</div>` + items.filter(c => c.brand === br).map(c => {
           const have = S.products.some(p => p.sku === c.sku);
-          return `<div class="li">${pimg(c)}<div class="main"><div class="name">${esc(c.name)} ${esc(c.size)}</div><div class="meta">${esc(c.envase)} · en súper ${money(c.price)}</div></div>
+          return `<div class="li">${pimg(c)}<div class="main"><div class="name">${esc(c.name)}</div><div class="meta"><b>${esc(c.size)}</b> · ${esc(c.envase)} · en súper ${money(c.price)}</div></div>
             ${have ? `<span class="badge good">${ic('check', 'xs')} En tu lista</span>` : `<button class="btn sm ghost" data-sku="${c.sku}">${ic('plus', 'xs')} Agregar</button>`}</div>`;
         }).join('')).join('') || `<div class="empty">Sin resultados</div>`;
+        body.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { cat = x.dataset.c; b = 'Todas'; paint(); });
         body.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { b = x.dataset.b; paint(); });
         body.querySelectorAll('[data-sku]').forEach(x => x.onclick = () => unaVez('sku:' + x.dataset.sku, async () => {
           const c = CAT.find(k => k.sku === x.dataset.sku);
@@ -1575,7 +1580,7 @@
     sheet('¿Cómo uso Caserito?', `
       <ol class="help-list">
         <li><b>Vender:</b> toca los productos y luego <i>Cobrar</i>. Elige efectivo, Yape, Plin o fiado. Te calcula el vuelto.</li>
-        <li><b>Inventario:</b> tus productos ordenados por categoría y marca. Con <i>Agregar</i> eliges gaseosas del catálogo o creas las tuyas con foto. Con <i>Editar lista</i> quitas las que no vendes.</li>
+        <li><b>Inventario:</b> tus productos ordenados por categoría y marca. Con <i>Agregar</i> eliges gaseosas y aguas del catálogo o creas las tuyas con foto. Con <i>Editar lista</i> quitas las que no vendes.</li>
         <li><b>Inicio:</b> <i>Resumen</i> muestra lo importante del día; <i>Reportes</i> tiene gráficos, lo más y menos vendido, entradas y salidas.</li>
         <li><b>Ocultar montos:</b> toca el ojo junto a las ventas de hoy si hay gente mirando.</li>
         <li><b>Calcular:</b> calculadora, precio sugerido y reparto de ganancias.</li>

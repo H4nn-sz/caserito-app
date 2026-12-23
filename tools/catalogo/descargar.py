@@ -1,13 +1,17 @@
-"""Descarga todos los productos de la sección Gaseosas de supermercados peruanos
-que usan la plataforma VTEX (API pública de catálogo, sin login).
+"""Descarga todos los productos de una sección de supermercados peruanos
+Uso: python descargar.py [gaseosas|aguas]   (por defecto gaseosas)
+Son tiendas que usan la plataforma VTEX (API pública de catálogo, sin login).
 Deja un raw_<tienda>.json por tienda en la carpeta actual."""
-import json, time, urllib.request
+import json, sys, time, urllib.request
+
+SECCION = sys.argv[1] if len(sys.argv) > 1 else 'gaseosas'
+assert SECCION in ('gaseosas', 'aguas'), 'Sección desconocida: ' + SECCION
 
 FUENTES = {
-    'plazavea': 'https://www.plazavea.com.pe/api/catalog_system/pub/products/search/bebidas/gaseosas',
-    'wong': 'https://www.wong.pe/api/catalog_system/pub/products/search/aguas-y-bebidas/gaseosas',
-    'metro': 'https://www.metro.pe/api/catalog_system/pub/products/search/aguas-y-bebidas/gaseosas',
-    'makro': 'https://www.makro.plazavea.com.pe/api/catalog_system/pub/products/search/bebidas/gaseosas',
+    'plazavea': 'https://www.plazavea.com.pe/api/catalog_system/pub/products/search/bebidas/' + SECCION,
+    'wong': 'https://www.wong.pe/api/catalog_system/pub/products/search/aguas-y-bebidas/' + SECCION,
+    'metro': 'https://www.metro.pe/api/catalog_system/pub/products/search/aguas-y-bebidas/' + SECCION,
+    'makro': 'https://www.makro.plazavea.com.pe/api/catalog_system/pub/products/search/bebidas/' + SECCION,
 }
 
 
