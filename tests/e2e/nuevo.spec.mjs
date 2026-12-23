@@ -84,3 +84,12 @@ test('el catálogo tiene aguas: se eligen por sección y entran en su categoría
   await page.locator('[data-sku="agua-san-mateo-sin-gas-600-ml"]').click();
   await expect.poll(async () => (await estado(page)).products.find(p => p.sku === 'agua-san-mateo-sin-gas-600-ml')?.cat).toBe('Aguas');
 });
+
+test('el buscador del catálogo no pide tildes ni orden exacto', async ({ page }) => {
+  await irA(page, 'Inventario');
+  await page.locator('[data-action="catalog"]').first().click();
+  for (const q of ['bidon', 'limon cielo', 'san luis 2,5 litros']) {
+    await page.locator('#ctQ').fill(q);
+    await expect(page.locator('#ctL [data-sku]').first()).toBeVisible();
+  }
+});

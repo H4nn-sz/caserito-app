@@ -63,18 +63,26 @@
     const t = norm(texto);
     if (/\bayer\b/.test(t)) return 'ayer';
     if (/\bhoy\b/.test(t)) return 'hoy';
-    if (/semana/.test(t)) return 'semana';
+    if (/semana|\b(7|siete) dias\b/.test(t)) return 'semana';
     return 'mes';
   }
 
   // Periodos que la app todavía no sabe calcular: mejor decirlo que contestar con otro periodo
-  const periodoNoSoportado = texto => /\b(pasad[oa]|anterior|ano|anual|anteayer|quincena|enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre)\b/.test(norm(texto));
+  function periodoNoSoportado(texto) {
+    const t = norm(texto);
+    return /\b(pasad[oa]|anterior|ano|anual|anteayer|quincena|fin de semana|desde|en la (manana|tarde|noche)|esta (manana|tarde|noche))\b/.test(t) ||
+      new RegExp('\\b(' + DIAS + '|' + MESES + ')\\b').test(t) || (/\bayer\b/.test(t) && /\bhoy\b/.test(t)) || /\b(?!7\b)\d+ dias\b/.test(t);
+  }
+  const FORMA_PAGO = /yape|yapea|plin|efectivo|tarjeta|transferencia|\bfiad/;
 
   // Qué orden (src/ia/ordenes.js) contesta la pregunta según las reglas; null si no la entienden.
   function entenderReglas(texto) {
     const t = norm(texto);
     // Otros temas que comparten palabras con los de la bodega: mejor no contestar que contestar otra cosa
-    if (/\bquien gano\b|partido|loteria|\b(borra|borrar|elimina|eliminar)\b/.test(t)) return null;
+    if (/\bquien gano\b|partido|loteria/.test(t) || pideCambio(t)) return null;
+    // Gastos, pagos que uno hace, o lo vendido por una sola forma de pago: todavía no se calcula, y dar el total confunde
+    if (/\bgast(e|o|os|amos|ado)\b|\bpag(o|ue|ar) (de|por|la|el)\b|\bya (me )?pago\b/.test(t)) return null;
+    if (FORMA_PAGO.test(t) && /\b(hoy|ayer|semana)\b/.test(t)) return null;
     // Frases completas primero: "vender más" pide consejos, "falta cobrar" pide fiados
     if (/\bcomo (hago|puedo|hacer|le hago)\b.*(vend|compr|gan|mejor)/.test(t)) return 'consejos';
     if (/\bme (deb|estan deb|falta(n)? (por )?cobrar)|\b(debiendo|por cobrar|falta cobrar)\b|\bno (me )?(ha|han) pagado\b|\b(plata|dinero)\b.*\ben la calle\b/.test(t)) return 'fiados';
@@ -92,29 +100,58 @@
   }
 
   // Preguntas sobre UN producto o UN cliente: "¿cuánta Inca Kola de litro me queda?", "¿a cuánto vendo el arroz?",
-  // "¿cuánto arroz vendí esta semana?", "¿cuánto me debe Ana?". Solo contesta si reconoce el nombre en los datos;
-  // si no, devuelve null y siguen las reglas generales. `interpretar` es el de Dictar venta (src/ui/voz.js).
-  const PALABRAS_PREGUNTA = /\b(cuant[oa]s?|cual|que|es|el|la|los|las|me|se|te|le|lo|a|en|mi|mis|tengo|tenemos|hay|queda|quedan|quedo|vendi|vendo|vendio|vendimos|vendido|vendida|vende|venden|he|ha|gane|gano|ganado|gana|deja|cuesta|cuestan|costo|vale|valen|esta|estan|precio|precios|stock|unidades|hoy|ayer|este|esta|semana|mes|ultimos|dias|todavia|aun|ya|caserito|dime|oye|y|con|por|del|tienda|bodega)\b/g;
-  function entenderDetalle(texto, { productos, clientes, interpretar }) {
-    const t = norm(texto).replace(/[¿?¡!]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (/\bdeb(e|en)\b/.test(t)) {
-      const palabras = new Set(t.split(/[^a-z0-9ñ]+/));
-      // Todas las palabras del nombre, o el nombre de pila si nadie más se llama así
-      const partes = clientes.map(c => ({ c, p: norm(c).split(/[^a-z0-9ñ]+/).filter(w => w.length > 2 && !/^(don|dona|sra|senora|senor)$/.test(w)) })).filter(x => x.p.length);
-      const completos = partes.filter(x => x.p.every(w => palabras.has(w)));
-      const hallados = completos.length ? completos : partes.filter(x => palabras.has(x.p[0]));
-      return hallados.length ? { tipo: 'deuda', clientes: hallados.map(x => x.c) } : null;
+  // "¿cuánto arroz vendí esta semana?", "¿cuánto me debe Ana?". Solo contesta si TODO lo que se nombró calza con los
+  // datos ("leche condensada" no es "leche evaporada"). `buscarProductos` es de src/ui/voz.js. Devuelve:
+  //   { tipo: 'stock' | 'precio' | 'vendido', pids }   { tipo: 'vendido', categoria }   { tipo: 'deuda', clientes, nombre }
+  //   { tipo: 'no_encontrado', nombre }  nombra algo que no está en la lista: mejor decirlo que contestar por otro
+  //   null  si no es una de estas preguntas
+  const CORTESIA = 'don|dona|sra|sr|senora|senor|senorita|joven|vecin[oa]|tia|tio|casera|casero';
+  const DIAS = 'lunes|martes|miercoles|jueves|viernes|sabado|domingo';
+  const MESES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre';
+  const RELLENO = new RegExp('\\b(cuant[oa]s?|cual|que|es|son|el|la|los|las|lo|me|se|te|le|les|nos|a|al|en|de|del|mi|mis|como|si|ha|han|he|hay|tengo|tenemos|' +
+    'queda|quedan|quedo|sobra|sobran|vendi|vendo|vendio|vendimos|vendido|vendida|vendidas|vendidos|vende|venden|vendiendo|gane|gano|ganado|gana|deja|dejan|' +
+    'compro|cuesta|cuestan|costo|vale|valen|sale|salen|esta|estan|precio|precios|stock|unidad|unidades|total|todo|ahora|ahorita|hasta|todavia|aun|ya|' +
+    'hoy|ayer|este|esta|semana|mes|ultimos|ultimas|dias?|por|para|cada|una|uno|un|caserito|dime|oye|hola|porfa|favor|tienda|bodega|negocio|' +
+    'plata|dinero|soles|ganancia|venta|ventas|producto|productos|cosas|limpio|neto|fin|desde|manana|tarde|noche|pasad[oa]|anterior|ano|anteayer|quincena|' +
+    DIAS + '|' + MESES + ')\\b', 'g');
+  const ortografia = t => t.replace(/\bked/g, 'qued').replace(/\bdeve/g, 'debe').replace(/\be vendido\b/g, 'he vendido');
+  const sinRelleno = t => t.replace(RELLENO, ' ').replace(/\s+/g, ' ').trim();
+
+  function entenderDetalle(texto, { productos, clientes, buscarProductos }) {
+    const t = ortografia(norm(texto).replace(/[¿?¡!]/g, ' ').replace(/[.,](?!\d)/g, ' ')).replace(/\s+/g, ' ').trim();
+    if (/\bdeben?\b/.test(t)) {
+      const dichas = sinRelleno(t.replace(/\b(deben?|algo|cuenta|fiado|fiados|deuda)\b/g, ' ').replace(new RegExp('\\b(' + CORTESIA + ')\\b', 'g'), ' ')).split(/[^a-z0-9ñ]+/).filter(Boolean);
+      if (!dichas.length || /\b(quien|quienes|gente|mas|menos)\b/.test(t)) return null;
+      // Cada palabra dicha tiene que estar en el nombre: "Carmen López" no es "Sra. Carmen"
+      const hallados = clientes.filter(c => { const p = norm(c).split(/[^a-z0-9ñ]+/); return dichas.every(w => p.includes(w)); });
+      return { tipo: 'deuda', clientes: hallados, nombre: dichas.join(' ') };
     }
-    const tipo = /\b(vendi|vendimos|vendido|vendida|se vendio|gane|ganado|gano|gana|deja)\b/.test(t) ? 'vendido'
-      : /\b(precio|a cuanto|cuesta|cuestan|vale|valen)\b/.test(t) ? 'precio'
-        : /\b(queda|quedan|stock|tengo|hay)\b/.test(t) && /\b(cuant[oa]s?|queda|quedan|stock)\b/.test(t) ? 'stock' : null;
+    const tipo = /\b(por cada|cada un[oa]|por unidad)\b/.test(t) && /\b(gan|dej|cuest|vend)/.test(t) ? 'precio'
+      : /\b(vendi|vendimos|vendid[oa]s?|vendio|gane|ganado|gano|gana|dejan?)\b/.test(t) ? 'vendido'
+        : /\b(precio|a cuanto|a como|cuestan?|valen?|cuanto salen?)\b/.test(t) ? 'precio'
+          : /\b(quedan?|sobran?|stock|tengo|hay)\b/.test(t) && (/\b(cuant[oa]s?|quedan?|sobran?|stock)\b/.test(t) || /^(hay|tengo)\b/.test(t)) ? 'stock' : null;
     if (!tipo || /\b(mas|menos|mejor|peor)\b/.test(t)) return null;
-    const nombre = t.replace(PALABRAS_PREGUNTA, ' ').replace(/\s+/g, ' ').trim();
-    if (!nombre) return null;
-    const r = interpretar(nombre, productos);
-    if (r.items.length !== 1 || r.noEntendi.length) return null;
-    const it = r.items[0];
-    return { tipo, pids: it.dudoso ? [it.pid, ...it.alternativas] : [it.pid] };
+    // "por Yape": la cuenta por producto no separa formas de pago
+    if (tipo === 'vendido' && FORMA_PAGO.test(t)) return null;
+    const nombre = sinRelleno(t);
+    if (!/[a-z]/.test(nombre)) return null;
+    if (tipo === 'vendido') {
+      const plural = w => w.replace(/s$/, '');
+      const categoria = productos.map(p => p.cat).find(c => c && plural(norm(c)) === plural(nombre));
+      if (categoria) return { tipo, categoria };
+    }
+    const pids = buscarProductos(nombre, productos);
+    if (pids.length) return { tipo, pids };
+    const general = entenderReglas(t);
+    if (general ? !['ventas_hoy', 'ganancia', 'reponer'].includes(general) : tipo === 'vendido' || /\b(plata|dinero)\b/.test(t)) return null;
+    return { tipo: 'no_encontrado', nombre };
+  }
+  // Pide borrar o cambiar algo: el asistente solo contesta preguntas
+  const pideCambio = texto => /\b(borra|borrar|borrame|elimina|eliminar|anula|anular)\b/.test(norm(texto));
+  // ¿Lleva el nombre de un cliente? Entonces no sale del celular, ni con la IA activada
+  function nombraCliente(texto, clientes) {
+    const dichas = new Set(norm(texto).split(/[^a-z0-9ñ]+/));
+    return clientes.some(c => norm(c).split(/[^a-z0-9ñ]+/).some(w => w.length > 2 && !new RegExp('^(' + CORTESIA + '|del|los|las)$').test(w) && dichas.has(w)));
   }
 
   // Saludos y conversación básica: solo si el mensaje es eso y nada más ("hola, cuánto gané" sigue siendo una pregunta)
@@ -130,7 +167,7 @@
     return Object.keys(CHARLA).find(k => CHARLA[k].test(t)) || null;
   }
 
-  const api = { norm, charla, entenderCalculo, calcularGanancia, periodo, periodoNoSoportado, entenderReglas, entenderDetalle };
+  const api = { norm, charla, entenderCalculo, calcularGanancia, periodo, periodoNoSoportado, entenderReglas, entenderDetalle, pideCambio, nombraCliente };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CaseritoAsistente = api;
 })(typeof window !== 'undefined' ? window : globalThis);

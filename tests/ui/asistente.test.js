@@ -83,13 +83,13 @@ test('otras formas de preguntar lo mismo', () => {
 });
 
 // ---------- Un producto o un cliente ----------
-const { interpretar } = require('../../src/ui/voz.js');
+const { buscarProductos } = require('../../src/ui/voz.js');
 const productos = [
   { id: 'ik1', name: 'Inca Kola', size: '1 L', brand: 'Inca Kola', cat: 'Gaseosas', price: 5 },
   { id: 'ik5', name: 'Inca Kola', size: '500 ml', brand: 'Inca Kola', cat: 'Gaseosas', price: 3.6 },
   { id: 'arroz', name: 'Arroz extra 1 kg', cat: 'Abarrotes', price: 5 },
 ];
-const detalle = q => A.entenderDetalle(q, { productos, clientes: ['Ana', 'Sra. Rosa Pérez', 'Rosa Quispe'], interpretar });
+const detalle = q => A.entenderDetalle(q, { productos, clientes: ['Ana', 'Sra. Rosa Pérez', 'Rosa Quispe', 'Juan', 'Juan Carlos'], buscarProductos });
 
 test('pregunta por un producto: existencias, precio o ventas', () => {
   assert.deepEqual(detalle('¿Cuánta Inca Kola de litro me queda?'), { tipo: 'stock', pids: ['ik1'] });
@@ -99,14 +99,39 @@ test('pregunta por un producto: existencias, precio o ventas', () => {
 });
 
 test('lo que no nombra un producto conocido no se adivina', () => {
-  for (const q of ['¿cuánto gané hoy?', '¿a cuánto está el dólar?', '¿cuánta plata tengo en la calle?', '¿cuántos productos tengo?',
-    '¿cuánto pisco me queda?', '¿qué gaseosa se vende más?', '¿cuánto me queda este mes?']) assert.equal(detalle(q), null, q);
+  for (const q of ['¿cuánto gané hoy?', '¿cuánta plata tengo en la calle?', '¿cuántos productos tengo?', '¿qué gaseosa se vende más?', '¿cuánto me queda este mes?']) assert.equal(detalle(q), null, q);
+  for (const q of ['¿a cuánto está el dólar?', '¿cuánto pisco me queda?']) assert.equal(detalle(q).tipo, 'no_encontrado', q);
 });
 
 test('pregunta por un cliente: solo nombres que están en los fiados', () => {
   assert.deepEqual(detalle('¿cuánto me debe Ana?').clientes, ['Ana']);
   assert.deepEqual(detalle('¿cuánto me debe la señora Rosa Pérez?').clientes, ['Sra. Rosa Pérez']);
   assert.deepEqual(detalle('¿cuánto me debe Rosa?').clientes, ['Sra. Rosa Pérez', 'Rosa Quispe']);   // hay dos: se muestran ambas
-  assert.equal(detalle('¿cuánto me debe Pedro?'), null);
+  assert.deepEqual(detalle('¿cuánto me debe Pedro?'), { tipo: 'deuda', clientes: [], nombre: 'pedro' });
   assert.equal(detalle('¿quién me debe?'), null);
+});
+
+test('no cambia un producto, un periodo o un cliente por otro parecido', () => {
+  const productos = [['le', 'Leche evaporada tarro', 'Abarrotes'], ['hu', 'Huevo (unidad)', 'Abarrotes'], ['ga', 'Galletas de soda', 'Snacks'],
+    ['sg', 'Agua San Luis sin gas', 'Aguas', 'San Luis', '750 ml'], ['cg', 'Agua San Luis con gas', 'Aguas', 'San Luis', '625 ml'], ['bg', 'Balón de gas', 'Otros']]
+    .map(([id, name, cat, brand, size]) => ({ id, name, cat, brand, size, price: 2 }));
+  const d = q => A.entenderDetalle(q, { productos, clientes: ['Sra. Carmen', 'Juan', 'Juan Carlos'], buscarProductos });
+  for (const q of ['¿cuánta leche condensada me queda?', '¿cuántos huevos de codorniz tengo?', '¿a cuánto vendo las galletas de vainilla?']) assert.equal(d(q).tipo, 'no_encontrado', q);
+  assert.deepEqual(d('¿cuánto me debe Carmen López?').clientes, []);
+  assert.deepEqual(d('¿cuántas San Luis con gas tengo?').pids, ['cg']);
+  assert.deepEqual(d('me kedan huevos?').pids, ['hu']);
+  assert.deepEqual(d('¿cuánto me debe Juan Carlos?').clientes, ['Juan Carlos']);
+  assert.equal(d('¿cuánto vendí de leche por Yape hoy?'), null);
+  assert.equal(d('¿cuánto pisco vendí hoy?').tipo, 'no_encontrado');
+  assert.equal(d('¿cuántas aguas vendí hoy?').categoria, 'Aguas');
+  for (const q of ['leche vendí el lunes', 'leche ayer y hoy', 'el fin de semana', 'los últimos 15 días', 'hoy en la mañana']) assert.ok(A.periodoNoSoportado(q), q);
+  for (const q of ['¿cuánto gané hoy?', 'los últimos 7 días', 'esta semana']) assert.ok(!A.periodoNoSoportado(q), q);
+  for (const q of ['¿cuánto gasté hoy?', '¿cuánto me yapearon hoy?', '¿cuánto pago de luz?', 'borra el fiado de Ana']) assert.equal(A.entenderReglas(q), null, q);
+  assert.ok(A.nombraCliente('qué hago con la deuda de Carmen', ['Sra. Carmen']));
+  assert.ok(!A.nombraCliente('qué le digo a la señora', ['Sra. Carmen']));
+});
+
+test('muestra todos los tamaños, no solo los primeros', () => {
+  const muchos = Array.from({ length: 9 }, (_, i) => ({ id: 'k' + i, name: 'Inca Kola', brand: 'Inca Kola', size: `${i + 1} L`, cat: 'Gaseosas', price: 5 }));
+  assert.equal(A.entenderDetalle('¿cuánta Inca Kola me queda?', { productos: muchos, clientes: [], buscarProductos }).pids.length, 9);
 });

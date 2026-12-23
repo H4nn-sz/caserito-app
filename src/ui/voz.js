@@ -33,6 +33,9 @@
   ];
   const LITROS_PALABRAS = { un: 1, uno: 1, dos: 2, tres: 3, cuatro: 4 };
 
+  // "con gas" y "sin gas" distinguen un agua de otra: se tratan como una sola palabra
+  const conSinGas = t => t.replace(/\b(con|sin) gas\b/g, '$1gas');
+
   // Pasa todos los tamaños a una sola marca: "1500ml", "1000g"
   function tamanos(t) {
     t = t.replace(/\b(\d+(?:\.\d+)?)\s*(?:litros?|lts?|l)\b(\s+y\s+(?:medio|cuarto))?/g, (_, n, extra) =>
@@ -48,6 +51,7 @@
     t = t.replace(/\b(?:un\s+)?kilo\b/g, ' 1000g ');
     t = t.replace(/\b(?:un\s+)?medio\s+kilo\b/g, ' 500g ');
     t = t.replace(/\b(\d+)\s*(?:g|gr|gramos?)\b/g, ' $1g ');
+    t = conSinGas(t);
     return t.replace(/\s+/g, ' ').trim();
   }
 
@@ -112,10 +116,12 @@
   }
 
   function palabrasProducto(p) {
-    const t = norm(`${p.brand || ''} ${p.name || ''}`).replace(/[^a-z0-9ñ' ]/g, ' ')
+    const t = conSinGas(norm(`${p.brand || ''} ${p.name || ''}`)).replace(/[^a-z0-9ñ' ]/g, ' ')
       .replace(/\b\d+(?:\.\d+)?\s*(ml|l|kg|g)\b/g, ' ');
     const marca = new Set(norm(p.brand || '').replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean));
     const todas = new Set(t.split(/\s+/).filter(w => w && !STOP.has(w) && !SIN_MARCA.has(w)));
+    const envase = /\b(bidon|caja)\b/.exec(norm(p.sku || '').replace(/-/g, ' '));     // el envase solo está en el código del catálogo
+    if (envase) todas.add(envase[1]);
     return { marca, todas, sinAzucar: /sin azucar|zero/.test(t) };
   }
 
@@ -188,6 +194,31 @@
     return out.map(s => s.trim()).filter(Boolean);
   }
 
+  const calza = (w, info) => info.marca.has(w) || info.todas.has(w) ||
+    (w.length > 3 && [...info.todas].some(x => x.length > 3 && Math.abs(x.length - w.length) <= 2 && (x.startsWith(w) || w.startsWith(x))));
+  const mlCerca = (a, b) => Math.abs(a - b) / b <= 0.05;      // 3 L ≈ 3.03 L
+
+  /* Para preguntas ("¿cuánta San Luis con gas me queda?"): TODOS los productos que cumplen TODO lo que se dijo.
+     Al revés que al dictar, aquí no se elige "el más parecido": si una palabra no calza con ninguno, devuelve []. */
+  function buscarProductos(texto, productos) {
+    const indice = productos.map(p => ({ p, info: palabrasProducto(p), tam: tamanoProducto(p) }));
+    const t = tamanos(norm(texto).replace(/\b(?:7|siete|seven)\s*-?\s*up\b/g, '7up').replace(/[.,](?!\d)/g, ' '));
+    const hallados = new Set();
+    for (const parte of t.split(/\s+y\s+|^y\s+|\s+y$/)) {
+      const ped = leerPedazo(parte.trim());
+      if (!ped.palabras.length) continue;
+      const estos = indice.filter(({ info, tam }) => ped.palabras.every(w => calza(w, info)) &&
+        (!ped.fl.sinAzucar || info.sinAzucar) &&
+        (!ped.ml || (tam && tam.u === 'ml' && mlCerca(tam.v, ped.ml))) && (!ped.g || (tam && tam.u === 'g' && mlCerca(tam.v, ped.g))) &&
+        (!ped.fl.lata || info.todas.has('lata') || (tam && tam.u === 'ml' && tam.v >= 300 && tam.v <= 355)) &&
+        (!ped.fl.personal || (tam && tam.u === 'ml' && tam.v >= 300 && tam.v <= 625)) &&
+        (!ped.fl.chica || (tam && tam.u === 'ml' && tam.v <= 450)) && (!ped.fl.grande || (tam && tam.u === 'ml' && tam.v >= 2000)));
+      if (!estos.length) return [];
+      estos.forEach(x => hallados.add(x.p.id));
+    }
+    return productos.filter(p => hallados.has(p.id)).map(p => p.id);
+  }
+
   function puntuar(ped, p, info, tam, populares, maxPop) {
     let marca = 0, nombre = 0;
     for (const w of ped.palabras) {
@@ -210,6 +241,8 @@
       if (ped.fl.chica) s += tam.v <= 450 ? 2 : -2;
       if (ped.fl.grande) s += tam.v >= 2000 ? 2 : -2;
     }
+    // pidió con gas (o sin gas) y este es lo contrario
+    if ((ped.palabras.includes('congas') && info.todas.has('singas')) || (ped.palabras.includes('singas') && info.todas.has('congas'))) s -= 4;
     s += ped.fl.sinAzucar ? (info.sinAzucar ? 3 : -3) : (info.sinAzucar ? -1.5 : 0);
     // "un sol de pan": tiene que alcanzar para al menos una unidad
     if (ped.soles) s += p.price <= ped.soles ? 1 : -2;
@@ -250,7 +283,8 @@
       const mejor = puntos[0].x.p;
       let qty = ped.qty || 1;
       if (ped.soles && mejor.price > 0) qty = Math.max(1, Math.round(ped.soles / mejor.price));
-      const dudoso = puntos.length > 1 && puntos[0].s - puntos[1].s < 1.5;
+      const dudoso = (puntos.length > 1 && puntos[0].s - puntos[1].s < 1.5)
+        || ped.palabras.some(w => !calza(w, puntos[0].x.info));     // dijo algo que este producto no tiene: que lo confirme
       items.push({ pid: mejor.id, qty, frase, alternativas: puntos.slice(1, 6).map(r => r.x.p.id), dudoso });
     }
     // Junta repetidos
@@ -273,7 +307,7 @@
     return mejor ? mejor.r : interpretar('', productos, opciones);
   }
 
-  const api = { interpretar, mejorDe, _norm: norm, _tamanos: tamanos };
+  const api = { interpretar, mejorDe, buscarProductos, _norm: norm, _tamanos: tamanos };
   root.CaseritoVoz = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

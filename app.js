@@ -595,7 +595,7 @@
   function renderPOS() {
     const q = ui.posQuery.toLowerCase();
     const allCats = cats();
-    let list = S.products.filter(p => fullName(p).toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q));
+    let list = S.products.filter(p => coincide(`${p.brand || ''} ${fullName(p)}`, q));
     if (ui.posCat !== 'Todas') list = list.filter(p => p.cat === ui.posCat);
     const brands = [...new Set(list.filter(p => p.brand).map(p => p.brand))].sort((a, b) => brandOrder(a) - brandOrder(b));
     if (ui.posBrand !== 'Todas') list = list.filter(p => p.brand === ui.posBrand);
@@ -942,7 +942,7 @@
       const noEsta = codigo => {
         const c = E.buscar(codigo, window.CASERITO_CATALOGO || []);
         estado(`El código ${codigo} no está en tu lista.`, 'down');
-        $('#scRes').innerHTML = c ? `<div class="card" style="margin-top:10px"><div class="li" style="padding:0">${pimg(c)}<div class="main"><div class="name">${esc(c.name)} ${esc(c.size)}</div><div class="meta">${esc(c.envase || '')} · en súper ${money(c.price)}</div></div></div>
+        $('#scRes').innerHTML = c ? `<div class="card" style="margin-top:10px"><div class="li" style="padding:0">${pimg(c)}<div class="main"><div class="name">${esc(c.name)} ${esc(c.size)}</div><div class="meta">${esc(c.envase || '')} · ref. ${money(c.price)}</div></div></div>
             <button class="btn block" id="scAdd" style="margin-top:10px">${ic('plus', 'sm')} Agregar a mi lista</button></div>`
           : `<button class="btn light block" id="scNew" style="margin-top:10px">${ic('plus', 'sm')} Crear producto con este código</button>`;
         if (c) $('#scAdd').onclick = () => unaVez('sku:' + c.sku, async () => {
@@ -981,7 +981,7 @@
 
   function renderInventory() {
     const q = ui.invQuery.toLowerCase();
-    let list = S.products.filter(p => fullName(p).toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q));
+    let list = S.products.filter(p => coincide(`${p.brand || ''} ${fullName(p)}`, q));
     if (ui.invFilter === 'Por acabarse') list = list.filter(p => p.stock <= p.min);
     const invCost = S.products.reduce((s, p) => s + p.stock * p.cost, 0);
     const em = ui.editMode;
@@ -1050,7 +1050,7 @@
   }
   function openAddMenu() {
     sheet('Agregar producto', `
-      <button class="alert-row" data-action="catalog"><span class="ai brand">${ic('grid', 'sm')}</span><span class="t"><b>Elegir del catálogo de bebidas</b><span>${(window.CASERITO_CATALOGO || []).length} gaseosas y aguas que se venden en el Perú, con foto y precio de referencia</span></span>${ic('chev', 'sm')}</button>
+      <button class="alert-row" data-action="catalog"><span class="ai brand">${ic('grid', 'sm')}</span><span class="t"><b>Elegir del catálogo de bebidas</b><span>${(window.CASERITO_CATALOGO || []).length} gaseosas y aguas que se venden en el Perú, con precio de referencia</span></span>${ic('chev', 'sm')}</button>
       <button class="alert-row" data-action="new-product"><span class="ai warn">${ic('edit', 'sm')}</span><span class="t"><b>Crear producto propio</b><span>Cualquier producto, con tu propia foto</span></span>${ic('chev', 'sm')}</button>`);
   }
 
@@ -1072,11 +1072,11 @@
         const deSeccion = CAT.filter(c => cat === 'Todas' || c.cat === cat);
         $('#ctC').innerHTML = ['Todas', ...secciones].map(x => `<button class="chip ${cat === x ? 'on' : ''}" data-c="${esc(x)}">${esc(x)}</button>`).join('');
         $('#ctB').innerHTML = ['Todas', ...window.CASERITO_MARCAS.filter(m => deSeccion.some(c => c.brand === m))].map(x => `<button class="chip ${b === x ? 'on' : ''}" data-b="${esc(x)}">${x === 'Todas' ? 'Todas las marcas' : esc(x)}</button>`).join('');
-        const items = deSeccion.filter(c => (b === 'Todas' || c.brand === b) && `${c.name} ${c.size} ${c.envase}`.toLowerCase().includes(q));
+        const items = deSeccion.filter(c => (b === 'Todas' || c.brand === b) && coincide(`${c.brand} ${c.name} ${c.size} ${c.envase}`, q));
         const brands = [...new Set(items.map(c => c.brand))];
         $('#ctL').innerHTML = brands.map(br => `<div class="subgroup-h">${esc(br)}</div>` + items.filter(c => c.brand === br).map(c => {
           const have = S.products.some(p => p.sku === c.sku);
-          return `<div class="li">${pimg(c)}<div class="main"><div class="name">${esc(c.name)}</div><div class="meta"><b>${esc(c.size)}</b> · ${esc(c.envase)} · en súper ${money(c.price)}</div></div>
+          return `<div class="li">${pimg(c)}<div class="main"><div class="name">${esc(c.name)}</div><div class="meta"><b>${esc(c.size)}</b> · ref. ${money(c.price)} · ${esc(c.envase)}</div></div>
             ${have ? `<span class="badge good">${ic('check', 'xs')} En tu lista</span>` : `<button class="btn sm ghost" data-sku="${c.sku}">${ic('plus', 'xs')} Agregar</button>`}</div>`;
         }).join('')).join('') || `<div class="empty">Sin resultados</div>`;
         body.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { cat = x.dataset.c; b = 'Todas'; paint(); });
@@ -1398,7 +1398,7 @@
   }
   const PUNTOS = '<span class="puntos" role="status" aria-label="Escribiendo"><i></i><i></i><i></i></span>';
   function askAI(q) {
-    const local = answer(q), conIA = !local && window.CaseritoIA.activa();
+    const local = answer(q), conIA = !local && window.CaseritoIA.activa() && !window.CaseritoAsistente.nombraCliente(q, clientesFiado());
     const msg = { who: 'bot', html: PUNTOS };
     ui.chat.push({ who: 'me', text: q }); ui.chat.push(msg); renderAI();
     if (conIA) preguntarIA(q, msg);
@@ -1490,6 +1490,9 @@
     return r;
   }
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  // Buscador: sin tildes, en cualquier orden, y "2,5" o "3 litros" como se escriben en el producto
+  const paraBuscar = s => norm(s).replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)\s*(?:litros?|lts?)\b/g, '$1 l');
+  function coincide(texto, q) { const t = paraBuscar(texto); return paraBuscar(q).split(/\s+/).every(w => t.includes(w)); }
   const NO_ENTENDI = 'No te entendí bien, y prefiero no adivinar. Por ahora puedo responder sobre las ventas de hoy, lo más y lo menos vendido, qué reponer, tu ganancia (hoy, ayer, la semana o el mes), horas pico, fiados y formas de pago. También por un producto o un cliente: <i>¿cuánta Inca Kola me queda?</i>, <i>¿cuánto me debe Ana?</i>\n\nY calculo ganancias: <i>vendo 10 galletas a 1 sol y me cuestan 60 céntimos, ¿cuánto gano?</i>';
   function respuestaCharla(tipo) {
     const nombre = S.ownerName ? ', ' + esc(S.ownerName) : '';
@@ -1500,28 +1503,39 @@
       capacidades: 'Reviso tus datos y te digo:\n• cuánto vendiste y ganaste\n• qué se vende más y qué menos\n• qué reponer\n• quién te debe\n• a qué hora y cómo te pagan\n• cuánto te queda, a cuánto vendes y cuánto vendiste de un producto\n\nTambién te saco la cuenta de una venta.',
     }[tipo];
   }
+  const clientesFiado = () => [...new Set(S.sales.filter(s => s.customer).map(s => s.customer))];
   const SOLO_PERIODOS = 'Todavía solo sé calcular hoy, ayer, los últimos 7 días y este mes.';
+  const CUANDO = { hoy: 'Hoy', ayer: 'Ayer', semana: 'En los últimos 7 días', mes: 'Este mes' };
   function rangoDe(per) {
     const hoy = dayStart();
     return { hoy: [hoy, hoy + DAY], ayer: [hoy - DAY, hoy], semana: [hoy - 6 * DAY, hoy + DAY], mes: [monthStart(), Date.now() + DAY] }[per];
   }
-  // Un producto o un cliente en particular. Si el nombre calza con varios, se muestran todos: el vendedor ve cuál es.
+  // Un producto o un cliente en particular. Si el nombre calza con varios, se muestran (hasta 12, y se dice cuántos faltan).
   function respuestaDetalle(d, q) {
     if (d.tipo === 'deuda') {
+      if (!d.clientes.length) return `No encuentro a “${esc(d.nombre)}” en tus fiados.\n\n${responder('fiados', q)}`;
       return d.clientes.map(c => {
         const l = pendingFiado().filter(s => s.customer === c).sort((a, b) => a.ts - b.ts);
         return l.length ? `<b>${esc(c)}</b> te debe ${money(l.reduce((a, s) => a + s.total, 0))} (${l.length === 1 ? 'un fiado' : l.length + ' fiados'}, desde el ${dateStr(l[0].ts)}).` : `<b>${esc(c)}</b> no te debe nada.`;
       }).join('\n');
     }
-    const ps = d.pids.map(prod).filter(Boolean);
-    const lista = f => ps.map(p => `${ps.length > 1 ? '• ' : ''}<b>${esc(fullName(p))}</b>: ${f(p)}`).join('\n');
+    if (d.tipo === 'no_encontrado') return `No encuentro “${esc(d.nombre)}” en tu lista de productos, y prefiero no adivinar. Dímelo como aparece en Inventario.`;
+    if (d.categoria) {
+      if (window.CaseritoAsistente.periodoNoSoportado(q)) return SOLO_PERIODOS;
+      const per = window.CaseritoAsistente.periodo(q), x = productStats(salesBetween(...rangoDe(per))).filter(s => s.p.cat === d.categoria);
+      const suma = k => x.reduce((a, s) => a + s[k], 0);
+      return `${CUANDO[per]}, en <b>${esc(d.categoria)}</b>: ${suma('qty')} und por ${money(suma('total'))}, con una ganancia de ${money(suma('profit'))}.`;
+    }
+    const MAX = 12, todos = d.pids.map(prod).filter(Boolean), ps = todos.slice(0, MAX);
+    const resto = todos.length > MAX ? `\n\nHay ${todos.length - MAX} más. Dime la marca o el tamaño para verlos.` : '';
+    const lista = f => resto && ps.length ? lineas(f) + resto : lineas(f);
+    const lineas = f => ps.map(p => `${ps.length > 1 ? '• ' : ''}<b>${esc(fullName(p))}</b>: ${f(p)}`).join('\n');
     if (d.tipo === 'stock') return lista(p => (p.stock <= 0 ? 'no te queda ninguna unidad.' : `te quedan ${p.stock}${p.stock <= p.min ? ', ya toca reponer' : ''}.`));
-    if (d.tipo === 'precio') return lista(p => `precio de venta ${money(p.price)}, te cuesta ${money(p.cost)}.`);
+    if (d.tipo === 'precio') return lista(p => `precio de venta ${money(p.price)}, te cuesta ${money(p.cost)} (${p.price >= p.cost ? 'ganas' : 'pierdes'} ${money(Math.abs(Math.round(p.price * 100) - Math.round(p.cost * 100)) / 100)} por cada una).`);
     if (window.CaseritoAsistente.periodoNoSoportado(q)) return SOLO_PERIODOS;
     const per = window.CaseritoAsistente.periodo(q);
     const st = productStats(salesBetween(...rangoDe(per)));
-    const cuando = { hoy: 'Hoy', ayer: 'Ayer', semana: 'En los últimos 7 días', mes: 'Este mes' }[per];
-    return `${cuando}:\n${lista(p => { const x = st.find(s => s.p.id === p.id); return x && x.qty ? `${x.qty} und por ${money(x.total)}, con una ganancia de ${money(x.profit)}.` : 'no vendiste.'; })}`;
+    return `${CUANDO[per]}:\n${lista(p => { const x = st.find(s => s.p.id === p.id); return x && x.qty ? `${x.qty} und por ${money(x.total)}, con una ganancia de ${money(x.profit)}.` : 'no vendiste.'; })}`;
   }
   // Respuesta con las reglas de la app; null si no entienden (ahí puede ayudar la IA)
   function answer(q) {
@@ -1529,9 +1543,8 @@
     if (tipo) return respuestaCharla(tipo);
     const calc = window.CaseritoAsistente.entenderCalculo(q);
     if (calc) return respuestaCalculo(calc);
-    const detalle = window.CaseritoAsistente.entenderDetalle(q, {
-      productos: S.products, clientes: [...new Set(S.sales.filter(s => !s.voided && s.method === 'fiado' && s.customer).map(s => s.customer))],
-      interpretar: window.CaseritoVoz.interpretar });
+    if (window.CaseritoAsistente.pideCambio(q)) return 'Desde aquí solo contesto preguntas: no borro ni cambio nada. Para anular una venta, tócala en Inicio.';
+    const detalle = window.CaseritoAsistente.entenderDetalle(q, { productos: S.products, clientes: clientesFiado(), buscarProductos: window.CaseritoVoz.buscarProductos });
     if (detalle) return respuestaDetalle(detalle, q);
     const orden = window.CaseritoAsistente.entenderReglas(q);
     return orden ? responder(orden, q) : null;
@@ -1570,7 +1583,7 @@
       const m = summarize(salesBetween(a, b)); const g = expensesBetween(a, b);
       return `${cuando}:\n• Ventas: ${money(m.total)}\n• Ganancia de productos: ${money(m.profit)} (${pct(m.profit / (m.total || 1))})\n• Gastos anotados: ${money(g)}\n• <b>Ganancia neta: ${money(m.profit - g)}</b> (después de gastos)\n${per === 'mes' ? '\nPuedes repartirla en Calcular → Repartir.' : ''}`;
     }
-    if (orden === 'ventas_hoy') { const d = summarize(salesBetween(dayStart(), dayStart() + DAY)); return `Hoy llevas ${d.count} ventas por ${money(d.total)} y una ganancia de ${money(d.profit)}.`; }
+    if (orden === 'ventas_hoy') { if (window.CaseritoAsistente.periodoNoSoportado(q)) return SOLO_PERIODOS; const d = summarize(salesBetween(dayStart(), dayStart() + DAY)); return `Hoy llevas ${d.count} ventas por ${money(d.total)} y una ganancia de ${money(d.profit)}.`; }
     if (orden === 'horas_fuertes') {
       const h = Array(24).fill(0); last30.forEach(s => { h[new Date(s.ts).getHours()] += s.total; });
       const order = h.map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 3);
@@ -1724,7 +1737,7 @@
         // En la app de Android no hay descargas de navegador: el celular pregunta dónde guardar
         const nativo = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Copia;
         if (nativo) {
-          try { if ((await nativo.guardar({ nombre, contenido: texto })).guardado) toast('Copia guardada'); }
+          try { if ((await nativo.guardar({ nombre, contenido: texto })).guardado) toast('Copia guardada. Lleva los nombres de tus clientes: guárdala en un lugar privado.', null, null, 6000); }
           catch (e) { toast('No se pudo guardar la copia. Intenta en otra carpeta.', null, null, 6000); }
           return;
         }
@@ -1740,17 +1753,29 @@
         toast(aviso, deshacer(d => d.restaurarCopia(antes), () => { limpiar(); render(); toast('Recuperado'); }), null, 20000);
       });
       const loQueHay = () => `${S.products.length} productos, ${S.sales.filter(s => !s.voided).length} ventas y ${pendingFiado().length} fiados por cobrar`;
+      const pagos = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos;
       if ($('#stReset')) $('#stReset').onclick = () => { if (confirm(`Se reemplazarán ${loQueHay()} por datos de ejemplo. ¿Continuar?`)) reiniciar(d => d.restaurarDemo(), 'Datos de ejemplo restaurados'); };
-      $('#stEmpty').onclick = () => { if (confirm(`Vas a borrar TODO: ${loQueHay()}, y tus gastos. Conviene descargar antes la copia de seguridad. ¿Borrar?`)) reiniciar(d => d.empezarDeCero(), 'Listo. Empieza agregando tus productos.'); };
+      $('#stEmpty').onclick = () => { if (confirm(`Vas a borrar TODO: ${loQueHay()}, y tus gastos.${pagos ? ' También los avisos de Yape y Plin guardados, que no se pueden recuperar.' : ''} ¿Borrar?`)) reiniciar(async d => { await d.empezarDeCero(); if (pagos) await pagos.borrar().catch(e => console.warn('No se borraron los avisos de pago:', e && e.message)); }, 'Listo. Empieza agregando tus productos.'); };
     });
   }
 
   // El primer pintado espera a que los datos estén cargados
   const BIENVENIDA = 'caserito_bienvenida';   // queda hasta que el vendedor elija cómo empezar
   async function iniciar() {
-    if (!window.CaseritoDatos.hayDatos()) localStorage.setItem(BIENVENIDA, '1');
     datos = window.CaseritoDatos.crearDatos();
     await recargar();
+    // Se pregunta después de abrir: los datos pueden estar en SQLite aunque se haya borrado localStorage
+    if (await datos.esNuevo()) localStorage.setItem(BIENVENIDA, '1');
+  }
+  // La base del celular llegó vacía: nunca se muestran datos viejos sin avisar; el vendedor decide
+  function ofrecerCopia() {
+    const D = window.CaseritoDatos, c = D.copiaAnterior(), fecha = c && (c.ts ? `del ${dateStr(c.ts).replace(/\.$/, '')}` : 'anterior');
+    view.insertAdjacentHTML('beforeend', `${c ? `<p class="muted">Queda una copia ${esc(fecha)}. No tiene las ventas, fiados ni stock de después de ese día.</p>
+      <button id="rcCopia" class="btn block">Usar la copia ${esc(fecha)}</button><div class="spacer"></div>` : ''}
+      <button id="rcCero" class="btn light block">Empezar de nuevo</button>`);
+    const volver = () => { D.soltarSQLite(); location.reload(); };
+    if (c) $('#rcCopia').onclick = () => { if (confirm(`Vas a seguir con la copia ${fecha}. Lo de después no aparecerá. ¿Continuar?`)) volver(); };
+    $('#rcCero').onclick = () => { if (confirm(`Vas a empezar sin tus datos${c ? ' y se borrará la copia anterior' : ''}. ¿Continuar?`)) { localStorage.removeItem(D.CLAVE); volver(); } };
   }
   function bienvenida() {
     const v = document.createElement('div');
@@ -1780,6 +1805,7 @@
     const conocido = e && e.name === 'ErrorDatos';
     if (!conocido) console.error(e);
     view.innerHTML = `<div class="empty" role="alert"><span class="circ">${ic('alert')}</span>${esc(conocido ? e.message : 'No se pudieron abrir tus datos. Cierra la app y vuelve a entrar.')}</div>`;
+    if (conocido && e.codigo === 'SIN_DATOS') ofrecerCopia();
   });
   // Lo que se guarde en otra pestaña (o al volver atrás en el navegador) se vuelve a leer
   const alDia = async () => {

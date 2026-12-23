@@ -99,3 +99,13 @@ test('mejorDe elige la versión del reconocedor que mejor se entiende', () => {
   const r = V.mejorDe(['dos inca cola de litro', 'dos Inca Kola de litro'], P, { populares });
   assert.deepEqual(r.items.map(i => [i.qty, nombre(i.pid)]), [[2, 'Inca Kola 1 L']]);
 });
+
+test('con gas y sin gas no se confunden, y lo que el producto no tiene queda en duda', () => {
+  const lista = [['sg', 'Agua San Mateo sin gas', 'San Mateo', '600 ml', 'agua-san-mateo-sin-gas-600-ml'], ['cg', 'Agua San Mateo con gas', 'San Mateo', '600 ml', 'agua-san-mateo-con-gas-600-ml'],
+    ['mi', 'Agua mineral 625 ml', '', '', ''], ['bi', 'Agua Cielo sin gas', 'Cielo', '7 L', 'agua-cielo-sin-gas-bidon-7-l']].map(([id, name, brand, size, sku]) => ({ id, name, brand, size, sku, price: 2 }));
+  const pid = q => V.interpretar(q, lista).items[0];
+  assert.strictEqual(pid('dos aguas san mateo con gas').pid, 'cg');
+  assert.strictEqual(pid('dos aguas san mateo sin gas').pid, 'sg');
+  assert.strictEqual(pid('un bidon de agua').pid, 'bi');
+  assert.strictEqual(V.interpretar('un agua san luis', [lista[2]]).items[0].dudoso, true);
+});
