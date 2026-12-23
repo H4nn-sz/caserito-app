@@ -27,10 +27,13 @@ Las fotos actuales son de las tiendas y sirven para el prototipo. **Antes de usa
 
 | Función | Dónde está | Notas |
 |---|---|---|
-| Ventas, inventario, fiados, gastos, calculadora, reportes | `app.js` | Datos en `localStorage` (`caserito_v1`). |
+| Ventas, inventario, fiados, gastos, calculadora, reportes | `app.js` | Se guardan por `src/data/`. |
+| Guardado en SQLite (Android) y en `localStorage` (web) | `src/data/sqlite.js`, `src/data/datos.js` | Al actualizar, la app pasa sola los datos a SQLite y comprueba que sean idénticos. **Sin probar en un celular real.** |
+| Copia de seguridad a un archivo | Ajustes, `CopiaPlugin.java` | En Android el vendedor elige dónde guardarla. Todavía no se puede volver a cargar desde la app. |
 | Primer arranque ("mi bodega" o datos de ejemplo), confirmación de venta, aviso de precios y repetidos, Deshacer al borrar todo, pantallas vacías | `app.js` | Falta probar en un celular real. |
-| Catálogo de gaseosas (139 productos de 23 marcas) | `catalogo.js`, `docs/catalogo/` | Generado con `tools/catalogo/`. No se edita a mano. |
+| Catálogo de gaseosas (139 productos) y aguas (65) | `catalogo.js`, `docs/catalogo/` | Generado con `tools/catalogo/`. No se edita a mano. |
 | Dictar venta y hablarle al asistente | `src/ui/voz.js`, `whisper.js`, `whisper-worker.js`, `tools/apk/incluir-voz.mjs` | Whisper `small` (q8, ~250 MB) **ya viene dentro del APK** (se baja al construir y se verifica con huella). En la web se baja una vez; mientras tanto usa el dictado de Chrome o el texto escrito. Sin probar en celular real: velocidad y memoria. |
+| Asistente: preguntas generales, y por un producto o un cliente ("¿cuánta Inca Kola me queda?", "¿cuánto me debe Ana?") | `src/ui/asistente.js`, `app.js` | Sin IA y sin internet. Las reglas ya resuelven las 24 preguntas del examen; el examen se usó para ampliarlas, así que no mide cómo les irá con preguntas nuevas. |
 | Escanear código de barras | `src/ui/escaner.js` | [Especificación](specs/escaner.md). |
 | Nota de venta y recordatorio de fiado por WhatsApp | `app.js` | El vendedor revisa el mensaje antes de enviarlo. |
 | Aviso en voz de pagos Yape/Plin y cuadre del día | `android/`, `src/ui/cuadre.js` | Solo Android. [Especificación](specs/aviso-pagos.md). |
@@ -42,8 +45,8 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 ## 4. Lo que todavía NO es real
 
 - **La IA del asistente está integrada pero apagada de fábrica** (issue #9): las reglas responden primero y, si no entienden, Qwen elige qué consultar. Probada solo en la computadora con `qwen3:4b` (20 de 24 preguntas; las 4 fallas dijeron "no entendí"). Para celulares falta publicar `server/` ([pasos](../server/README.md)) y revisión de seguridad. El dictado de ventas sigue con reglas.
-- **No hay base de datos ni nube.** Cada celular guarda lo suyo; si se desinstala la app, se pierde.
-- La app ya guarda solo por `src/data/` (fase 1 lista), pero sigue en `localStorage`: falta SQLite (issue #4, fase 2). Medido en el navegador: con unas 60 ventas al día, **a los 14–18 meses se llena**.
+- **No hay nube.** Cada celular guarda lo suyo; si se desinstala la app, se pierde.
+- La web sigue en `localStorage`. Medido en el navegador: con unas 60 ventas al día, **a los 14–18 meses se llena**. En Android ese límite ya no aplica (SQLite).
 
 ## 5. Pendientes
 
@@ -54,13 +57,15 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 2. Cuando la llave esté: publicar la versión `v0.1.0` (tag) y comprobar que el APK sale firmado. Quien tenga el APK de prueba debe desinstalarlo antes, y pierde sus datos de prueba. Con eso se cierra el issue #3.
 3. **Probar en un celular real** (nada de esto se ha probado en uno):
    - instalar el APK;
+   - **SQLite:** actualizar encima de una instalación con datos y ver que sigan los mismos productos, ventas, fiados y stock; vender, cerrar la app y volver a abrirla;
+   - guardar una copia de seguridad desde Ajustes;
    - dictar una venta: micrófono, tiempo que tarda y aciertos con ruido;
    - escanear con la cámara;
    - aviso de Yape/Plin con pagos reales, y el cuadre.
 4. **Prueba con 3 a 5 bodegas** ([guía](investigacion/guia-prueba-bodegas.md)).
 
 ### Por decidir
-- **Base de datos.** Aprobada y en curso: SQLite en el celular y Supabase en la nube. Fase 1 hecha; sigue la fase 2. Plan en [`plan-base-de-datos.md`](plan-base-de-datos.md).
+- **Base de datos.** Aprobada y en curso: SQLite en el celular y Supabase en la nube. Fases 1 y 2 hechas (la 2, sin probar en celular); sigue la 3. Plan en [`plan-base-de-datos.md`](plan-base-de-datos.md).
 - **IA del asistente:** qué modelo y dónde corre. En ORB se usaron Qwen local y Claude Haiku en la nube.
 - **Marca y landing** (PR [#11](https://github.com/H4nn-sz/caserito-app/pull/11), ya unido): falta elegir el logo y después cambiar el ícono y los colores de la app.
 
