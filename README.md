@@ -1,23 +1,28 @@
 # 🏪 Caserito — tu bodega en orden
 
-Prototipo de app móvil para **bodegas peruanas**: ventas, inventario, ganancias, fiados y un asistente con IA (simulado por ahora).
-
-**Estado actual y pendientes:** [`docs/estado-del-proyecto.md`](docs/estado-del-proyecto.md) (es lo más al día; partes de este README son del primer prototipo).
+App móvil para **bodegas peruanas**: ventas, inventario, ganancias, fiados, dictado por voz y un asistente con IA.
+Es una web mobile-first que también se instala como **APK de Android** (Capacitor).
 
 **Demo en vivo:** https://h4nn-sz.github.io/caserito-app/ (ábrela en el celular y usa "Agregar a pantalla de inicio")
 
-> Es un prototipo: los datos son de demostración y se guardan solo en el navegador (`localStorage`). Puedes restaurarlos o empezar de cero desde ⚙ Ajustes.
+**Estado detallado y pendientes:** [`docs/estado-del-proyecto.md`](docs/estado-del-proyecto.md).
+
+> Es un prototipo: los datos se guardan solo en el celular o el navegador (`localStorage`). Al abrirla por primera vez eliges empezar con "mi bodega" vacía o con datos de ejemplo, y puedes cambiar desde ⚙ Ajustes.
 
 ## Qué hace
 
 | Pantalla | Funciones |
 |---|---|
 | 🏠 **Inicio – vista simple** | Cuánto vendiste hoy (vs. ayer a la misma hora), ganancia de hoy y neta de 30 días, productos por acabarse, cuaderno de fiados, consejo del asistente, últimas ventas. |
-| 📊 **Inicio – vista completa** | Filtro 7 días / 30 días / mes; KPIs (ventas, ganancia bruta, gastos, ganancia neta, ticket promedio); ventas o ganancia por día; lo más y lo menos vendido; horas pico; métodos de pago (efectivo, Yape, Plin, fiado); entradas, ventas y mermas de inventario; valor del inventario. |
-| 🛒 **Vender** | Productos con foto, agrupados por categoría y por marca (Inca Kola, Coca-Cola, Sprite, Pepsi, 7Up…), búsqueda, canasta, cobro con cálculo de vuelto y billetes rápidos, Yape/Plin, fiado con nombre del cliente. Descuenta stock y avisa si algo se acaba. |
-| 📦 **Inventario** | Lista agrupada por categoría y marca (secciones plegables), **catálogo de 36 gaseosas peruanas con foto** para agregar con un toque, **Editar lista** para quitar varios productos a la vez, renombrar categorías, foto propia desde la cámara, semáforo de stock, ficha por producto (días que le alcanza el stock, margen, ganancia), registrar entradas (mercadería), salidas (merma, consumo propio), crear, editar y eliminar productos. |
-| 🧮 **Calcular** | Calculadora con historial y %; precio sugerido según cuánto quieres ganar (desde el costo del paquete); reparto de ganancias entre socios con reserva para reponer y ahorro. |
-| ✨ **Asistente** | Chat que responde con tus datos: lo más/menos vendido, qué reponer (con pedido sugerido y costo), ganancia del mes, horas pico, fiados, métodos de pago, consejos. Hoy son reglas locales; está listo para conectarse a un LLM. |
+| 📊 **Inicio – vista completa** | Filtro 7 días / 30 días / mes; ventas, ganancia bruta, gastos, ganancia neta y ticket promedio; lo más y lo menos vendido; horas punta; métodos de pago (efectivo, Yape, Plin, fiado); entradas, ventas y mermas; valor del inventario. |
+| 🛒 **Vender** | Productos con foto por categoría y marca, búsqueda, **escáner de código de barras**, **dictado de la venta por voz**, canasta, cobro con vuelto y billetes rápidos, Yape/Plin y fiado. Confirmación grande al cobrar, aviso de precios raros y de productos repetidos. Descuenta stock y avisa si algo se acaba. |
+| 📦 **Inventario** | Lista por categoría y marca, **catálogo de 139 gaseosas peruanas** para agregar con un toque, foto propia desde la cámara, semáforo de stock, ficha por producto (días que alcanza, margen, ganancia), entradas de mercadería, mermas y consumo propio. |
+| 🧮 **Calcular** | Calculadora con historial y %, precio sugerido según cuánto quieres ganar y reparto de ganancias entre socios. |
+| ✨ **Asistente** | Responde con tus datos: qué reponer, ganancia del mes, horas punta, fiados, métodos de pago. Las reglas locales responden primero; la IA (Qwen) solo entra si las reglas no entienden y **viene apagada de fábrica**. |
+| 💬 **WhatsApp** | Nota de venta y recordatorio de fiado. El vendedor revisa el mensaje antes de enviarlo. |
+| 🔔 **Avisos de pago** (solo Android) | Lee en voz alta los pagos de Yape y Plin que llegan y arma el cuadre del día. |
+
+**Voz:** usa Whisper `small` dentro del celular (en el APK ya viene incluido), con la lista de productos como pista para no confundir "Inca Kola" con "Coca-Cola".
 
 ## Heurísticas de Nielsen aplicadas
 
@@ -34,53 +39,57 @@ Prototipo de app móvil para **bodegas peruanas**: ventas, inventario, ganancias
 
 Otros criterios: botones de 48 px o más, botón central de *Vender* al alcance del pulgar, uso con una sola mano, funciona sin internet una vez cargada (service worker).
 
-## Fotos de productos
+## Catálogo y fotos
 
-Las gaseosas usan fotos reales con licencia libre (Open Food Facts y Wikimedia Commons). Detalle y licencias en [`img/productos/CREDITOS.md`](img/productos/CREDITOS.md). Algunas presentaciones usan la foto de otra presentación de la misma marca mientras se consigue la exacta.
+El catálogo no se inventa: sale de la sección Gaseosas de Plaza Vea, Wong, Metro y Makro (03/12/2026). Entra solo lo que se vende en 2 o más de esas tiendas: **139 gaseosas**. La evidencia está en [`docs/catalogo/`](docs/catalogo/README.md).
+
+Las fotos de productos vienen de los catálogos en línea de esas tiendas y **tienen derechos de sus dueños**: se usan solo en este prototipo y hay que reemplazarlas antes de usar la app con clientes o publicarla en una tienda. Detalle en [`img/productos/CREDITOS.md`](img/productos/CREDITOS.md) y [guía de fotos](docs/fotos/guia-fotos.md).
 
 ## Estructura
 
 ```
-index.html      Esqueleto y navegación
-styles.css      Diseño mobile-first
-catalogo.js     Catálogo de gaseosas del mercado peruano (marca, tamaño, precio sugerido, código de barras)
-img/productos/  Fotos de productos
-data.js         Datos de demostración (46 productos, 60 días de ventas)
-app.js          Lógica: pantallas, ventas, inventario, calculadora, gráficos, asistente
-manifest.json   Instalable como app (PWA)
-sw.js           Funciona sin conexión
+index.html, styles.css, app.js   La app: pantallas, ventas, inventario, calculadora, gráficos
+src/data/        Acceso a los datos (toda la app guarda por aquí)
+src/ui/          Voz (Whisper), escáner, asistente, cuadre del día
+src/ia/          Órdenes que la IA puede pedir y su validación
+catalogo.js      Catálogo de gaseosas (generado por tools/catalogo/, no se edita a mano)
+data.js          Datos de ejemplo (60 días de ventas simuladas)
+server/          Servidor del asistente (Cloudflare Workers o tu computadora)
+android/         Proyecto de Android (Capacitor)
+landing/, marca/ Página de presentación y marca
+tests/           Pruebas de datos, interfaz, IA y de punta a punta (Playwright)
+docs/            Estado, plan, modelo de datos y especificaciones
 ```
 
-Sin frameworks ni build: abrir `index.html` con cualquier servidor estático.
+Sin frameworks ni paso de build: HTML, CSS y JavaScript puros.
 
 ```bash
-python -m http.server 5173
+python -m http.server 5173   # abrir en tamaño celular (375×812)
+npm test                     # pruebas
+npm run test:e2e             # pruebas de punta a punta
 ```
+
+GitHub corre las pruebas en cada PR y en `main`, y construye el APK de prueba ([cómo instalarlo](docs/instalar-apk.md)).
 
 ## Equipo de agentes
 
 El proyecto se construye con un equipo de agentes de IA (Claude Code), cada uno con su área y sus archivos:
-**producto-ux, frontend, datos, ia, qa, release y revisor**, coordinados por un orquestador.
+**producto-ux, frontend, datos, ia, qa, release, revisor y seguridad**, coordinados por un orquestador, más un equipo aparte para la landing.
 
 - Reglas comunes: [`CLAUDE.md`](CLAUDE.md)
 - Cómo trabajan y en qué orden: [`docs/flujo-de-trabajo.md`](docs/flujo-de-trabajo.md)
 - Contrato de datos entre agentes: [`docs/modelo-datos.md`](docs/modelo-datos.md)
 - Definición de cada agente: [`.claude/agents/`](.claude/agents/)
-- Tareas: [issues](https://github.com/H4nn-sz/caserito-app/issues) con etiquetas `agente:*` y `fase-*`
 
-## Hoja de ruta
+## Lo que sigue
 
-1. **Validar con 3 a 5 bodegueros** usando este prototipo (¿entienden el flujo de venta en menos de 1 minuto?).
-2. **APK (Android) sin Play Store:** envolver esta misma web con [Capacitor](https://capacitorjs.com/):
-   ```bash
-   npm init -y && npm i @capacitor/core @capacitor/cli @capacitor/android
-   npx cap init Caserito pe.caserito.app --web-dir=.
-   npx cap add android && npx cap open android   # Build > Build APK
-   ```
-   El `.apk` se comparte por WhatsApp o enlace. Alternativa más rápida: PWA instalada desde Chrome, o TWA con Bubblewrap.
-3. **Base de datos local real** (SQLite con `@capacitor-community/sqlite` o IndexedDB) y respaldo en la nube (Supabase/Firebase) para varios celulares.
-4. **IA real:** el asistente ya tiene la función `answer(pregunta)` aislada. Reemplazarla por una llamada a un backend propio que reciba un resumen de los datos (ventas por producto, stock, gastos) y consulte un LLM. Ideas: pedido sugerido al distribuidor, alertas de vencimiento, registrar ventas por voz, leer facturas con foto.
-5. **Extras pedidos en el rubro:** lector de código de barras con la cámara, boleta/ticket por WhatsApp, recordatorio de fiados, varias cajas o usuarios.
+1. **Probar en un celular real:** instalar el APK, dictar ventas con ruido, escanear y los avisos de Yape/Plin.
+2. **Prueba con 3 a 5 bodegas** ([guía](docs/investigacion/guia-prueba-bodegas.md)).
+3. **Base de datos:** SQLite en el celular (fase 2) y respaldo en Supabase ([plan](docs/plan-base-de-datos.md)). Hoy, con unas 60 ventas al día, el almacenamiento del navegador se llena en 14 a 18 meses.
+4. **APK firmado** y versión `v0.1.0`.
+5. **Asistente con IA en el celular:** publicar `server/` con su revisión de seguridad.
+
+Orden completo de prioridades: [`docs/plan-general.md`](docs/plan-general.md).
 
 ## Referentes revisados
 
