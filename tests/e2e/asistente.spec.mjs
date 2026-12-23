@@ -70,7 +70,7 @@ test('con la IA activada, lo que las reglas no entienden se consulta y la app ca
   const enviados = [];
   await page.route('http://localhost:8787/entender', r => { enviados.push(r.request().postDataJSON()); return r.fulfill({ json: { orden: 'fiados' }, headers: { 'access-control-allow-origin': '*' } }); });
   await page.locator('button[aria-label="Ajustes"]').click();
-  await page.getByText('Asistente con IA (en prueba)').click();
+  await page.getByText('Asistente con IA').click();
   await page.locator('#stIaU').fill('http://localhost:8787');
   await page.locator('#stIaOk').click();
   await irA(page, 'Asistente');

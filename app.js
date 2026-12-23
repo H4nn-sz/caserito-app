@@ -400,6 +400,11 @@
     const peak = hoursTrim.reduce((m, x) => x.v > m.v ? x : m, hoursTrim[0]);
     const prow = x => ({ label: fullName(x.p), img: x.p.img, v: x.total, right: x.qty ? `${money0(x.total)} · ${x.qty} und` : 'Sin ventas' });
 
+    if (!S.sales.some(s => !s.voided)) {
+      el.innerHTML = `<div class="card"><div class="empty"><span class="circ">${ic('cart')}</span>Todavía no hay ventas. Cuando vendas, aquí verás cuánto ganas y qué se vende más.<br>
+        <button class="btn" data-action="goto" data-v="vender" style="margin-top:12px">Vender</button></div></div>`;
+      return;
+    }
     el.innerHTML = `
       <div class="card" style="padding:12px 12px 2px">
         <div class="chips" role="group" aria-label="Periodo" style="padding-bottom:10px">
@@ -407,12 +412,12 @@
         </div>
       </div>
       <div class="kpis">
-        ${kpi('Ventas', money0(sc.total), delta(sc.total, sp.total) + ' vs. periodo anterior')}
-        ${kpi('Ganancia bruta', money0(sc.profit), 'Margen ' + pct(sc.profit / (sc.total || 1)))}
+        ${kpi('Ventas', money0(sc.total), delta(sc.total, sp.total) + ' vs. antes')}
+        ${kpi('Ganancia de productos', money0(sc.profit), 'De cada venta: ' + pct(sc.profit / (sc.total || 1)))}
         ${kpi('Gastos', money0(gastos), 'Alquiler, luz y otros')}
         ${kpi('Ganancia neta', money0(sc.profit - gastos), sc.profit - gastos >= 0 ? '<span class="up">En positivo</span>' : '<span class="down">En pérdida</span>')}
         ${kpi('Número de ventas', sc.count, delta(sc.count, sp.count))}
-        ${kpi('Ticket promedio', money(sc.avg), unitsSold + ' unidades vendidas')}
+        ${kpi('Venta promedio', money(sc.avg), unitsSold + ' unidades vendidas')}
       </div>
       <div class="card">
         <div class="row between"><h3 style="margin:0">${ui.chartMetric === 'ventas' ? 'Ventas' : 'Ganancia'} por día</h3>
@@ -618,12 +623,12 @@
     view.innerHTML = `
       <h1>Vender</h1>
       <div class="muted" style="margin-bottom:12px">Toca un producto para sumarlo a la canasta, o díctala.</div>
-      <button class="btn ghost block voz-btn" data-action="voice">${ic('mic')} Dictar venta <span class="badge neutral">Nuevo</span></button>
+      <button class="btn ghost block voz-btn" data-action="voice">${ic('mic')} Dictar venta</button>
       <div class="row" style="gap:8px;align-items:stretch"><div class="search" style="flex:1;margin:0">${ic('search', 'sm')}<input id="posQ" class="input" placeholder="Buscar producto o marca" value="${esc(ui.posQuery)}" aria-label="Buscar producto"></div>
         <button class="btn light scan-btn" data-action="scan" data-v="vender" aria-label="Escanear código de barras">${ic('scan', 'sm')}</button></div>
       <div class="chips">${['Todas', ...allCats].map(c => `<button class="chip ${ui.posCat === c ? 'on' : ''}" data-action="pos-cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       ${ui.posCat === 'Gaseosas' && brands.length > 1 ? `<div class="chips">${['Todas', ...brands].map(b => `<button class="chip ${ui.posBrand === b ? 'on' : ''}" data-action="pos-brand" data-v="${esc(b)}">${b === 'Todas' ? 'Todas las marcas' : esc(b)}</button>`).join('')}</div>` : ''}
-      ${grid || `<div class="empty"><span class="circ">${ic('search')}</span>No encontramos ese producto.<br><button class="btn sm ghost" data-action="add-menu" style="margin-top:10px">${ic('plus', 'xs')} Agregar producto</button></div>`}
+      ${grid || `<div class="empty"><span class="circ">${ic('search')}</span>${S.products.length ? 'No encontramos ese producto.' : 'Todavía no tienes productos. Agrega el primero para vender.'}<br><button class="btn sm ghost" data-action="add-menu" style="margin-top:10px">${ic('plus', 'xs')} Agregar producto</button></div>`}
       <div class="pos-pad"></div>
       ${count ? `<div class="cartbar"><div><div class="small" style="opacity:.75">${count} producto${count > 1 ? 's' : ''}</div><b class="num">${money(cartTotal())}</b></div>
         <div class="row"><button class="btn sm light" data-action="open-cart">Ver</button><button class="btn go" data-action="checkout">Cobrar ${ic('chev', 'sm')}</button></div></div>` : ''}`;
@@ -711,6 +716,7 @@
     const digital = sale.method === 'yape' || sale.method === 'plin';
     const pago = sale.method === 'fiado' ? `Fiado a <b>${esc(sale.customer)}</b>`
       : `${digital ? 'Anotado por ti como' : 'Pagó con'} <b>${METHODS[sale.method].n}</b>`;
+    $('#toast').hidden = true;       // un aviso anterior no debe quedar encima con su "Deshacer"
     sheet('Venta registrada', `
       <div id="ventaLista" class="venta-ok">
         <span class="venta-check">${ic('check')}</span>
@@ -722,9 +728,14 @@
       </div>
       <div class="grid2"><button id="vkUndo" class="btn light">Deshacer</button><button id="vkWa" class="btn light">WhatsApp</button></div>
       <button id="vkListo" class="btn block venta-listo">Listo</button>`, () => {
+      // Un doble toque en "Confirmar venta" no debe cerrar la confirmación sin verla
+      const botones = ['#vkUndo', '#vkWa', '#vkListo'].map(q => $(q));
+      botones.forEach(b => { b.disabled = true; });
+      setTimeout(() => botones.forEach(b => { b.disabled = false; }), 400);
       $('#vkListo').onclick = closeSheet;
       $('#vkWa').onclick = () => abrirWhatsApp(textoNotaVenta(sale));
-      $('#vkUndo').onclick = () => { closeSheet(); deshacer(d => d.deshacerVenta(sale.id), () => { render(); toast('Venta deshecha'); })(); };
+      // La hoja se cierra un momento después: un segundo toque no cae en los productos de atrás
+      $('#vkUndo').onclick = () => { botones.forEach(b => { b.disabled = true; }); setTimeout(closeSheet, 350); deshacer(d => d.deshacerVenta(sale.id), () => { render(); toast('Venta deshecha'); })(); };
     });
   }
 
@@ -1016,8 +1027,8 @@
         <button class="chip" data-action="categories">${ic('folder', 'xs')} Categorías</button>
       </div>
       ${em ? '<div class="muted small" style="margin:4px 2px">Marca los productos que no vendes y quítalos de tu lista.</div>' : ''}
-      ${groups || `<div class="empty"><span class="circ">${ic('box')}</span>No hay productos aquí</div>`}
-      ${em ? '<div class="pos-pad"></div>' : `<button class="btn ghost block" data-action="restock">${ic('in', 'sm')} Registrar mercadería que llegó</button><div class="spacer"></div>`}
+      ${groups || `<div class="empty"><span class="circ">${ic('box')}</span>${S.products.length ? 'No hay productos aquí' : 'Todavía no tienes productos.<br><button class="btn" data-action="add-menu" style="margin-top:12px">Agregar mi primer producto</button>'}</div>`}
+      ${em || !S.products.length ? '<div class="pos-pad"></div>' : `<button class="btn ghost block" data-action="restock">${ic('in', 'sm')} Registrar mercadería que llegó</button><div class="spacer"></div>`}
       ${em ? `<div class="editbar"><span class="muted"><b>${ui.selected.size}</b> seleccionados</span><button class="btn sm danger" data-action="remove-selected" ${ui.selected.size ? '' : 'disabled'}>${ic('trash', 'xs')} Quitar de mi lista</button></div>` : ''}`;
     const inp = $('#invQ');
     inp.oninput = () => { ui.invQuery = inp.value; const pos = inp.selectionStart; renderInventory(); const n = $('#invQ'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -1132,6 +1143,10 @@
   }
   function openMove(id, type) {
     const isIn = type === 'in';
+    if (!S.products.length) {
+      return sheet(isIn ? 'Llegó mercadería' : 'Salida o merma', `<div class="empty"><span class="circ">${ic('in')}</span>Primero agrega tus productos. Después anotas aquí lo que llega.<br>
+        <button class="btn" data-action="add-menu" style="margin-top:12px">${ic('plus', 'xs')} Agregar producto</button></div>`);
+    }
     const opts = [...S.products].sort((a, b) => (a.stock <= a.min ? 0 : 1) - (b.stock <= b.min ? 0 : 1) || fullName(a).localeCompare(fullName(b)));
     sheet(isIn ? 'Llegó mercadería' : 'Salida o merma', `
       <form id="fMove">
@@ -1184,7 +1199,7 @@
         <div class="field"><label for="pC">Categoría</label><input id="pC" class="input" list="catList" value="${esc(p.cat)}" placeholder="Elige o escribe una nueva"><datalist id="catList">${allCats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
         <div class="grid2">
           <div class="field"><label for="pCo">Costo (S/)</label><input id="pCo" class="input num" type="number" inputmode="decimal" step="0.01" min="0" required value="${p.cost}"></div>
-          <div class="field"><label for="pPr">Precio de venta (S/)</label><input id="pPr" class="input num" type="number" inputmode="decimal" step="0.01" min="0" required value="${p.price}"></div>
+          <div class="field"><label for="pPr">Precio de venta (S/)</label><input id="pPr" class="input num" type="number" inputmode="decimal" step="0.01" min="0.01" required value="${p.price}"></div>
           <div class="field"><label for="pSt">Stock actual</label><input id="pSt" class="input num" type="number" inputmode="numeric" min="0" step="1" required value="${p.stock}"></div>
           <div class="field"><label for="pMi">Avisarme si baja de</label><input id="pMi" class="input num" type="number" inputmode="numeric" min="0" step="1" required value="${p.min}"></div>
         </div>
@@ -1216,6 +1231,15 @@
         // Al editar solo se envía lo que se cambió: así no se pisa el stock de una venta hecha mientras tanto (otra pestaña)
         const cambios = id ? { id } : data;
         if (id) for (const [k, v] of Object.entries(data)) if (v !== (p[k] ?? '')) cambios[k] = v;
+        const clave = x => norm([x.name, x.size, x.brand].filter(Boolean).join(' ')).replace(/\s+/g, ' ').trim();
+        if (!data.name) { $('#pN').focus(); return toast('Escribe el nombre del producto'); }
+        if (!(data.price > 0)) { $('#pPr').focus(); return toast('El precio de venta debe ser mayor que cero'); }
+        // Se pregunta solo si cambió lo que se está avisando
+        const cambioPrecio = !id || data.price !== p.price || data.cost !== p.cost;
+        if (cambioPrecio && data.price < data.cost &&
+            !confirm(`El precio (${money(data.price)}) es menor que el costo (${money(data.cost)}). Perderías plata en cada venta. ¿Guardar igual?`)) return;
+        if ((!id || clave(data) !== clave(p)) && S.products.some(x => x.id !== id && clave(x) === clave(data)) &&
+            !confirm(`Ya tienes "${fullName(data)}" en tu lista. ¿Guardar otro igual?`)) return;
         unaVez('producto', async () => {
           if (!await guardar(d => d.guardarProducto(cambios))) return;
           closeSheet(); render(); toast(id ? 'Producto actualizado' : `${esc(data.name)} agregado`);
@@ -1309,7 +1333,7 @@
       const c = +$('#gC').value, pr = +$('#gP').value, q = +$('#gQ').value || 0;
       $('#gRes').innerHTML = pr < c ? '<b class="down">Con ese precio pierdes plata.</b>' :
         `<div class="rb-row"><span>Ganas por unidad</span><b class="num up">${money(pr - c)}</b></div>
-        <div class="rb-row"><span>Margen</span><b class="num">${pct((pr - c) / (pr || 1))}</b></div>
+        <div class="rb-row"><span>Ganancia sobre el precio</span><b class="num">${pct((pr - c) / (pr || 1))}</b></div>
         <div class="rb-row"><span>Al mes ganarías</span><span class="rb-big num">${money((pr - c) * q)}</span></div>`;
     };
     el.querySelectorAll('input').forEach(i => i.oninput = upd); upd();
@@ -1355,8 +1379,8 @@
   function renderAI() {
     if (!ui.chat.length) ui.chat.push({ who: 'bot', text: `Hola${S.ownerName ? ', ' + S.ownerName : ''}. Reviso las ventas, el inventario y los gastos de ${S.shopName} para responderte rápido. Toca una pregunta, escríbeme o háblame con el micrófono.` });
     view.innerHTML = `
-      <div class="ai-head"><img src="icon.svg" alt="" width="44" height="44"><div><b>Asistente Caserito</b><div class="muted small">Versión de prueba</div></div></div>
-      <div class="ai-note">${window.CaseritoIA.activa() ? 'IA activada: si la app no entiende tu pregunta, se la envía a la IA. Tus ventas no salen del celular.' : 'Las respuestas se calculan con tus datos dentro del celular. En Ajustes puedes activar la IA (en prueba).'}</div>
+      <div class="ai-head"><img src="icon.svg" alt="" width="44" height="44"><div><b>Asistente Caserito</b><div class="muted small">Responde con tus datos</div></div></div>
+      <div class="ai-note">${window.CaseritoIA.activa() ? 'IA activada: si la app no entiende tu pregunta, se la envía a la IA. Tus ventas no salen del celular.' : 'Las respuestas se calculan con tus datos dentro del celular. En Ajustes puedes activar la IA.'}</div>
       <div class="chat" id="chat">${ui.chat.map(m => `<div class="msg ${m.who}${m.visto ? '' : ' nuevo'}">${m.html || esc(m.text)}</div>`).join('')}</div>
       <div class="composer">
         <div class="chips">${QUESTIONS.map(q => `<button class="chip" data-action="ask" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -1487,6 +1511,10 @@
     const week = salesBetween(dayStart() - 6 * DAY, dayStart() + DAY);
     const onlySoda = /gaseosa|inca|coca|sprite|pepsi|7 ?up|fanta/.test(t);
     const filt = x => !onlySoda || x.p.cat === 'Gaseosas';
+    const SIN_VENTAS = 'Todavía no tengo ventas suficientes para responder eso. Anota tus ventas en Vender y vuelve a preguntarme.';
+    if (['menos_vendido', 'mas_vendido', 'horas_fuertes', 'formas_pago'].includes(orden) &&
+        !(orden === 'mas_vendido' ? week : last30).length) return SIN_VENTAS;
+    if (orden === 'reponer' && !S.products.length) return 'Todavía no tienes productos en tu lista. Agrégalos en Inventario.';
     if (orden === 'menos_vendido') {
       const b = productStats(last30).filter(filt).sort((a, b) => a.total - b.total).slice(0, 4);
       return `En los últimos 30 días, lo que menos se mueve es:\n${b.map(x => `• ${esc(fullName(x.p))}: ${x.qty} und (${money(x.total)})`).join('\n')}\n\nPonlos más a la vista o arma un combo con algo que se venda bien.`;
@@ -1551,9 +1579,9 @@
         <li><b>Inicio:</b> <i>Resumen</i> muestra lo importante del día; <i>Reportes</i> tiene gráficos, lo más y menos vendido, entradas y salidas.</li>
         <li><b>Ocultar montos:</b> toca el ojo junto a las ventas de hoy si hay gente mirando.</li>
         <li><b>Calcular:</b> calculadora, precio sugerido y reparto de ganancias.</li>
-        <li><b>¿Te equivocaste?</b> Casi todo se puede <i>Deshacer</i> desde el aviso de abajo, o anular una venta tocándola.</li>
+        <li><b>¿Te equivocaste?</b> Casi todo se puede <i>Deshacer</i> desde el aviso de abajo (o en la pantalla de venta registrada), o anular una venta tocándola.</li>
       </ol>
-      <p class="muted small">Tus datos se guardan solo en este celular (prototipo).</p>`);
+      <p class="muted small">Tus datos se guardan solo en este celular.</p>`);
   }
   // ---------- Aviso de pagos Yape/Plin (docs/specs/aviso-pagos.md) ----------
   // Solo existe en la app Android: la parte nativa lee la notificación y habla, aun con Caserito cerrado.
@@ -1630,21 +1658,20 @@
       <button id="stSave" class="btn block">Guardar</button>
       <div class="field"><label id="stTemaT">Apariencia (solo en este celular)</label>
         <div class="seg" role="radiogroup" aria-labelledby="stTemaT">${[['claro', 'Claro'], ['oscuro', 'Oscuro'], ['auto', 'Automático']].map(([v, t]) => { const on = window.CaseritoTema.preferencia() === v; return `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" data-modo="${v}">${t}</button>`; }).join('')}</div></div>
-      <details class="field"><summary>Asistente con IA (en prueba)</summary>
+      <details class="field"><summary>Asistente con IA</summary>
         <p class="small muted">Si la app no entiende una pregunta, la envía a este servidor. Solo viaja lo que escribes: no pongas datos de tus clientes. Déjalo vacío para apagarlo.</p>
         <div class="field"><label for="stIaU">Dirección del servidor</label><input id="stIaU" class="input" type="url" inputmode="url" autocomplete="off" value="${esc(window.CaseritoIA.config().url)}" placeholder="https://…"></div>
-        <div class="field"><label for="stIaC">Código de prueba</label><input id="stIaC" class="input" autocomplete="off" value="${esc(window.CaseritoIA.config().codigo)}"></div>
+        <div class="field"><label for="stIaC">Código de acceso</label><input id="stIaC" class="input" autocomplete="off" value="${esc(window.CaseritoIA.config().codigo)}"></div>
         <button id="stIaOk" class="btn light block">Guardar IA</button>
       </details>
       <div class="spacer"></div>
       <button class="btn light block" data-action="aviso-pagos">${ic('phone', 'sm')} Avisar pagos Yape/Plin en voz alta</button>
       <div class="spacer"></div>
       <button id="stExp" class="btn light block">${ic('download', 'sm')} Descargar copia de seguridad</button>
-      <div class="spacer"></div>
-      <button id="stReset" class="btn danger block">Restaurar datos de demostración</button>
+      ${S.demo ? '<div class="spacer"></div><button id="stReset" class="btn danger block">Restaurar datos de ejemplo</button>' : ''}
       <div class="spacer"></div>
       <button id="stEmpty" class="btn danger block">Empezar desde cero (borrar todo)</button>
-      <p class="muted small">Caserito · prototipo v0.2 · <a href="img/productos/CREDITOS.md" target="_blank" rel="noopener">créditos de fotos</a></p>`, () => {
+      <p class="muted small">Caserito · <a href="img/productos/CREDITOS.md" target="_blank" rel="noopener">créditos de fotos</a></p>`, () => {
       $('#stSave').onclick = () => unaVez('ajustes', async () => {
         const shopName = $('#stN').value.trim();
         if (!await guardar(d => d.guardarAjustes({ shopName: shopName || undefined, ownerName: $('#stO').value.trim() }))) return;
@@ -1663,21 +1690,50 @@
         try { copia = await datos.exportarDatos(); } catch (e) { return avisarError(e); }
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(copia, null, 1)], { type: 'application/json' })); a.download = 'caserito-respaldo.json'; a.click();
       };
+      // Se guarda en memoria lo que había, para poder volver atrás unos segundos
       const reiniciar = (escritura, aviso) => unaVez('reiniciar', async () => {
+        let antes;
+        try { antes = await datos.exportarDatos(); } catch (e) { return avisarError(e); }
         if (!await guardar(escritura)) return;
-        closeSheet(); ui.chat = []; ui.cart = {}; render(); toast(aviso);
+        const limpiar = () => { ui.chat = []; ui.cart = {}; };
+        closeSheet(); limpiar(); render();
+        toast(aviso, deshacer(d => d.restaurarCopia(antes), () => { limpiar(); render(); toast('Recuperado'); }), null, 20000);
       });
-      $('#stReset').onclick = () => { if (confirm('¿Reemplazar tus datos por los de demostración?')) reiniciar(d => d.restaurarDemo(), 'Datos de demostración restaurados'); };
-      $('#stEmpty').onclick = () => { if (confirm('Se borrarán TODOS los productos, ventas y gastos. ¿Continuar?')) reiniciar(d => d.empezarDeCero(), 'Listo. Empieza agregando tus productos.'); };
+      const loQueHay = () => `${S.products.length} productos, ${S.sales.filter(s => !s.voided).length} ventas y ${pendingFiado().length} fiados por cobrar`;
+      if ($('#stReset')) $('#stReset').onclick = () => { if (confirm(`Se reemplazarán ${loQueHay()} por datos de ejemplo. ¿Continuar?`)) reiniciar(d => d.restaurarDemo(), 'Datos de ejemplo restaurados'); };
+      $('#stEmpty').onclick = () => { if (confirm(`Vas a borrar TODO: ${loQueHay()}, y tus gastos. Conviene descargar antes la copia de seguridad. ¿Borrar?`)) reiniciar(d => d.empezarDeCero(), 'Listo. Empieza agregando tus productos.'); };
     });
   }
 
   // El primer pintado espera a que los datos estén cargados
+  const BIENVENIDA = 'caserito_bienvenida';   // queda hasta que el vendedor elija cómo empezar
   async function iniciar() {
+    if (!localStorage.getItem(window.CaseritoDatos.CLAVE)) localStorage.setItem(BIENVENIDA, '1');
     datos = window.CaseritoDatos.crearDatos();
     await recargar();
   }
-  iniciar().then(render, e => {
+  function bienvenida() {
+    const v = document.createElement('div');
+    v.id = 'bienvenida'; v.className = 'bienvenida';
+    v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-labelledby', 'bvT');
+    v.innerHTML = `
+      <img src="icon.svg" alt="" width="72" height="72">
+      <h1 id="bvT">¡Bienvenido a Caserito!</h1>
+      <p class="muted">Anota tus ventas, tu mercadería y tus fiados desde el celular.</p>
+      <div class="field"><label for="bvN">Tu nombre</label><input id="bvN" class="input" autocomplete="given-name" placeholder="Para saludarte"></div>
+      <div class="field"><label for="bvB">Nombre de tu bodega</label><input id="bvB" class="input" placeholder="Ej. Bodega Don José"></div>
+      <button id="bvMia" class="btn block">Empezar con mi bodega</button>
+      <button id="bvDemo" class="btn light block">Probar primero con datos de ejemplo</button>`;
+    document.querySelector('.phone').appendChild(v);
+    const listo = () => { localStorage.removeItem(BIENVENIDA); v.remove(); };
+    $('#bvDemo').onclick = listo;
+    $('#bvMia').onclick = () => unaVez('bienvenida', async () => {
+      const shopName = $('#bvB').value.trim() || 'Mi bodega', ownerName = $('#bvN').value.trim();
+      if (!await guardar(d => d.empezarDeCero()) || !await guardar(d => d.guardarAjustes({ shopName, ownerName }))) return;
+      listo(); render(); toast('Listo. Agrega tu primer producto en Inventario.', null, null, 6000);
+    });
+  }
+  iniciar().then(() => { render(); if (localStorage.getItem(BIENVENIDA)) bienvenida(); }, e => {
     const conocido = e && e.name === 'ErrorDatos';
     if (!conocido) console.error(e);
     view.innerHTML = `<div class="empty" role="alert"><span class="circ">${ic('alert')}</span>${esc(conocido ? e.message : 'No se pudieron abrir tus datos. Cierra la app y vuelve a entrar.')}</div>`;

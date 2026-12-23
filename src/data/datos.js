@@ -556,6 +556,11 @@
       copiasGuardadas().forEach(k => storage.removeItem(k)); // tienen fiados con nombres
     }
 
+    // Deshacer de "borrar todo" y "datos de ejemplo": vuelve a lo exportado justo antes.
+    function restaurarCopia(estado) {
+      reemplazar(migrar(copia(estado)));
+    }
+
     function empezarDeCero() {
       const { shopName, ownerName } = cargar();
       reemplazar(Object.assign(estadoVacio(), { demo: 0, shopName }, ownerName === undefined ? {} : { ownerName }));
@@ -611,7 +616,7 @@
       listarMovimientos, registrarMovimiento, deshacerMovimiento,
       listarGastos, registrarGasto, anularGasto,
       resumen, estadisticasProductos, stockBajo,
-      leerAjustes, guardarAjustes, exportarDatos, restaurarDemo, empezarDeCero,
+      leerAjustes, guardarAjustes, exportarDatos, restaurarDemo, empezarDeCero, restaurarCopia,
     };
 
     // Las operaciones se atienden de una en una, en el orden en que se piden (aunque no se esperen).

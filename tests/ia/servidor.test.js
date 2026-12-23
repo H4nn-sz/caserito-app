@@ -15,6 +15,8 @@ test('solo se aceptan órdenes conocidas', () => {
 test('las reglas entienden lo de siempre y dejan pasar lo que no', () => {
   assert.strictEqual(entenderReglas('¿Quién me debe?'), 'fiados');
   assert.strictEqual(entenderReglas('¿Qué se vende menos?'), 'menos_vendido');
+  assert.strictEqual(entenderReglas('¿A qué hora vendo más?'), 'horas_fuertes');
+  assert.strictEqual(entenderReglas('¿Qué gaseosa se vende más?'), 'mas_vendido');
   assert.strictEqual(entenderReglas('¿Quién no me ha pagado todavía?'), null);
   assert.ok(periodoNoSoportado('cuánto gané el mes pasado'));
   assert.ok(!periodoNoSoportado('cuánto gané este mes'));

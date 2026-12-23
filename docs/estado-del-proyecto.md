@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 13/12/2026. Sirve para continuar el trabajo en una conversación nueva sin leer las anteriores.
+**Actualizado:** 23/12/2026. Sirve para continuar el trabajo en una conversación nueva sin leer las anteriores.
 Quien termine un cambio importante actualiza este documento en el mismo commit.
 
 ## 1. Visión
@@ -28,6 +28,7 @@ Las fotos actuales son de las tiendas y sirven para el prototipo. **Antes de usa
 | Función | Dónde está | Notas |
 |---|---|---|
 | Ventas, inventario, fiados, gastos, calculadora, reportes | `app.js` | Datos en `localStorage` (`caserito_v1`). |
+| Primer arranque ("mi bodega" o datos de ejemplo), confirmación de venta, aviso de precios y repetidos, Deshacer al borrar todo, pantallas vacías | `app.js` | Falta probar en un celular real. |
 | Catálogo de gaseosas (139 productos de 23 marcas) | `catalogo.js`, `docs/catalogo/` | Generado con `tools/catalogo/`. No se edita a mano. |
 | Dictar venta y hablarle al asistente | `src/ui/voz.js`, `whisper.js`, `whisper-worker.js`, `tools/apk/incluir-voz.mjs` | Whisper `small` (q8, ~250 MB) **ya viene dentro del APK** (se baja al construir y se verifica con huella). En la web se baja una vez; mientras tanto usa el dictado de Chrome o el texto escrito. Sin probar en celular real: velocidad y memoria. |
 | Escanear código de barras | `src/ui/escaner.js` | [Especificación](specs/escaner.md). |

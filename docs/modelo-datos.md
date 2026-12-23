@@ -161,8 +161,9 @@ El agente **datos** expone estas funciones en `src/data/`. Frontend e IA usan **
 | `leerAjustes()` | `{ shopName, ownerName, mode, hideAmounts, demo }` | `demo` es booleano |
 | `guardarAjustes({ shopName?, ownerName?, mode?, hideAmounts? })` | los ajustes ya guardados | cambia solo lo enviado; `shopName` vacío se rechaza; `ownerName: ''` lo borra |
 | `exportarDatos()` | estado raíz completo (copia) | para la copia de seguridad |
-| `restaurarDemo()` | `void` | **reemplaza todo** por la demo. La pantalla debe confirmar antes; no tiene Deshacer |
-| `empezarDeCero()` | `void` | **borra todo** salvo nombre de la bodega y de la persona. La pantalla debe confirmar antes; no tiene Deshacer |
+| `restaurarDemo()` | `void` | **reemplaza todo** por la demo. La pantalla confirma antes y ofrece Deshacer con `restaurarCopia` |
+| `empezarDeCero()` | `void` | **borra todo** salvo nombre de la bodega y de la persona. La pantalla debe confirmar antes; ofrece Deshacer con `restaurarCopia` |
+| `restaurarCopia(estado)` | `void` | reemplaza todo por un estado obtenido antes con `exportarDatos()`. Solo para el Deshacer de las dos anteriores (la copia vive en memoria) |
 
 No pasan por esta API las preferencias de cada celular (`caserito_tema`, `caserito_ia`, `caserito_whisper`) ni los avisos de
 pago de Yape/Plin, que guarda el plugin nativo de Android.

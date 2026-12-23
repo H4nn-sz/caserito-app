@@ -7,6 +7,7 @@ export const test = base.extend({
     page.on('pageerror', e => errores.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errores.push(m.text()); });
     await page.goto('/');
+    await page.locator('#bvDemo').click();      // primer arranque: se prueba con datos de ejemplo
     await expect(page.locator('nav')).toBeVisible();
     await usar(page);
     expect(errores, 'errores en la consola').toEqual([]);

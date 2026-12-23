@@ -74,6 +74,7 @@
   function entenderReglas(texto) {
     const t = norm(texto);
     if (/(menos|lento|no se vende|peor)/.test(t)) return 'menos_vendido';
+    if (/\bhoras?\b|\bcuando\b.*vend/.test(t)) return 'horas_fuertes';   // "a qué hora vendo más" no pide productos
     if (/(mas|top|mejor).*(vend)|vend.*(mas)|popular/.test(t)) return 'mas_vendido';
     if (/(repon|comprar|acab|stock|falta|pedido)/.test(t)) return 'reponer';
     if (/(gan|utilidad)/.test(t)) return 'ganancia';
