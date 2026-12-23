@@ -1,7 +1,7 @@
 /* Caserito — capa de datos (API única).
    Frontend e IA usan SOLO estas funciones; nadie lee el almacenamiento directo.
-   Contrato: docs/modelo-datos.md. Hoy guarda en localStorage (clave `caserito_v1`);
-   después irá SQLite detrás. Por eso todas las funciones devuelven una Promesa.
+   Contrato: docs/modelo-datos.md. En la web guarda en localStorage (clave `caserito_v1`);
+   en la app de Android, en SQLite (src/data/sqlite.js). Todas las funciones devuelven una Promesa.
 
    Navegador:  <script src="src/data/datos.js"></script>
                const datos = CaseritoDatos.crearDatos();
@@ -16,6 +16,7 @@
   'use strict';
 
   const CLAVE = 'caserito_v1';
+  const MARCA_SQLITE = 'caserito_sqlite'; // en localStorage: este celular ya guarda en SQLite
   const VERSION = 2;
   const METODOS = ['efectivo', 'yape', 'plin', 'fiado'];
   const TIPOS_MOV = ['in', 'out'];
@@ -28,7 +29,9 @@
   const aCent = v => Math.round(Number(v) * 100);
   const aSoles = c => c / 100;
   const copia = o => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
-  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  // UUID, para que dos celulares nunca creen el mismo id (sin https el navegador no lo ofrece: se arma uno parecido).
+  const uid = p => p + (globalThis.crypto && globalThis.crypto.randomUUID ? globalThis.crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
   // Copia de los parámetros tal cual (sin pasar por JSON, que cambiaría NaN por null).
   function clonar(v) {
     if (Array.isArray(v)) return v.map(clonar);
@@ -93,6 +96,7 @@
    * @param {Function} [opciones.semilla] devuelve el estado inicial si no hay datos (por defecto la demo)
    * @param {object[]} [opciones.catalogo] para renovar fotos (por defecto CASERITO_CATALOGO)
    * @param {Function} [opciones.ahora]   reloj, por defecto Date.now (para pruebas)
+   * @param {object} [opciones.sqlite]    almacén de src/data/sqlite.js (por defecto, si la app corre en Android)
    */
   function crearDatos(opciones = {}) {
     const g = typeof globalThis !== 'undefined' ? globalThis : {};
@@ -102,6 +106,10 @@
     const catalogo = opciones.catalogo || g.CASERITO_CATALOGO || [];
     const ahora = opciones.ahora || Date.now;
     if (!storage) throw error('SIN_ALMACEN', 'No hay dónde guardar los datos.');
+    const pluginSQLite = !opciones.sqlite && !opciones.storage && g.CaseritoSQLite && g.CaseritoSQLite.plugin();
+    let sqlite = opciones.sqlite || (pluginSQLite ? g.CaseritoSQLite.crearAlmacen(pluginSQLite) : null);
+    let enSQLite = false;      // true cuando SQLite ya es la fuente de los datos
+    let porGuardar = null;     // { todo, despues } de la operación en curso: se escribe en SQLite al terminarla
 
     // S es una caché del JSON guardado. `ultimoRaw` es el texto del que salió S: si el almacén
     // cambió (otra pestaña u otra instancia escribió), se vuelve a leer antes de usarlo.
@@ -115,7 +123,7 @@
       }
     }
 
-    function olvidar() { S = null; ultimoRaw = null; respaldoPendiente = null; }
+    function olvidar() { S = null; ultimoRaw = null; respaldoPendiente = null; porGuardar = null; }
 
     // Las copias de seguridad son un extra: NUNCA pueden impedir que se guarde una venta.
     const sinFotos = raw => JSON.stringify(JSON.parse(raw, (k, v) => (k === 'img' && typeof v === 'string' && v.startsWith('data:') ? undefined : v)));
@@ -139,6 +147,7 @@
     // Si no se puede guardar, se descarta lo cambiado en memoria: la próxima lectura
     // vuelve a lo último que sí quedó guardado.
     function guardar() {
+      if (enSQLite) { porGuardar = porGuardar || { todo: false }; return; }
       const raw = JSON.stringify(S);
       if (respaldoPendiente) { respaldar(...respaldoPendiente); respaldoPendiente = null; }
       try {
@@ -155,6 +164,7 @@
     function reemplazar(estado) {
       S = estado;
       respaldoPendiente = null;
+      if (enSQLite) porGuardar = { todo: true };
       guardar();
       return S;
     }
@@ -182,7 +192,68 @@
       return cambio;
     }
 
+    // "Borrar todo" borra también las copias (tienen fiados con nombres), pero solo cuando lo nuevo ya quedó guardado.
+    function borrarCopias() {
+      const borrar = () => copiasGuardadas().concat(enSQLite ? CLAVE : []).forEach(k => storage.removeItem(k));
+      if (enSQLite) porGuardar.despues = borrar; else borrar();
+    }
+
+    // Deja anotado que los datos viven en SQLite: si un día no abre, no se muestran datos viejos como si fueran los de hoy.
+    function marcarSQLite() {
+      if (storage.getItem(MARCA_SQLITE)) return;
+      try { storage.setItem(MARCA_SQLITE, '1'); } catch (e) {
+        storage.removeItem(CLAVE); // almacén lleno: lo que había ya está comprobado en SQLite
+        storage.setItem(MARCA_SQLITE, '1');
+      }
+    }
+
+    // Antes de cada operación: que S esté leído de SQLite. La primera vez pasa a SQLite lo que hubiera en localStorage;
+    // si algo no cuadra, se sigue con localStorage y se vuelve a intentar la próxima vez que se abra la app.
+    async function preparar() {
+      if (!sqlite || (enSQLite && S)) return;
+      let leido = null;
+      if (!enSQLite) {
+        try {
+          await sqlite.abrir();
+          leido = await sqlite.leer();
+          if (!leido) await sqlite.migrarDesde(cargar(), ahora());
+        } catch (e) {
+          if (e.name === 'ErrorDatos') throw e;
+          console.warn('SQLite no disponible:', e && e.message);
+          if (storage.getItem(MARCA_SQLITE)) throw error('SIN_ABRIR', 'No se pudieron abrir tus datos. Cierra la app y vuelve a entrar. No se borró nada.');
+          sqlite = null;
+          return;
+        }
+        enSQLite = true;
+        marcarSQLite();
+        if (!leido) return; // recién migrado: S ya es lo mismo que quedó en SQLite
+      } else {
+        try { leido = await sqlite.leer(); } catch (e) { /* se avisa abajo */ }
+        if (!leido) throw error('SIN_ABRIR', 'No se pudieron leer tus datos. Cierra la app y vuelve a entrar. No se borró nada.');
+      }
+      const versionAntes = leido.version;
+      S = migrar(leido);
+      const cambio = ponerAlDia(S);
+      if (S.version !== versionAntes) porGuardar = { todo: true };
+      else if (cambio) porGuardar = { todo: false };
+    }
+
+    // Después de cada operación: escribir en SQLite lo que cambió. Si falla, la próxima lectura vuelve a lo guardado.
+    async function persistir(origen) {
+      if (!porGuardar) return;
+      const { todo, despues } = porGuardar;
+      porGuardar = null;
+      try { await sqlite.guardar(S, { todo, origen, ts: ahora() }); } catch (e) {
+        console.warn('No se pudo guardar en SQLite:', e && e.message);
+        throw /full|no space/i.test(String(e && e.message))
+          ? error('SIN_ESPACIO', 'No se pudo guardar: el celular no tiene espacio para más datos.')
+          : error('SIN_GUARDAR', 'No se pudo guardar. Intenta de nuevo.');
+      }
+      if (despues) despues();
+    }
+
     function cargar() {
+      if (enSQLite) return S;
       const raw = storage.getItem(CLAVE);
       if (S && raw === ultimoRaw) return S;
       olvidar();
@@ -553,7 +624,7 @@
       if (!demo) throw error('SIN_DEMO', 'No hay datos de demostración.');
       cargar(); // así no se toca nada si los datos son de una versión más nueva
       reemplazar(migrar(demo()));
-      copiasGuardadas().forEach(k => storage.removeItem(k)); // tienen fiados con nombres
+      borrarCopias();
     }
 
     // Deshacer de "borrar todo" y "datos de ejemplo": vuelve a lo exportado justo antes.
@@ -564,7 +635,7 @@
     function empezarDeCero() {
       const { shopName, ownerName } = cargar();
       reemplazar(Object.assign(estadoVacio(), { demo: 0, shopName }, ownerName === undefined ? {} : { ownerName }));
-      copiasGuardadas().forEach(k => storage.removeItem(k)); // "borrar todo" borra también las copias
+      borrarCopias();
     }
 
     // ---------- Consultas (cálculos oficiales) ----------
@@ -622,19 +693,29 @@
     // Las operaciones se atienden de una en una, en el orden en que se piden (aunque no se esperen).
     // Los parámetros se copian al llamar: cambiarlos después (ej. vaciar la canasta) no afecta.
     let cola = Promise.resolve();
-    const enCola = fn => (...args) => {
+    const enCola = (nombre, fn) => (...args) => {
       const recibidos = clonar(args);
-      const resultado = cola.then(() => {
-        try { return fn(...recibidos); } catch (e) {
-          if (e.name !== 'ErrorDatos') olvidar(); // falla inesperada: nada a medias en memoria
+      const resultado = cola.then(async () => {
+        let guardando = false;
+        try {
+          await preparar();
+          const r = fn(...recibidos);
+          guardando = true;
+          await persistir(nombre);
+          return r;
+        } catch (e) {
+          if (guardando || porGuardar || e.name !== 'ErrorDatos') olvidar(); // nada a medias en memoria
           throw e;
         }
       });
       cola = resultado.catch(() => {});
       return resultado;
     };
-    return Object.fromEntries(Object.entries(api).map(([nombre, fn]) => [nombre, enCola(fn)]));
+    return Object.fromEntries(Object.entries(api).map(([nombre, fn]) => [nombre, enCola(nombre, fn)]));
   }
 
-  return { crearDatos, migrar, VERSION, CLAVE };
+  // ¿Ya se guardó algo en este celular? (para saber si es el primer arranque)
+  const hayDatos = (storage = globalThis.localStorage) => !!(storage.getItem(CLAVE) || storage.getItem(MARCA_SQLITE));
+
+  return { crearDatos, migrar, hayDatos, VERSION, CLAVE, MARCA_SQLITE };
 });

@@ -1688,7 +1688,15 @@
       $('#stExp').onclick = async () => {
         let copia;
         try { copia = await datos.exportarDatos(); } catch (e) { return avisarError(e); }
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(copia, null, 1)], { type: 'application/json' })); a.download = 'caserito-respaldo.json'; a.click();
+        const texto = JSON.stringify(copia, null, 1), nombre = 'caserito-respaldo.json';
+        // En la app de Android no hay descargas de navegador: el celular pregunta dónde guardar
+        const nativo = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Copia;
+        if (nativo) {
+          try { if ((await nativo.guardar({ nombre, contenido: texto })).guardado) toast('Copia guardada'); }
+          catch (e) { toast('No se pudo guardar la copia. Intenta en otra carpeta.', null, null, 6000); }
+          return;
+        }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' })); a.download = nombre; a.click();
       };
       // Se guarda en memoria lo que había, para poder volver atrás unos segundos
       const reiniciar = (escritura, aviso) => unaVez('reiniciar', async () => {
@@ -1708,7 +1716,7 @@
   // El primer pintado espera a que los datos estén cargados
   const BIENVENIDA = 'caserito_bienvenida';   // queda hasta que el vendedor elija cómo empezar
   async function iniciar() {
-    if (!localStorage.getItem(window.CaseritoDatos.CLAVE)) localStorage.setItem(BIENVENIDA, '1');
+    if (!window.CaseritoDatos.hayDatos()) localStorage.setItem(BIENVENIDA, '1');
     datos = window.CaseritoDatos.crearDatos();
     await recargar();
   }

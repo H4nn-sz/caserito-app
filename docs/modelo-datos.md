@@ -3,15 +3,19 @@
 Dueño: agente **datos**. Cualquier cambio a este documento va en el mismo PR que el cambio de código,
 y frontend + ia deben revisarlo.
 
-Estado actual: todo se guarda como un solo objeto JSON en `localStorage` con la clave `caserito_v1`.
-La app lee y guarda **solo** por la API de `src/data/datos.js` (ver abajo), sobre `localStorage`.
-Destino (fase 2): SQLite en el celular con las mismas entidades, más sincronización opcional en la nube.
+Dónde se guarda:
+
+- **En la web:** un solo objeto JSON en `localStorage`, clave `caserito_v1`.
+- **En la app Android:** SQLite dentro del celular (`src/data/sqlite.js`), con las mismas entidades. Ver [SQLite](#sqlite-app-android).
+
+La app lee y guarda **solo** por la API de `src/data/datos.js` (ver abajo): las pantallas no saben cuál de los dos se usa.
+Destino (fase 3 en adelante): sincronización opcional en la nube.
 
 ## Convenciones
 
-- Dinero: número en soles con 2 decimales (`2.5` = S/ 2.50). En SQLite se guardará como **céntimos enteros** (`250`) para evitar errores de redondeo.
+- Dinero: número en soles con 2 decimales (`2.5` = S/ 2.50). En SQLite se guarda como **céntimos enteros** (`250`) para evitar errores de redondeo.
 - Fechas: `ts` = milisegundos Unix (`Date.now()`), hora local de Lima.
-- IDs: texto único con prefijo por entidad (`p…`, `s…`, `m…`, `g…`). En la nube se usarán UUID.
+- IDs: texto único con prefijo por entidad (`p…`, `s…`, `m…`, `g…`). Los nuevos llevan un UUID después del prefijo; los antiguos se conservan.
 - Nada se borra físicamente: las ventas se anulan con `voided: true`; los productos quitados y los movimientos y gastos deshechos
   pasan a listas aparte (`removedProducts`, `voidedMoves`, `voidedExpenses`). La única excepción son `empezarDeCero` y `restaurarDemo`.
 
@@ -42,7 +46,7 @@ Destino (fase 2): SQLite en el celular con las mismas entidades, más sincroniza
 | `id` | string | `p…` |
 | `emoji`? | string | ícono visible si no hay foto |
 | `name` | string | "Leche evaporada tarro" |
-| `cat` | string | Bebidas, Abarrotes, Panadería, Snacks, Limpieza, Cuidado, Otros |
+| `cat` | string | Gaseosas, Aguas, Bebidas, Abarrotes, Panadería, Snacks, Limpieza, Cuidado, Otros |
 | `cost` | number | costo unitario (último conocido) |
 | `price` | number | precio de venta unitario |
 | `stock` | integer | unidades actuales |
@@ -211,6 +215,8 @@ Reglas de la API:
   | `NO_ES_FIADO` | se quiere cobrar (o deshacer el cobro de) una venta que no es fiada |
   | `ANULADA` | lo mismo sobre una venta anulada |
   | `SIN_ESPACIO` | el almacenamiento está lleno |
+  | `SIN_ABRIR` | (Android) no se pudo abrir la base de datos del celular; no se muestran datos viejos en su lugar |
+  | `SIN_GUARDAR` | (Android) la base de datos no pudo guardar; no queda nada a medias |
   | `SIN_DEMO` | no hay datos de demostración que restaurar |
   | `VERSION_FUTURA` | los datos son de una versión más nueva de la app |
   | `SIN_MIGRACION` | falta un paso de migración (error de programación) |
@@ -228,6 +234,32 @@ La capa de datos hace lo que antes hacía `app.js` al cargar:
   guardando antes el original en `caserito_v1_respaldo_demo`. Si no hay espacio para la copia, se conserva lo que había.
 
 Nada más cambia al leer: cantidades, totales, costos y stock quedan como estaban.
+
+### SQLite (app Android)
+
+`src/data/sqlite.js` usa el plugin `@capacitor-community/sqlite`. Cada operación de la API escribe solo lo que cambió, en **una transacción**: se guarda todo o nada.
+
+| Tabla | Contenido |
+|---|---|
+| `ajustes` | clave y valor (nombre de la bodega, vista…). La fila `_lista` dice que la migración terminó y se comprobó |
+| `productos` | uno por fila, también los quitados (`eliminado_en`, `eliminado_pos`) |
+| `fotos` | fotos tomadas con la cámara, aparte para que guardar una venta no las reescriba |
+| `ventas`, `venta_items` | precio y costo congelados |
+| `movimientos`, `gastos` | también los deshechos y anulados |
+| `stock_cambios` | cada cambio de stock con su origen, incluido el stock inicial. La suma por producto es su stock |
+
+El dinero va en céntimos. Un campo que la app no conoce, o un número raro de datos antiguos, se conserva tal cual en la columna `extra`.
+
+**Paso de `localStorage` a SQLite**, la primera vez que se abre la app actualizada:
+
+1. se copia todo a SQLite;
+2. se vuelve a leer y se compara con el original;
+3. solo si es idéntico se marca como terminado (`_lista` en SQLite y `caserito_sqlite` en `localStorage`).
+
+Si algo falla antes de terminar, la app sigue con `localStorage` y lo intenta la próxima vez. Si ya se había terminado y SQLite no abre,
+da `SIN_ABRIR` en vez de mostrar datos viejos. La copia anterior queda en `caserito_v1` como respaldo hasta «Empezar desde cero» o «Restaurar demo».
+
+`CaseritoDatos.hayDatos()` dice si ya hay datos guardados en cualquiera de los dos sitios (para mostrar o no la bienvenida).
 
 ### Migraciones
 

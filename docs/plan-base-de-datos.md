@@ -1,6 +1,6 @@
 # Plan: conectar Caserito a una base de datos
 
-**Fecha:** 05/12/2026. **Estado:** aprobado; fase 1 terminada el 13/12/2026, sigue la fase 2.
+**Fecha:** 05/12/2026. **Estado:** aprobado; fase 1 terminada el 13/12/2026; fase 2 programada el 23/12/2026, falta probarla en un celular real.
 
 ## 1. La decisión
 
@@ -50,6 +50,8 @@ Cada fase se publica sola y deja la app funcionando. Tamaño: P (pequeña), M (m
 **Listo cuando:** `app.js` no escribe datos por su cuenta y todas las pruebas pasan.
 
 ### Fase 2 — SQLite en el celular (G, issue #4)
+> **Hecho el 23/12/2026** con la versión 9.0.0 del plugin (la que corresponde a Capacitor 9). Detalle en [`modelo-datos.md`](modelo-datos.md#sqlite-app-android). Un cambio frente a lo planeado: las fotos propias van en una tabla aparte de SQLite, no como archivos, para que entren en la misma transacción.
+
 - `@capacitor-community/sqlite` 8.x detrás de la misma API; `localStorage` queda para la web.
 - Dinero en céntimos enteros. IDs nuevos en UUID. Productos y gastos se marcan como eliminados, no se borran.
 - Stock: se guarda el número para mostrarlo rápido, y además cada cambio queda como movimiento (incluido el stock inicial). Así se puede recalcular y sincronizar.
