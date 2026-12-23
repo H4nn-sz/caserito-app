@@ -63,3 +63,50 @@ test('saluda y agradece, sin confundir un saludo con una pregunta', () => {
   assert.strictEqual(charla('¿qué puedes hacer?'), 'capacidades');
   assert.strictEqual(charla('hola, cuánto gané hoy'), null);
 });
+
+// ---------- Preguntas generales sin IA ----------
+test('las reglas contestan todo el examen de la IA sin usarla', () => {
+  for (const [pregunta, orden] of require('../ia/preguntas.json')) assert.strictEqual(A.entenderReglas(pregunta) || 'ninguna', orden, pregunta);
+});
+
+test('otras formas de preguntar lo mismo', () => {
+  const casos = {
+    fiados: ['¿quiénes me deben?', '¿cuánto me falta cobrar?', '¿Cuánto tengo por cobrar?', 'muéstrame las deudas'],
+    consejos: ['¿cómo puedo vender más?', '¿cómo hago para ganar más?'],
+    menos_vendido: ['¿qué no se mueve?', '¿qué productos no salen?'],
+    mas_vendido: ['¿qué se vende más?', '¿qué es lo que más llevan?'],
+    reponer: ['¿qué me falta comprar?', '¿qué traigo del mercado?'],
+    ganancia: ['¿cómo me va este mes?', '¿cuánto gané ayer?'],
+    ventas_hoy: ['¿cuánto vendí hoy?'],
+  };
+  for (const [orden, lista] of Object.entries(casos)) for (const q of lista) assert.strictEqual(A.entenderReglas(q), orden, q);
+});
+
+// ---------- Un producto o un cliente ----------
+const { interpretar } = require('../../src/ui/voz.js');
+const productos = [
+  { id: 'ik1', name: 'Inca Kola', size: '1 L', brand: 'Inca Kola', cat: 'Gaseosas', price: 5 },
+  { id: 'ik5', name: 'Inca Kola', size: '500 ml', brand: 'Inca Kola', cat: 'Gaseosas', price: 3.6 },
+  { id: 'arroz', name: 'Arroz extra 1 kg', cat: 'Abarrotes', price: 5 },
+];
+const detalle = q => A.entenderDetalle(q, { productos, clientes: ['Ana', 'Sra. Rosa Pérez', 'Rosa Quispe'], interpretar });
+
+test('pregunta por un producto: existencias, precio o ventas', () => {
+  assert.deepEqual(detalle('¿Cuánta Inca Kola de litro me queda?'), { tipo: 'stock', pids: ['ik1'] });
+  assert.deepEqual(detalle('¿Cuántas Inca Kola tengo?').pids.sort(), ['ik1', 'ik5']);      // sin tamaño: muestra las dos
+  assert.deepEqual(detalle('¿A cuánto vendo el arroz?'), { tipo: 'precio', pids: ['arroz'] });
+  assert.deepEqual(detalle('¿Cuánto arroz vendí esta semana?'), { tipo: 'vendido', pids: ['arroz'] });
+});
+
+test('lo que no nombra un producto conocido no se adivina', () => {
+  for (const q of ['¿cuánto gané hoy?', '¿a cuánto está el dólar?', '¿cuánta plata tengo en la calle?', '¿cuántos productos tengo?',
+    '¿cuánto pisco me queda?', '¿qué gaseosa se vende más?', '¿cuánto me queda este mes?']) assert.equal(detalle(q), null, q);
+});
+
+test('pregunta por un cliente: solo nombres que están en los fiados', () => {
+  assert.deepEqual(detalle('¿cuánto me debe Ana?').clientes, ['Ana']);
+  assert.deepEqual(detalle('¿cuánto me debe la señora Rosa Pérez?').clientes, ['Sra. Rosa Pérez']);
+  assert.deepEqual(detalle('¿cuánto me debe Rosa?').clientes, ['Sra. Rosa Pérez', 'Rosa Quispe']);   // hay dos: se muestran ambas
+  assert.equal(detalle('¿cuánto me debe Pedro?'), null);
+  assert.equal(detalle('¿quién me debe?'), null);
+});

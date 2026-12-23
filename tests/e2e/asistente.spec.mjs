@@ -75,10 +75,10 @@ test('con la IA activada, lo que las reglas no entienden se consulta y la app ca
   await page.locator('#stIaOk').click();
   await irA(page, 'Asistente');
   await expect(await preguntar(page, 'cuánto gané hoy')).toContainText('Hoy llevas');
-  const r = await preguntar(page, '¿Quién no me ha pagado todavía?');
+  const r = await preguntar(page, '¿Qué vecino se hizo el loco con su cuenta?');
   await expect(r).toContainText('Entendí que preguntas por tus fiados');
   await expect(r).toContainText('Te deben S/');
-  expect(enviados).toEqual([{ pregunta: '¿Quién no me ha pagado todavía?' }]);
+  expect(enviados).toEqual([{ pregunta: '¿Qué vecino se hizo el loco con su cuenta?' }]);
 });
 
 test('si la IA responde mal, lo dice y no inventa', async ({ page }) => {
@@ -92,4 +92,16 @@ test('si la IA responde mal, lo dice y no inventa', async ({ page }) => {
 test('si saludas, te saluda', async ({ page }) => {
   await irA(page, 'Asistente');
   await expect(await preguntar(page, 'hola')).toContainText('¡Hola, Rosa! ¿Qué quieres saber de tu bodega?');
+});
+
+test('contesta por un producto y por un cliente con los datos del celular', async ({ page }) => {
+  const s = await estado(page);
+  const p = s.products.find(x => x.sku === 'ik-1l');
+  const deben = {};
+  for (const v of s.sales) if (v.method === 'fiado' && !v.paid) deben[v.customer] = (deben[v.customer] || 0) + Math.round(v.total * 100);
+  const [cliente, monto] = Object.entries(deben)[0];
+  await irA(page, 'Asistente');
+  await expect(await preguntar(page, '¿cuánta Inca Kola de litro me queda?')).toContainText(`Inca Kola 1 L: te quedan ${p.stock}`);
+  await expect(await preguntar(page, '¿a cuánto vendo la Inca Kola de litro?')).toContainText(`S/ ${p.price.toFixed(2)}`);
+  await expect(await preguntar(page, `¿cuánto me debe ${cliente}?`)).toContainText(`${cliente} te debe S/ ${(monto / 100).toFixed(2)}`);
 });

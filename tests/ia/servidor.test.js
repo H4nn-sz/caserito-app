@@ -18,7 +18,7 @@ test('las reglas entienden lo de siempre y dejan pasar lo que no', () => {
   assert.strictEqual(entenderReglas('¿A qué hora vendo más?'), 'horas_fuertes');
   assert.strictEqual(entenderReglas('¿Qué gaseosa se vende más?'), 'mas_vendido');
   assert.strictEqual(entenderReglas('¿Cuándo debo reponer?'), 'reponer');
-  assert.strictEqual(entenderReglas('¿Quién no me ha pagado todavía?'), null);
+  assert.strictEqual(entenderReglas('¿Qué vecino se hizo el loco con su cuenta?'), null);
   assert.ok(periodoNoSoportado('cuánto gané el mes pasado'));
   assert.ok(!periodoNoSoportado('cuánto gané este mes'));
 });

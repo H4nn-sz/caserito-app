@@ -1490,15 +1490,38 @@
     return r;
   }
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const NO_ENTENDI = 'No te entendí bien, y prefiero no adivinar. Por ahora puedo responder sobre las ventas de hoy, lo más y lo menos vendido, qué reponer, tu ganancia (hoy, ayer, la semana o el mes), horas pico, fiados y formas de pago.\n\nTambién calculo ganancias: <i>vendo 10 galletas a 1 sol y me cuestan 60 céntimos, ¿cuánto gano?</i>';
+  const NO_ENTENDI = 'No te entendí bien, y prefiero no adivinar. Por ahora puedo responder sobre las ventas de hoy, lo más y lo menos vendido, qué reponer, tu ganancia (hoy, ayer, la semana o el mes), horas pico, fiados y formas de pago. También por un producto o un cliente: <i>¿cuánta Inca Kola me queda?</i>, <i>¿cuánto me debe Ana?</i>\n\nY calculo ganancias: <i>vendo 10 galletas a 1 sol y me cuestan 60 céntimos, ¿cuánto gano?</i>';
   function respuestaCharla(tipo) {
     const nombre = S.ownerName ? ', ' + esc(S.ownerName) : '';
     return {
       saludo: `¡Hola${nombre}! ¿Qué quieres saber de tu bodega? Puedes preguntarme cuánto vendiste hoy, qué reponer o quién te debe.`,
       gracias: `¡De nada${nombre}! Aquí estoy cuando me necesites.`,
       despedida: `¡Hasta luego${nombre}! Que te vaya bien en las ventas.`,
-      capacidades: 'Reviso tus datos y te digo:\n• cuánto vendiste y ganaste\n• qué se vende más y qué menos\n• qué reponer\n• quién te debe\n• a qué hora y cómo te pagan\n\nTambién te saco la cuenta de una venta.',
+      capacidades: 'Reviso tus datos y te digo:\n• cuánto vendiste y ganaste\n• qué se vende más y qué menos\n• qué reponer\n• quién te debe\n• a qué hora y cómo te pagan\n• cuánto te queda, a cuánto vendes y cuánto vendiste de un producto\n\nTambién te saco la cuenta de una venta.',
     }[tipo];
+  }
+  const SOLO_PERIODOS = 'Todavía solo sé calcular hoy, ayer, los últimos 7 días y este mes.';
+  function rangoDe(per) {
+    const hoy = dayStart();
+    return { hoy: [hoy, hoy + DAY], ayer: [hoy - DAY, hoy], semana: [hoy - 6 * DAY, hoy + DAY], mes: [monthStart(), Date.now() + DAY] }[per];
+  }
+  // Un producto o un cliente en particular. Si el nombre calza con varios, se muestran todos: el vendedor ve cuál es.
+  function respuestaDetalle(d, q) {
+    if (d.tipo === 'deuda') {
+      return d.clientes.map(c => {
+        const l = pendingFiado().filter(s => s.customer === c).sort((a, b) => a.ts - b.ts);
+        return l.length ? `<b>${esc(c)}</b> te debe ${money(l.reduce((a, s) => a + s.total, 0))} (${l.length === 1 ? 'un fiado' : l.length + ' fiados'}, desde el ${dateStr(l[0].ts)}).` : `<b>${esc(c)}</b> no te debe nada.`;
+      }).join('\n');
+    }
+    const ps = d.pids.map(prod).filter(Boolean);
+    const lista = f => ps.map(p => `${ps.length > 1 ? '• ' : ''}<b>${esc(fullName(p))}</b>: ${f(p)}`).join('\n');
+    if (d.tipo === 'stock') return lista(p => (p.stock <= 0 ? 'no te queda ninguna unidad.' : `te quedan ${p.stock}${p.stock <= p.min ? ', ya toca reponer' : ''}.`));
+    if (d.tipo === 'precio') return lista(p => `precio de venta ${money(p.price)}, te cuesta ${money(p.cost)}.`);
+    if (window.CaseritoAsistente.periodoNoSoportado(q)) return SOLO_PERIODOS;
+    const per = window.CaseritoAsistente.periodo(q);
+    const st = productStats(salesBetween(...rangoDe(per)));
+    const cuando = { hoy: 'Hoy', ayer: 'Ayer', semana: 'En los últimos 7 días', mes: 'Este mes' }[per];
+    return `${cuando}:\n${lista(p => { const x = st.find(s => s.p.id === p.id); return x && x.qty ? `${x.qty} und por ${money(x.total)}, con una ganancia de ${money(x.profit)}.` : 'no vendiste.'; })}`;
   }
   // Respuesta con las reglas de la app; null si no entienden (ahí puede ayudar la IA)
   function answer(q) {
@@ -1506,6 +1529,10 @@
     if (tipo) return respuestaCharla(tipo);
     const calc = window.CaseritoAsistente.entenderCalculo(q);
     if (calc) return respuestaCalculo(calc);
+    const detalle = window.CaseritoAsistente.entenderDetalle(q, {
+      productos: S.products, clientes: [...new Set(S.sales.filter(s => !s.voided && s.method === 'fiado' && s.customer).map(s => s.customer))],
+      interpretar: window.CaseritoVoz.interpretar });
+    if (detalle) return respuestaDetalle(detalle, q);
     const orden = window.CaseritoAsistente.entenderReglas(q);
     return orden ? responder(orden, q) : null;
   }
@@ -1536,9 +1563,9 @@
       return `Tienes ${rows.length} productos por acabarse. Para una semana te sugiero pedir:\n${rows.map(r => `• ${esc(fullName(r.p))}: hay ${r.p.stock}, pide ${r.sug}`).join('\n')}\n\nCosto aproximado del pedido: <b>${money(rows.reduce((a, r) => a + r.cost, 0))}</b>`;
     }
     if (orden === 'ganancia') {
-      if (window.CaseritoAsistente.periodoNoSoportado(q)) return 'Todavía solo sé calcular hoy, ayer, los últimos 7 días y este mes.';
-      const per = window.CaseritoAsistente.periodo(q), hoy = dayStart();
-      const [a, b] = { hoy: [hoy, hoy + DAY], ayer: [hoy - DAY, hoy], semana: [hoy - 6 * DAY, hoy + DAY], mes: [monthStart(), Date.now() + DAY] }[per];
+      if (window.CaseritoAsistente.periodoNoSoportado(q)) return SOLO_PERIODOS;
+      const per = window.CaseritoAsistente.periodo(q);
+      const [a, b] = rangoDe(per);
       const cuando = { hoy: 'Hoy llevas', ayer: 'Ayer tuviste', semana: 'En los últimos 7 días tuviste', mes: `En ${MONTHS[new Date().getMonth()]} llevas` }[per];
       const m = summarize(salesBetween(a, b)); const g = expensesBetween(a, b);
       return `${cuando}:\n• Ventas: ${money(m.total)}\n• Ganancia de productos: ${money(m.profit)} (${pct(m.profit / (m.total || 1))})\n• Gastos anotados: ${money(g)}\n• <b>Ganancia neta: ${money(m.profit - g)}</b> (después de gastos)\n${per === 'mes' ? '\nPuedes repartirla en Calcular → Repartir.' : ''}`;

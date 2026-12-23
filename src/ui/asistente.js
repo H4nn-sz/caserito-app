@@ -73,17 +73,48 @@
   // Qué orden (src/ia/ordenes.js) contesta la pregunta según las reglas; null si no la entienden.
   function entenderReglas(texto) {
     const t = norm(texto);
-    if (/(menos|lento|no se vende|peor)/.test(t)) return 'menos_vendido';
-    if (/\bhoras?\b|\bcuando (vendo|se vende) mas\b/.test(t)) return 'horas_fuertes';   // "a qué hora vendo más" no pide productos
-    if (/(mas|top|mejor).*(vend)|vend.*(mas)|popular/.test(t)) return 'mas_vendido';
-    if (/(repon|comprar|acab|stock|falta|pedido)/.test(t)) return 'reponer';
-    if (/(gan|utilidad)/.test(t)) return 'ganancia';
-    if (/hoy/.test(t)) return 'ventas_hoy';
+    // Otros temas que comparten palabras con los de la bodega: mejor no contestar que contestar otra cosa
+    if (/\bquien gano\b|partido|loteria|\b(borra|borrar|elimina|eliminar)\b/.test(t)) return null;
+    // Frases completas primero: "vender más" pide consejos, "falta cobrar" pide fiados
+    if (/\bcomo (hago|puedo|hacer|le hago)\b.*(vend|compr|gan|mejor)/.test(t)) return 'consejos';
+    if (/\bme (deb|estan deb|falta(n)? (por )?cobrar)|\b(debiendo|por cobrar|falta cobrar)\b|\bno (me )?(ha|han) pagado\b|\b(plata|dinero)\b.*\ben la calle\b/.test(t)) return 'fiados';
+    if (/(menos|lento|no se vende|peor)|\bparad[oa]s?\b|estancad|\bno (sale|salen|se mueve|se mueven)\b|\bnadie (me )?(lleva|compra|pide)\b/.test(t)) return 'menos_vendido';
+    if (/\bhoras?\b|\bcuando (vendo|se vende) mas\b|\bmomento del dia\b/.test(t)) return 'horas_fuertes';   // "a qué hora vendo más" no pide productos
+    if (/(mas|top|mejor).*(vend)|vend.*(mas)|popular|\bestrella\b|\bmas (sale|salen|piden|llevan|compran)\b/.test(t)) return 'mas_vendido';
+    if (/(repon|comprar|acab|stock|falta|pedido|mayorista|surtir|abastec)|\b(terminando|por terminar)\b|\bque (llevo|traigo)\b/.test(t)) return 'reponer';
+    if (/(gan|utilidad)|\b(me quedo|queda) limpi|\bcomo (me fue|me ha ido|me va|va (el|mi) negocio)\b/.test(t)) return 'ganancia';
+    if (/hoy|\blo que va del dia\b/.test(t)) return 'ventas_hoy';
     if (/(hora|cuando)/.test(t)) return 'horas_fuertes';
     if (/(debe|fiad|cobrar|deuda)/.test(t)) return 'fiados';
-    if (/(yape|plin|efectivo|pago|pagan)/.test(t)) return 'formas_pago';
+    if (/(yape|plin|efectivo|billetera|billete|pago|pagan)|\bme paga\b/.test(t)) return 'formas_pago';
     if (/(consejo|recomend|tip|ayuda|mejorar)/.test(t)) return 'consejos';
     return null;
+  }
+
+  // Preguntas sobre UN producto o UN cliente: "¿cuánta Inca Kola de litro me queda?", "¿a cuánto vendo el arroz?",
+  // "¿cuánto arroz vendí esta semana?", "¿cuánto me debe Ana?". Solo contesta si reconoce el nombre en los datos;
+  // si no, devuelve null y siguen las reglas generales. `interpretar` es el de Dictar venta (src/ui/voz.js).
+  const PALABRAS_PREGUNTA = /\b(cuant[oa]s?|cual|que|es|el|la|los|las|me|se|te|le|lo|a|en|mi|mis|tengo|tenemos|hay|queda|quedan|quedo|vendi|vendo|vendio|vendimos|vendido|vendida|vende|venden|he|ha|gane|gano|ganado|gana|deja|cuesta|cuestan|costo|vale|valen|esta|estan|precio|precios|stock|unidades|hoy|ayer|este|esta|semana|mes|ultimos|dias|todavia|aun|ya|caserito|dime|oye|y|con|por|del|tienda|bodega)\b/g;
+  function entenderDetalle(texto, { productos, clientes, interpretar }) {
+    const t = norm(texto).replace(/[¿?¡!]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/\bdeb(e|en)\b/.test(t)) {
+      const palabras = new Set(t.split(/[^a-z0-9ñ]+/));
+      // Todas las palabras del nombre, o el nombre de pila si nadie más se llama así
+      const partes = clientes.map(c => ({ c, p: norm(c).split(/[^a-z0-9ñ]+/).filter(w => w.length > 2 && !/^(don|dona|sra|senora|senor)$/.test(w)) })).filter(x => x.p.length);
+      const completos = partes.filter(x => x.p.every(w => palabras.has(w)));
+      const hallados = completos.length ? completos : partes.filter(x => palabras.has(x.p[0]));
+      return hallados.length ? { tipo: 'deuda', clientes: hallados.map(x => x.c) } : null;
+    }
+    const tipo = /\b(vendi|vendimos|vendido|vendida|se vendio|gane|ganado|gano|gana|deja)\b/.test(t) ? 'vendido'
+      : /\b(precio|a cuanto|cuesta|cuestan|vale|valen)\b/.test(t) ? 'precio'
+        : /\b(queda|quedan|stock|tengo|hay)\b/.test(t) && /\b(cuant[oa]s?|queda|quedan|stock)\b/.test(t) ? 'stock' : null;
+    if (!tipo || /\b(mas|menos|mejor|peor)\b/.test(t)) return null;
+    const nombre = t.replace(PALABRAS_PREGUNTA, ' ').replace(/\s+/g, ' ').trim();
+    if (!nombre) return null;
+    const r = interpretar(nombre, productos);
+    if (r.items.length !== 1 || r.noEntendi.length) return null;
+    const it = r.items[0];
+    return { tipo, pids: it.dudoso ? [it.pid, ...it.alternativas] : [it.pid] };
   }
 
   // Saludos y conversación básica: solo si el mensaje es eso y nada más ("hola, cuánto gané" sigue siendo una pregunta)
@@ -99,7 +130,7 @@
     return Object.keys(CHARLA).find(k => CHARLA[k].test(t)) || null;
   }
 
-  const api = { norm, charla, entenderCalculo, calcularGanancia, periodo, periodoNoSoportado, entenderReglas };
+  const api = { norm, charla, entenderCalculo, calcularGanancia, periodo, periodoNoSoportado, entenderReglas, entenderDetalle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CaseritoAsistente = api;
 })(typeof window !== 'undefined' ? window : globalThis);
