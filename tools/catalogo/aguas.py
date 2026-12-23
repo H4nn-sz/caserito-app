@@ -43,7 +43,7 @@ def codigo_valido(e):
 
 
 def r10(v):
-    return round(round(v * 10) / 10, 2)
+    return int(v * 10 + 0.5 + 1e-9) / 10      # la mitad, hacia arriba: 0.65 → 0.70
 
 
 grupos, dudas = {}, []

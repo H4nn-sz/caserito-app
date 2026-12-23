@@ -29,7 +29,7 @@ Las fotos actuales son de las tiendas y sirven para el prototipo. **Antes de usa
 |---|---|---|
 | Ventas, inventario, fiados, gastos, calculadora, reportes | `app.js` | Se guardan por `src/data/`. |
 | Guardado en SQLite (Android) y en `localStorage` (web) | `src/data/sqlite.js`, `src/data/datos.js` | Al actualizar, la app pasa sola los datos a SQLite y comprueba que sean idénticos. **Sin probar en un celular real.** |
-| Copia de seguridad a un archivo | Ajustes, `CopiaPlugin.java` | En Android el vendedor elige dónde guardarla. Todavía no se puede volver a cargar desde la app. |
+| Copia de seguridad a un archivo | Ajustes, `CopiaPlugin.java` | En Android el vendedor elige dónde guardarla. La copia automática de Google está apagada: los fiados y pagos no salen del celular sin que el dueño lo active. Todavía no se puede volver a cargar desde la app. |
 | Primer arranque ("mi bodega" o datos de ejemplo), confirmación de venta, aviso de precios y repetidos, Deshacer al borrar todo, pantallas vacías | `app.js` | Falta probar en un celular real. |
 | Catálogo de gaseosas (139 productos) y aguas (65) | `catalogo.js`, `docs/catalogo/` | Generado con `tools/catalogo/`. No se edita a mano. |
 | Dictar venta y hablarle al asistente | `src/ui/voz.js`, `whisper.js`, `whisper-worker.js`, `tools/apk/incluir-voz.mjs` | Whisper `small` (q8, ~250 MB) **ya viene dentro del APK** (se baja al construir y se verifica con huella). En la web se baja una vez; mientras tanto usa el dictado de Chrome o el texto escrito. Sin probar en celular real: velocidad y memoria. |
@@ -58,11 +58,19 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 3. **Probar en un celular real** (nada de esto se ha probado en uno):
    - instalar el APK;
    - **SQLite:** actualizar encima de una instalación con datos y ver que sigan los mismos productos, ventas, fiados y stock; vender, cerrar la app y volver a abrirla;
-   - guardar una copia de seguridad desde Ajustes;
+   - guardar una copia de seguridad desde Ajustes, en Descargas y en Drive, **con muchas ventas** (los datos de ejemplo sirven);
+   - «Empezar desde cero» también borra los avisos de Yape y Plin;
    - dictar una venta: micrófono, tiempo que tarda y aciertos con ruido;
    - escanear con la cámara;
    - aviso de Yape/Plin con pagos reales, y el cuadre.
 4. **Prueba con 3 a 5 bodegas** ([guía](investigacion/guia-prueba-bodegas.md)).
+
+### Encontrado en las revisiones del 23/12/2026, sin hacer todavía
+- **Volver a cargar la copia de seguridad** desde la app. Es lo más importante: hoy la copia se guarda, pero no se puede usar.
+- Pantalla de licencias: SQLCipher (viene con el plugin de SQLite) pide mostrar su aviso.
+- La copia que queda en `localStorage` después de pasar a SQLite no se borra sola.
+- Política CSP en `index.html`, y `file_paths.xml` más limitado.
+- Ley 29733 (nombres de clientes con fiado): consultarlo con alguien que sepa de la ley.
 
 ### Por decidir
 - **Base de datos.** Aprobada y en curso: SQLite en el celular y Supabase en la nube. Fases 1 y 2 hechas (la 2, sin probar en celular); sigue la 3. Plan en [`plan-base-de-datos.md`](plan-base-de-datos.md).
