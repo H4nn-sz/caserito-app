@@ -59,6 +59,10 @@ final class Pagos {
         prefs(c).edit().putString(clave, ahora.toString()).apply();
     }
 
+    static synchronized void borrar(Context c) {
+        prefs(c).edit().remove("pagos").remove("dudosos").apply();
+    }
+
     static synchronized void decir(Context c, String frase) {
         if (voz != null && vozLista) {
             hablar(frase);

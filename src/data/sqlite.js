@@ -118,6 +118,8 @@
         if (!/already exists/i.test(String(e && e.message))) throw e;
       }
       await plugin.open({ database: BASE, readonly: false });
+      // Lo borrado se sobrescribe: "Empezar desde cero" no deja nombres de clientes en el archivo. Si no se puede, se sigue.
+      try { await consultar('PRAGMA secure_delete = ON'); } catch (e) { console.warn('secure_delete:', e && e.message); }
       await plugin.execute({ database: BASE, statements: ESQUEMA, transaction: true, readonly: false });
     }
 
@@ -243,7 +245,12 @@
       await guardar(estado, { todo: true, ts });
       const copia = await leer({ sinTerminar: true });
       if (huella(copia) !== huella(estado)) throw new Error('La copia en SQLite no coincide con los datos originales.');
-      await lote([LISTA]);
+      try { await lote([LISTA]); } catch (e) {
+        // Pudo fallar el aviso y no la escritura: se mira en la base antes de decidir
+        let quedo;
+        try { quedo = (await consultar('SELECT clave FROM ajustes WHERE clave = ?', ['_lista'])).length > 0; } catch (e2) { throw Object.assign(e, { incierto: true }); }
+        if (!quedo) throw e;
+      }
       lista = true;
     }
 

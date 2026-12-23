@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const { pluginFalso } = createRequire(import.meta.url)('../datos/plugin-sqlite.js');
 
 async function celular(page) {
-  const plugin = pluginFalso();
+  let plugin = pluginFalso();
   await page.exposeFunction('__sqlite', async (metodo, datos) => {
     try { return { ok: await plugin[metodo](datos) ?? null }; } catch (e) { return { error: e.message }; }
   });
@@ -20,7 +20,7 @@ async function celular(page) {
       Copia: { guardar: async c => { window.__copias.push(c); return { guardado: true }; } },
     } };
   });
-  return plugin;
+  return Object.assign(Object.create({ get db() { return plugin.db; } }), { danar() { plugin = pluginFalso(); } });
 }
 const contar = (plugin, tabla) => plugin.db.prepare(`SELECT COUNT(*) n FROM ${tabla}`).get().n;
 
@@ -47,4 +47,29 @@ test('en Android las ventas se guardan en SQLite y siguen ahí al volver a abrir
   const copia = JSON.parse(await page.evaluate(() => window.__copias[0].contenido));
   expect(copia.sales.length).toBe(antes + 1);
   expect(copia.sales.at(-1).method).toBe('yape');
+});
+
+test('si se borra localStorage, los datos de SQLite siguen y no sale la bienvenida', async ({ page }) => {
+  const plugin = await celular(page);
+  await page.goto('/');
+  await page.locator('#bvDemo').click();
+  const antes = contar(plugin, 'ventas');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.locator('.greet')).toBeVisible();
+  await expect(page.locator('#bienvenida')).toHaveCount(0);
+  expect(contar(plugin, 'ventas')).toBe(antes);
+});
+
+test('si la base se daña, lo dice y solo usa la copia vieja si el vendedor acepta', async ({ page }) => {
+  const plugin = await celular(page);
+  await page.goto('/');
+  await page.locator('#bvDemo').click();
+  plugin.danar();
+  await page.reload();
+  await expect(page.locator('[role="alert"]')).toContainText('No encontramos los datos de tu bodega');
+  await expect(page.locator('.greet')).toHaveCount(0);
+  page.once('dialog', d => d.accept());
+  await page.locator('#rcCopia').click();
+  await expect(page.locator('.greet')).toBeVisible();
 });

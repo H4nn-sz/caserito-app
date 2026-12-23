@@ -164,6 +164,7 @@ El agente **datos** expone estas funciones en `src/data/`. Frontend e IA usan **
 |---|---|---|
 | `leerAjustes()` | `{ shopName, ownerName, mode, hideAmounts, demo }` | `demo` es booleano |
 | `guardarAjustes({ shopName?, ownerName?, mode?, hideAmounts? })` | los ajustes ya guardados | cambia solo lo enviado; `shopName` vacío se rechaza; `ownerName: ''` lo borra |
+| `esNuevo()` | `boolean` | `true` si en este celular no había nada guardado: se muestra la bienvenida |
 | `exportarDatos()` | estado raíz completo (copia) | para la copia de seguridad |
 | `restaurarDemo()` | `void` | **reemplaza todo** por la demo. La pantalla confirma antes y ofrece Deshacer con `restaurarCopia` |
 | `empezarDeCero()` | `void` | **borra todo** salvo nombre de la bodega y de la persona. La pantalla debe confirmar antes; ofrece Deshacer con `restaurarCopia` |
@@ -216,6 +217,7 @@ Reglas de la API:
   | `ANULADA` | lo mismo sobre una venta anulada |
   | `SIN_ESPACIO` | el almacenamiento está lleno |
   | `SIN_ABRIR` | (Android) no se pudo abrir la base de datos del celular; no se muestran datos viejos en su lugar |
+  | `SIN_DATOS` | (Android) los datos ya estaban en SQLite y la base llega vacía (archivo dañado). La pantalla ofrece la copia anterior, con su fecha, o empezar de nuevo |
   | `SIN_GUARDAR` | (Android) la base de datos no pudo guardar; no queda nada a medias |
   | `SIN_DEMO` | no hay datos de demostración que restaurar |
   | `VERSION_FUTURA` | los datos son de una versión más nueva de la app |
@@ -254,12 +256,15 @@ El dinero va en céntimos. Un campo que la app no conoce, o un número raro de d
 
 1. se copia todo a SQLite;
 2. se vuelve a leer y se compara con el original;
-3. solo si es idéntico se marca como terminado (`_lista` en SQLite y `caserito_sqlite` en `localStorage`).
+3. solo si es idéntico se marca como terminado (`_lista` en SQLite y `caserito_sqlite`, con la fecha, en `localStorage`).
 
 Si algo falla antes de terminar, la app sigue con `localStorage` y lo intenta la próxima vez. Si ya se había terminado y SQLite no abre,
 da `SIN_ABRIR` en vez de mostrar datos viejos. La copia anterior queda en `caserito_v1` como respaldo hasta «Empezar desde cero» o «Restaurar demo».
 
-`CaseritoDatos.hayDatos()` dice si ya hay datos guardados en cualquiera de los dos sitios (para mostrar o no la bienvenida).
+Si ya se había terminado y la base llega **vacía**, da `SIN_DATOS`: nunca se usa la copia vieja sin que el vendedor lo acepte
+(`CaseritoDatos.copiaAnterior()` dice de qué fecha es y `soltarSQLite()` permite volver a empezar desde ella).
+
+Al borrar, SQLite sobrescribe lo borrado (`secure_delete`), para que no queden nombres de clientes en el archivo.
 
 ### Migraciones
 

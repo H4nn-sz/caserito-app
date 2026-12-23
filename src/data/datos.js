@@ -108,6 +108,7 @@
     if (!storage) throw error('SIN_ALMACEN', 'No hay dónde guardar los datos.');
     const pluginSQLite = !opciones.sqlite && !opciones.storage && g.CaseritoSQLite && g.CaseritoSQLite.plugin();
     let sqlite = opciones.sqlite || (pluginSQLite ? g.CaseritoSQLite.crearAlmacen(pluginSQLite) : null);
+    let nuevo = false;         // true si en este celular no había nada guardado
     let enSQLite = false;      // true cuando SQLite ya es la fuente de los datos
     let porGuardar = null;     // { todo, despues } de la operación en curso: se escribe en SQLite al terminarla
 
@@ -201,9 +202,10 @@
     // Deja anotado que los datos viven en SQLite: si un día no abre, no se muestran datos viejos como si fueran los de hoy.
     function marcarSQLite() {
       if (storage.getItem(MARCA_SQLITE)) return;
-      try { storage.setItem(MARCA_SQLITE, '1'); } catch (e) {
+      const cuando = String(ahora());        // la fecha dice de cuándo es la copia que queda en localStorage
+      try { storage.setItem(MARCA_SQLITE, cuando); } catch (e) {
         storage.removeItem(CLAVE); // almacén lleno: lo que había ya está comprobado en SQLite
-        storage.setItem(MARCA_SQLITE, '1');
+        storage.setItem(MARCA_SQLITE, cuando);
       }
     }
 
@@ -216,9 +218,13 @@
         try {
           await sqlite.abrir();
           leido = await sqlite.leer();
+          // Ya se había pasado a SQLite y la base llega vacía (Android la recrea si se daña): no es una primera vez.
+          if (!leido && storage.getItem(MARCA_SQLITE)) throw error('SIN_DATOS', 'No encontramos los datos de tu bodega en este celular. Puede que el archivo se haya dañado.');
           if (!leido) await sqlite.migrarDesde(cargar(), ahora());
         } catch (e) {
           if (e.name === 'ErrorDatos') throw e;
+          // No se sabe si la migración quedó terminada: seguir en localStorage podría perder las ventas de hoy
+          if (e.incierto) throw error('SIN_ABRIR', 'No se pudieron abrir tus datos. Cierra la app y vuelve a entrar. No se borró nada.');
           console.warn('SQLite no disponible:', e && e.message);
           if (storage.getItem(MARCA_SQLITE)) throw error('SIN_ABRIR', 'No se pudieron abrir tus datos. Cierra la app y vuelve a entrar. No se borró nada.');
           sqlite = null;
@@ -263,7 +269,7 @@
         // No perder nada: lo ilegible se guarda aparte antes de empezar de nuevo.
         if (!esEstado(estado)) { escribir(CLAVE + '_corrupto_' + ahora(), raw); estado = null; }
       }
-      if (!estado) return reemplazar(migrar(semilla()));
+      if (!estado) { nuevo = !raw; return reemplazar(migrar(semilla())); }
 
       if (demo && esDemoAntigua(estado)) {
         try {
@@ -618,6 +624,9 @@
       return leerAjustes();
     }
 
+    /** true si en este celular no había nada guardado: es el primer arranque. */
+    function esNuevo() { cargar(); return nuevo; }
+
     function exportarDatos() { return copia(cargar()); }
 
     function restaurarDemo() {
@@ -687,7 +696,7 @@
       listarMovimientos, registrarMovimiento, deshacerMovimiento,
       listarGastos, registrarGasto, anularGasto,
       resumen, estadisticasProductos, stockBajo,
-      leerAjustes, guardarAjustes, exportarDatos, restaurarDemo, empezarDeCero, restaurarCopia,
+      leerAjustes, guardarAjustes, esNuevo, exportarDatos, restaurarDemo, empezarDeCero, restaurarCopia,
     };
 
     // Las operaciones se atienden de una en una, en el orden en que se piden (aunque no se esperen).
@@ -714,8 +723,10 @@
     return Object.fromEntries(Object.entries(api).map(([nombre, fn]) => [nombre, enCola(nombre, fn)]));
   }
 
-  // ¿Ya se guardó algo en este celular? (para saber si es el primer arranque)
-  const hayDatos = (storage = globalThis.localStorage) => !!(storage.getItem(CLAVE) || storage.getItem(MARCA_SQLITE));
+  // Salida del error SIN_DATOS: la copia de antes de pasar a SQLite, si todavía está, y volver a empezar desde ella
+  // (o desde cero). La pantalla pregunta antes: esa copia es vieja.
+  const copiaAnterior = (storage = globalThis.localStorage) => (storage.getItem(CLAVE) ? { ts: Number(storage.getItem(MARCA_SQLITE)) || null } : null);
+  const soltarSQLite = (storage = globalThis.localStorage) => storage.removeItem(MARCA_SQLITE);
 
-  return { crearDatos, migrar, hayDatos, VERSION, CLAVE, MARCA_SQLITE };
+  return { crearDatos, migrar, copiaAnterior, soltarSQLite, VERSION, CLAVE, MARCA_SQLITE };
 });

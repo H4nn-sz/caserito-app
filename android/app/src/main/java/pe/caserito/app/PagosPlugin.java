@@ -32,6 +32,13 @@ public class PagosPlugin extends Plugin {
         estado(call);
     }
 
+    /** "Empezar desde cero" borra también los avisos guardados: traen nombres de quien pagó. */
+    @PluginMethod
+    public void borrar(PluginCall call) {
+        Pagos.borrar(getContext());
+        call.resolve();
+    }
+
     @PluginMethod
     public void pedirPermiso(PluginCall call) {
         getContext().startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)

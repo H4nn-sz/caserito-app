@@ -1,7 +1,7 @@
 // Guardado en SQLite (app de Android). El plugin se imita con el SQLite de Node: ver plugin-sqlite.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { crearDatos, hayDatos, CLAVE, MARCA_SQLITE } = require('../../src/data/datos.js');
+const { crearDatos, copiaAnterior, soltarSQLite, CLAVE, MARCA_SQLITE } = require('../../src/data/datos.js');
 const { crearAlmacen, huella } = require('../../src/data/sqlite.js');
 const { almacenFalso, estadoBase } = require('./ayuda.js');
 const { pluginFalso } = require('./plugin-sqlite.js');
@@ -31,7 +31,6 @@ test('la primera vez pasa todo a SQLite sin perder nada y conserva lo anterior c
   assert.equal(huella(await datos.exportarDatos()), huella(Object.assign(bodega(), { removedProducts: [], voidedMoves: [], voidedExpenses: [] })));
   assert.ok(storage.getItem(CLAVE));
   assert.ok(storage.getItem(MARCA_SQLITE));
-  assert.ok(hayDatos(storage));
   // dinero en céntimos enteros y foto fuera de la ficha
   assert.deepEqual({ ...uno(plugin, "SELECT costo_c, precio_c, imagen FROM productos WHERE id = 'p1'") }, { costo_c: 180, precio_c: 250, imagen: null });
   assert.equal(uno(plugin, "SELECT monto_c m FROM gastos").m, 13510);
@@ -118,12 +117,56 @@ test('si SQLite no abre después de haber migrado, lo dice y no muestra datos vi
   await assert.rejects(abrir({ storage, plugin: roto }).datos.listarVentas(), { codigo: 'SIN_ABRIR' });
 });
 
+test('si la base llega vacía después de haber migrado, no muestra datos viejos: el vendedor decide', async () => {
+  const { datos, storage, tiempo } = abrir();
+  await datos.registrarVenta({ items: [{ pid: 'p1', qty: 1 }], method: 'efectivo' });
+  await assert.rejects(abrir({ storage }).datos.listarVentas(), { codigo: 'SIN_DATOS' });
+  assert.deepEqual(copiaAnterior(storage), { ts: tiempo.ahora });
+  soltarSQLite(storage);
+  assert.equal((await abrir({ storage }).datos.listarVentas()).length, 1);   // la copia: sin la venta de después
+  storage.removeItem(CLAVE);
+  await assert.rejects(abrir({ storage }).datos.listarVentas(), { codigo: 'SIN_DATOS' });   // sin copia, tampoco sale la demo
+  assert.equal(copiaAnterior(storage), null);
+});
+
+test('si se borra localStorage pero la base sigue, no es un celular nuevo', async () => {
+  const { datos, plugin } = abrir();
+  await datos.leerAjustes();
+  assert.equal(await datos.esNuevo(), false);
+  const otra = abrir({ storage: almacenFalso(), plugin });
+  assert.equal((await otra.datos.listarVentas()).length, 1);
+  assert.equal(await otra.datos.esNuevo(), false);
+  const nuevo = abrir({ storage: almacenFalso() });
+  await nuevo.datos.leerAjustes();
+  assert.equal(await nuevo.datos.esNuevo(), true);
+});
+
+test('la migración terminó pero el aviso falló: las ventas de esa sesión no se pierden', async t => {
+  silencio(t);
+  const plugin = pluginFalso(), original = plugin.executeSet;
+  plugin.executeSet = async d => { const r = await original(d); if (d.set[0].values[0] === '_lista') throw new Error('aviso perdido'); return r; };
+  const { datos, storage } = abrir({ plugin });
+  await datos.registrarVenta({ items: [{ pid: 'p1', qty: 1 }], method: 'efectivo' });
+  assert.equal((await abrir({ storage, plugin }).datos.listarVentas()).length, 2);
+});
+
+test('empezar de cero no deja nombres de clientes en el archivo', async () => {
+  const fs = require('node:fs'), archivo = require('node:path').join(fs.mkdtempSync(require('node:os').tmpdir() + '/caserito-'), 'b.db');
+  const { datos } = abrir({ plugin: pluginFalso(archivo) });
+  await datos.registrarMovimiento({ pid: 'p2', type: 'in', qty: 5 });
+  for (let i = 0; i < 5; i++) await datos.registrarVenta({ items: [{ pid: 'p2', qty: 1 }], method: 'fiado', customer: 'Zenobia Quispe' });
+  assert.ok(fs.readFileSync(archivo).includes('Zenobia'));
+  await datos.empezarDeCero();
+  assert.ok(!fs.readFileSync(archivo).includes('Zenobia'));
+  fs.rmSync(require('node:path').dirname(archivo), { recursive: true });
+});
+
 test('empezar de cero borra también las copias, y Deshacer lo recupera', async () => {
   const { datos, storage, plugin } = abrir();
   const antes = await datos.exportarDatos();
   await datos.empezarDeCero();
   assert.equal(storage.getItem(CLAVE), null);
-  assert.ok(hayDatos(storage), 'no vuelve a salir la bienvenida');
+  assert.equal(await abrir({ storage, plugin }).datos.esNuevo(), false, 'no vuelve a salir la bienvenida');
   for (const t of ['ventas', 'venta_items', 'productos', 'fotos', 'gastos', 'movimientos', 'stock_cambios']) assert.equal(uno(plugin, `SELECT COUNT(*) n FROM ${t}`).n, 0, t);
   assert.equal((await abrir({ storage, plugin }).datos.leerAjustes()).shopName, 'Bodega de prueba');
   await datos.restaurarCopia(antes);
