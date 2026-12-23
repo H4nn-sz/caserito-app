@@ -190,6 +190,8 @@ test('exportarDatos, empezarDeCero y restaurarDemo', async () => {
   const vacio = await datos.exportarDatos();
   for (const k of ['products', 'sales', 'moves', 'expenses', 'removedProducts', 'voidedMoves', 'voidedExpenses']) assert.deepEqual(vacio[k], [], k);
   assert.deepEqual([vacio.version, vacio.demo, vacio.shopName, vacio.mode], [2, 0, 'Bodega de prueba', 'simple']);
+  await datos.restaurarCopia(copia);          // Deshacer de "borrar todo"
+  assert.deepEqual(await datos.exportarDatos(), copia);
   await datos.restaurarDemo();
   assert.equal((await datos.leerAjustes()).demo, true);
   assert.equal((await datos.listarProductos()).length, 4);

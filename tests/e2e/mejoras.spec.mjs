@@ -44,6 +44,17 @@ test('no guarda precio cero y pregunta si es menor que el costo', async ({ page 
   expect((await estado(page)).products.length).toBe(0);
 });
 
+test('una bienvenida olvidada en otra pestaña no borra lo ya registrado', async ({ page, context }) => {
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.locator('#bvMia')).toBeVisible();
+  const otra = await context.newPage();
+  await otra.goto('/');
+  await otra.locator('#bvDemo').click();
+  await expect(page.locator('#bienvenida')).toHaveCount(0);
+  expect((await estado(page)).sales.length).toBeGreaterThan(0);
+});
+
 test('borrar todo se puede deshacer', async ({ page }) => {
   const antes = await estado(page);
   await page.locator('[data-action="settings"]').click();

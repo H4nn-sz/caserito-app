@@ -400,7 +400,7 @@
     const peak = hoursTrim.reduce((m, x) => x.v > m.v ? x : m, hoursTrim[0]);
     const prow = x => ({ label: fullName(x.p), img: x.p.img, v: x.total, right: x.qty ? `${money0(x.total)} · ${x.qty} und` : 'Sin ventas' });
 
-    if (!S.sales.some(s => !s.voided)) {
+    if (!S.sales.some(s => !s.voided) && !S.expenses.length && !S.moves.length) {
       el.innerHTML = `<div class="card"><div class="empty"><span class="circ">${ic('cart')}</span>Todavía no hay ventas. Cuando vendas, aquí verás cuánto ganas y qué se vende más.<br>
         <button class="btn" data-action="goto" data-v="vender" style="margin-top:12px">Vender</button></div></div>`;
       return;
@@ -1727,7 +1727,10 @@
     document.querySelector('.phone').appendChild(v);
     const listo = () => { localStorage.removeItem(BIENVENIDA); v.remove(); };
     $('#bvDemo').onclick = listo;
+    // Si ya se eligió en otra pestaña, aquí no se borra nada: solo se quita la pantalla
+    window.addEventListener('storage', () => { if (!localStorage.getItem(BIENVENIDA)) v.remove(); });
     $('#bvMia').onclick = () => unaVez('bienvenida', async () => {
+      if (!localStorage.getItem(BIENVENIDA)) return v.remove();
       const shopName = $('#bvB').value.trim() || 'Mi bodega', ownerName = $('#bvN').value.trim();
       if (!await guardar(d => d.empezarDeCero()) || !await guardar(d => d.guardarAjustes({ shopName, ownerName }))) return;
       listo(); render(); toast('Listo. Agrega tu primer producto en Inventario.', null, null, 6000);
