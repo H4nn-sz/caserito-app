@@ -8,6 +8,10 @@
 - La parte nativa (`AvisoPagosService`) lee solo las notificaciones de Yape (`com.bcp.innovacxion.yapeapp`) y BBVA (`com.bbva.nxt_peru`) y habla con la voz del celular, aun con Caserito cerrado.
 - No usa ninguna API de Yape (no es una integración oficial) ni envía datos fuera del celular.
 
+## Campanita
+Arriba, junto a Ayuda. Cuenta los pagos sin ver y los lista por día con nombre, monto, hora y por dónde llegó (Yape o Plin · BBVA).
+El aviso **no dice el banco de quien paga**, así que la app no lo muestra. En la web solo se ve un ejemplo, marcado como tal.
+
 ## Cuadre del día
 Compara las ventas anotadas como Yape/Plin con los avisos recibidos (hoy o ayer), con `src/ui/cuadre.js`.
 Empareja por billetera, monto exacto y hasta 30 minutos de diferencia; cada pago sirve para una sola venta.

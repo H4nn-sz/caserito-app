@@ -29,6 +29,7 @@
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
     phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     check: '<path d="m5 12 5 5 9-10"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -115,11 +116,10 @@
     plin: { n: 'Plin', ic: 'phone', cls: 'plin', badge: '<span class="pm" style="background:var(--plin)">P</span>' },
     fiado: { n: 'Fiado', ic: 'book', cls: 'fiado', badge: '<span class="pm" style="background:var(--warn)">F</span>' },
   };
-  const CAT_ORDER = ['Gaseosas', 'Bebidas', 'Abarrotes', 'Panadería', 'Snacks', 'Limpieza', 'Cuidado', 'Otros'];
   const CAT_COLORS = ['#05603a', '#175cd3', '#b54708', '#c11574', '#6938ef', '#0e7090', '#475467', '#a15c07'];
-  const cats = () => [...new Set(S.products.map(p => p.cat))].sort((a, b) => (CAT_ORDER.indexOf(a) + 1 || 99) - (CAT_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
+  const az = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true });   // de la A a la Z
+  const cats = () => [...new Set(S.products.map(p => p.cat))].sort(az);
   const catColor = c => CAT_COLORS[Math.abs([...c].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7)) % CAT_COLORS.length];
-  const brandOrder = b => { const i = (window.CASERITO_MARCAS || []).indexOf(b); return i < 0 ? 99 : i; };
 
   function pimg(p, cls = '') {
     if (p.img) return `<div class="pimg ${cls}"><img src="${esc(p.img)}" alt="" loading="lazy"></div>`;
@@ -245,6 +245,7 @@
     'void-sale': v => voidSale(v),
     scan: v => openScanner(v || 'vender'),
     'aviso-pagos': () => openAvisoPagos(),
+    pagos: () => openPagos(),
     cuadre: v => openCuadre(+v || 0),
     'wa-sale': v => { const s = S.sales.find(x => x.id === v); if (s) abrirWhatsApp(textoNotaVenta(s)); },
     'wa-fiado': v => openRecordarDeuda(v),
@@ -281,6 +282,7 @@
     catalog: v => openCatalog(v),
     categories: openCategories,
     // Calcular
+    'calc-precio': v => { ui.calcPrecio = v; renderCalc(); },
     'calc-mode': v => { ui.calcMode = v; renderCalc(); },
     // Asistente
     ask: v => askAI(v),
@@ -597,7 +599,7 @@
     const allCats = cats();
     let list = S.products.filter(p => fullName(p).toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q));
     if (ui.posCat !== 'Todas') list = list.filter(p => p.cat === ui.posCat);
-    const brands = [...new Set(list.filter(p => p.brand).map(p => p.brand))].sort((a, b) => brandOrder(a) - brandOrder(b));
+    const brands = [...new Set(list.filter(p => p.brand).map(p => p.brand))].sort(az);
     if (ui.posBrand !== 'Todas') list = list.filter(p => p.brand === ui.posBrand);
     const count = Object.values(ui.cart).reduce((a, b) => a + b, 0);
     const card = p => {
@@ -613,10 +615,12 @@
     for (const c of allCats) {
       const inCat = list.filter(p => p.cat === c); if (!inCat.length) continue;
       if (ui.posCat === 'Todas') grid += `<div class="subgroup-h" style="font-size:13px;padding-top:16px">${esc(c)}</div>`;
-      const bs = [...new Set(inCat.map(p => p.brand || ''))].sort((a, b) => brandOrder(a) - brandOrder(b));
+      // En "Todas", cada categoría va de la A a la Z; dentro de una categoría se separa por marca
+      const porNombre = (x, y) => az(x.name, y.name) || x.price - y.price;
+      const bs = ui.posCat === 'Todas' ? [null] : [...new Set(inCat.map(p => p.brand || ''))].sort(az);
       for (const b of bs) {
-        const g = inCat.filter(p => (p.brand || '') === b).sort((x, y) => x.price - y.price);
-        if (b && ui.posCat !== 'Todas' && ui.posBrand === 'Todas') grid += `<div class="subgroup-h">${esc(b)}</div>`;
+        const g = inCat.filter(p => b === null || (p.brand || '') === b).sort(porNombre);
+        if (b && ui.posBrand === 'Todas') grid += `<div class="subgroup-h">${esc(b)}</div>`;
         grid += `<div class="pos-grid" style="margin-top:8px">${g.map(card).join('')}</div>`;
       }
     }
@@ -632,6 +636,8 @@
       <div class="pos-pad"></div>
       ${count ? `<div class="cartbar"><div><div class="small" style="opacity:.75">${count} producto${count > 1 ? 's' : ''}</div><b class="num">${money(cartTotal())}</b></div>
         <div class="row"><button class="btn sm light" data-action="open-cart">Ver</button><button class="btn go" data-action="checkout">Cobrar ${ic('chev', 'sm')}</button></div></div>` : ''}`;
+    // La categoría y la marca elegidas quedan a la vista aunque estén al final de la fila
+    view.querySelectorAll('.chips').forEach(f => { const on = f.querySelector('.on'); if (on) f.scrollLeft = on.offsetLeft - f.offsetLeft - (f.clientWidth - on.offsetWidth) / 2; });
     const inp = $('#posQ');
     inp.oninput = () => { ui.posQuery = inp.value; const pos = inp.selectionStart; renderPOS(); const n = $('#posQ'); n.focus(); n.setSelectionRange(pos, pos); };
   }
@@ -997,7 +1003,7 @@
       const closed = ui.invClosed[c] && !q;
       const value = g.reduce((s, p) => s + p.stock * p.cost, 0);
       const lows = g.filter(p => p.stock <= p.min).length;
-      const brands = [...new Set(g.map(p => p.brand || ''))].sort((a, b) => brandOrder(a) - brandOrder(b));
+      const brands = [...new Set(g.map(p => p.brand || ''))].sort(az);
       const body = brands.length > 1 || brands[0]
         ? brands.map(b => `${b ? `<div class="subgroup-h">${esc(b)}</div>` : ''}${g.filter(p => (p.brand || '') === b).sort((x, y) => x.price - y.price).map(row).join('')}`).join('')
         : g.sort((x, y) => x.name.localeCompare(y.name)).map(row).join('');
@@ -1012,8 +1018,10 @@
       <div class="row between"><h1>Inventario</h1>
         <div class="row" style="gap:6px;margin-top:12px">
           <button class="btn sm light" data-action="edit-mode">${em ? 'Listo' : ic('edit', 'xs') + ' Editar lista'}</button>
-          ${em ? '' : `<button class="btn sm" data-action="add-menu">${ic('plus', 'xs')} Agregar</button>`}
         </div></div>
+      ${em || !S.products.length ? '' : `<div class="grid2 inv-dos">
+        <button class="btn" data-action="restock"><b>${ic('in', 'sm')} Llegó mercadería</b><small>Más de lo que ya vendes</small></button>
+        <button class="btn light" data-action="add-menu"><b>${ic('plus', 'sm')} Producto nuevo</b><small>Algo que no vendías</small></button></div>`}
       <div class="grid3" style="margin:10px 0 12px">
         <div class="kpi"><div class="k-l">Productos</div><div class="k-v">${S.products.length}</div></div>
         <div class="kpi"><div class="k-l">Por acabarse</div><div class="k-v ${lowStock().length ? 'down' : ''}">${lowStock().length}</div></div>
@@ -1028,7 +1036,7 @@
       </div>
       ${em ? '<div class="muted small" style="margin:4px 2px">Marca los productos que no vendes y quítalos de tu lista.</div>' : ''}
       ${groups || `<div class="empty"><span class="circ">${ic('box')}</span>${S.products.length ? 'No hay productos aquí' : 'Todavía no tienes productos.<br><button class="btn" data-action="add-menu" style="margin-top:12px">Agregar mi primer producto</button>'}</div>`}
-      ${em || !S.products.length ? '<div class="pos-pad"></div>' : `<button class="btn ghost block" data-action="restock">${ic('in', 'sm')} Registrar mercadería que llegó</button><div class="spacer"></div>`}
+      ${em ? '<div class="pos-pad"></div>' : ''}
       ${em ? `<div class="editbar"><span class="muted"><b>${ui.selected.size}</b> seleccionados</span><button class="btn sm danger" data-action="remove-selected" ${ui.selected.size ? '' : 'disabled'}>${ic('trash', 'xs')} Quitar de mi lista</button></div>` : ''}`;
     const inp = $('#invQ');
     inp.oninput = () => { ui.invQuery = inp.value; const pos = inp.selectionStart; renderInventory(); const n = $('#invQ'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -1049,9 +1057,11 @@
     });
   }
   function openAddMenu() {
-    sheet('Agregar producto', `
+    sheet('Producto nuevo', `
+      <p class="muted" style="margin:0 0 10px">Para algo que <b>todavía no vendes</b> en tu bodega.</p>
       <button class="alert-row" data-action="catalog"><span class="ai brand">${ic('grid', 'sm')}</span><span class="t"><b>Elegir del catálogo de gaseosas</b><span>${(window.CASERITO_CATALOGO || []).length} gaseosas que se venden en el Perú, con foto y precio de referencia</span></span>${ic('chev', 'sm')}</button>
-      <button class="alert-row" data-action="new-product"><span class="ai warn">${ic('edit', 'sm')}</span><span class="t"><b>Crear producto propio</b><span>Cualquier producto, con tu propia foto</span></span>${ic('chev', 'sm')}</button>`);
+      <button class="alert-row" data-action="new-product"><span class="ai warn">${ic('edit', 'sm')}</span><span class="t"><b>Crear producto propio</b><span>Cualquier producto, con tu propia foto</span></span>${ic('chev', 'sm')}</button>
+      ${S.products.length ? `<button class="btn ghost block" data-action="restock" style="height:auto;padding:10px 14px">${ic('in', 'sm')} ¿Ya lo vendes y llegó más? Anótalo aquí</button>` : ''}`);
   }
 
   // ---------- Catálogo de gaseosas ----------
@@ -1135,7 +1145,7 @@
         <div class="rb-row"><span>Ganancia últimos 30 días</span><b class="num">${money(st.profit)}</b></div>
       </div>
       <div class="spacer"></div>
-      <div class="grid2"><button class="btn" data-action="move-in" data-v="${id}">${ic('in', 'sm')} Entrada</button><button class="btn light" data-action="move-out" data-v="${id}">${ic('out', 'sm')} Salida o merma</button></div>
+      <div class="grid2"><button class="btn" data-action="move-in" data-v="${id}">${ic('in', 'sm')} Llegó más</button><button class="btn light" data-action="move-out" data-v="${id}">${ic('out', 'sm')} Salida o merma</button></div>
       <div class="spacer"></div>
       <button class="btn ghost block" data-action="edit-product" data-v="${id}">${ic('edit', 'sm')} Editar producto</button>
       <div class="sec-title"><h3>Entradas y salidas</h3></div>
@@ -1149,6 +1159,7 @@
     }
     const opts = [...S.products].sort((a, b) => (a.stock <= a.min ? 0 : 1) - (b.stock <= b.min ? 0 : 1) || fullName(a).localeCompare(fullName(b)));
     sheet(isIn ? 'Llegó mercadería' : 'Salida o merma', `
+      ${isIn ? '<p class="muted" style="margin:0 0 10px">Para sumar unidades de algo que <b>ya está en tu lista</b>.</p>' : ''}
       <form id="fMove">
         <div class="field"><label for="mP">Producto</label>
           <select id="mP" class="input" required>${id ? '' : '<option value="">Elige un producto…</option>'}${opts.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${esc(fullName(p))} (hay ${p.stock})${p.stock <= p.min ? ' · por acabarse' : ''}</option>`).join('')}</select></div>
@@ -1158,7 +1169,7 @@
         <div class="field"><label for="mN">Nota</label><input id="mN" class="input" value="${isIn ? 'Compra a distribuidor' : 'Merma o vencido'}"></div>
         <div id="mHint" class="muted small" style="margin-bottom:10px"></div>
         <button class="btn block">${isIn ? 'Sumar al inventario' : 'Restar del inventario'}</button>
-      </form>`, body => {
+      </form>${isIn && !id ? `<div class="spacer"></div><button class="btn ghost block" data-action="add-menu">${ic('plus', 'xs')} ¿No está en la lista? Producto nuevo</button>` : ''}`, body => {
       body.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { $('#mN').value = b.dataset.n; });
       const hint = () => { const p = prod($('#mP').value); const q = +$('#mQ').value || 0;
         $('#mHint').textContent = p ? `Quedará en ${isIn ? p.stock + q : p.stock - q} unidades.` : ''; };
@@ -1262,28 +1273,28 @@
   const calc = { expr: '', tape: [] };
   function renderCalc() {
     const m = ui.calcMode;
-    view.innerHTML = `
+    view.innerHTML = `<div class="calc-pag">
       <h1>Calcular</h1>
-      <div class="seg" style="margin:10px 0 14px">
+      <div class="seg">
         <button class="${m === 'calc' ? 'on' : ''}" data-action="calc-mode" data-v="calc">Calculadora</button>
         <button class="${m === 'margen' ? 'on' : ''}" data-action="calc-mode" data-v="margen">Precio</button>
         <button class="${m === 'reparto' ? 'on' : ''}" data-action="calc-mode" data-v="reparto">Repartir</button>
       </div>
-      <div id="calcBody"></div>`;
+      <div id="calcBody"></div></div>`;
     ({ calc: calcBasic, margen: calcMargin, reparto: calcSplit })[m]($('#calcBody'));
   }
   function calcBasic(el) {
     const keys = [['C', 'fn'], ['⌫', 'fn'], ['%', 'fn'], ['÷', 'op'], ['7'], ['8'], ['9'], ['×', 'op'], ['4'], ['5'], ['6'], ['−', 'op'], ['1'], ['2'], ['3'], ['+', 'op'], ['00'], ['0'], ['.'], ['=', 'eq']];
     el.innerHTML = `
-      <div class="calc-screen" aria-live="polite"><div class="calc-expr" id="cE"></div><div class="calc-val num" id="cV">0</div></div>
+      <div class="calc-screen" aria-live="polite"><div class="calc-ant num" id="cT"></div><div class="calc-expr" id="cE"></div><div class="calc-val num" id="cV">0</div></div>
       <div class="keys">${keys.map(([k, c]) => `<button class="key ${c || ''}" data-k="${k}" aria-label="${{ '÷': 'dividir', '×': 'multiplicar', '−': 'restar', '+': 'sumar', '⌫': 'borrar', C: 'limpiar' }[k] || k}">${k === '⌫' ? ic('back') : k}</button>`).join('')}</div>
-      <div class="tape" id="cT"></div>
-      <p class="muted small">El % calcula sobre el número anterior. Ej: 50 + 10% = 55.</p>`;
+`;
     const paint = () => {
       $('#cE').textContent = calc.expr || ' ';
       const v = evalExpr(calc.expr);
       $('#cV').textContent = v === null ? (calc.expr ? '…' : '0') : fmtNum(v);
-      $('#cT').innerHTML = calc.tape.slice(-8).reverse().map(t => `<div><span>${esc(t[0])}</span><b>${fmtNum(t[1])}</b></div>`).join('');
+      const u = calc.tape[calc.tape.length - 1];      // la última cuenta, para no perderla de vista
+      $('#cT').textContent = u ? `${u[0]} = ${fmtNum(u[1])}` : ' ';
     };
     el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => press(b.dataset.k, paint));
     paint();
@@ -1308,35 +1319,41 @@
   const fmtNum = v => (Math.round(v * 100) / 100).toLocaleString('es-PE', { maximumFractionDigits: 2 });
 
   function calcMargin(el) {
+    const sug = ui.calcPrecio !== 'gano';
     el.innerHTML = `
-      <div class="card"><h3>¿A cuánto lo vendo?</h3>
-        <div class="field"><label for="mPack">Costo del paquete o caja (S/)</label><input id="mPack" class="input num" type="number" inputmode="decimal" step="0.1" value="27"></div>
-        <div class="field"><label for="mUnits">Unidades que trae</label><input id="mUnits" class="input num" type="number" inputmode="numeric" value="12"></div>
-        <div class="field"><label for="mPct">¿Cuánto quieres ganar? <b id="mPctL">25%</b></label><input id="mPct" type="range" min="5" max="80" value="25"></div>
-        <div class="result-box" id="mRes"></div></div>
-      <div class="card"><h3>¿Cuánto gano con este precio?</h3>
+      <div class="chips"><button class="chip ${sug ? 'on' : ''}" data-action="calc-precio" data-v="vendo">¿A cuánto lo vendo?</button><button class="chip ${sug ? '' : 'on'}" data-action="calc-precio" data-v="gano">¿Cuánto gano?</button></div>
+      <div class="card">${sug ? `
+        <div class="grid2">
+          <div class="field"><label for="mPack">Costo de la caja (S/)</label><input id="mPack" class="input num" type="number" inputmode="decimal" step="0.1" value="27"></div>
+          <div class="field"><label for="mUnits">Unidades que trae</label><input id="mUnits" class="input num" type="number" inputmode="numeric" value="12"></div>
+        </div>
+        <div class="field"><label for="mPct">¿Cuánto quieres ganar? <b id="mPctL">25%</b></label><input id="mPct" type="range" min="5" max="80" value="25"></div>` : `
         <div class="grid2">
           <div class="field"><label for="gC">Me cuesta (S/)</label><input id="gC" class="input num" type="number" inputmode="decimal" step="0.1" value="2.00"></div>
           <div class="field"><label for="gP">Lo vendo a (S/)</label><input id="gP" class="input num" type="number" inputmode="decimal" step="0.1" value="2.50"></div>
         </div>
-        <div class="field"><label for="gQ">Si vendo (unidades al mes)</label><input id="gQ" class="input num" type="number" inputmode="numeric" value="150"></div>
-        <div class="result-box" id="gRes"></div></div>`;
+        <div class="field"><label for="gQ">Si vendo (unidades al mes)</label><input id="gQ" class="input num" type="number" inputmode="numeric" value="150"></div>`}
+        <div class="result-box" id="mRes"></div></div>`;
     const upd = () => {
-      const pack = +$('#mPack').value, u = +$('#mUnits').value || 1, p = +$('#mPct').value / 100;
-      $('#mPctL').textContent = Math.round(p * 100) + '%';
-      const unit = pack / u, rounded = Math.ceil(unit / (1 - p) * 10) / 10;
-      $('#mRes').innerHTML = `<div class="rb-row"><span>Te cuesta cada uno</span><b class="num">${money(unit)}</b></div>
-        <div class="rb-row"><span>Precio sugerido</span><span class="rb-big num">${money(rounded)}</span></div>
-        <div class="rb-row"><span>Ganas por unidad</span><b class="num up">${money(rounded - unit)}</b></div>
-        <div class="rb-row"><span>Ganas por paquete</span><b class="num up">${money((rounded - unit) * u)}</b></div>
-        <div class="muted small">Redondeado a 10 céntimos para dar vuelto fácil.</div>`;
+      if (sug) {
+        const pack = +$('#mPack').value, u = +$('#mUnits').value || 1, p = +$('#mPct').value / 100;
+        $('#mPctL').textContent = Math.round(p * 100) + '%';
+        const unit = pack / u, rounded = Math.ceil(unit / (1 - p) * 10) / 10;
+        $('#mRes').innerHTML = `<div class="rb-row"><span>Precio sugerido</span><span class="rb-big num">${money(rounded)}</span></div>
+          <div class="rb-row"><span>Te cuesta cada uno</span><b class="num">${money(unit)}</b></div>
+          <div class="rb-row"><span>Ganas por unidad</span><b class="num up">${money(rounded - unit)}</b></div>
+          <div class="rb-row"><span>Ganas por caja</span><b class="num up">${money((rounded - unit) * u)}</b></div>
+          <div class="muted small">Redondeado a 10 céntimos para dar vuelto fácil.</div>`;
+        return;
+      }
       const c = +$('#gC').value, pr = +$('#gP').value, q = +$('#gQ').value || 0;
-      $('#gRes').innerHTML = pr < c ? '<b class="down">Con ese precio pierdes plata.</b>' :
-        `<div class="rb-row"><span>Ganas por unidad</span><b class="num up">${money(pr - c)}</b></div>
-        <div class="rb-row"><span>Ganancia sobre el precio</span><b class="num">${pct((pr - c) / (pr || 1))}</b></div>
-        <div class="rb-row"><span>Al mes ganarías</span><span class="rb-big num">${money((pr - c) * q)}</span></div>`;
+      $('#mRes').innerHTML = pr < c ? '<b class="down">Con ese precio pierdes plata.</b>' :
+        `<div class="rb-row"><span>Al mes ganarías</span><span class="rb-big num">${money((pr - c) * q)}</span></div>
+        <div class="rb-row"><span>Ganas por unidad</span><b class="num up">${money(pr - c)}</b></div>
+        <div class="rb-row"><span>Ganancia sobre el precio</span><b class="num">${pct((pr - c) / (pr || 1))}</b></div>`;
     };
-    el.querySelectorAll('input').forEach(i => i.oninput = upd); upd();
+    const escrito = ui.calcDatos = ui.calcDatos || {};      // no se pierde al cambiar de pestaña
+    el.querySelectorAll('input').forEach(i => { if (i.id in escrito) i.value = escrito[i.id]; i.oninput = () => { escrito[i.id] = i.value; upd(); }; }); upd();
   }
   function calcSplit(el) {
     const ms = monthStart(), prevMs = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).getTime();
@@ -1345,13 +1362,12 @@
       ['Mes pasado', summarize(salesBetween(prevMs, ms)).profit - expensesBetween(prevMs, ms)],
     ];
     el.innerHTML = `
-      <div class="card"><h3>Reparte tu ganancia</h3>
-        <div class="muted small" style="margin-bottom:8px">Usa la ganancia neta registrada o escribe otro monto.</div>
+      <div class="card">
         <div class="chips">${opts.map(([l, v]) => `<button type="button" class="chip" data-g="${v.toFixed(2)}">${l}: ${money0(v)}</button>`).join('')}</div>
         <div class="field"><label for="sG">Ganancia a repartir (S/)</label><input id="sG" class="input num" type="number" inputmode="decimal" step="0.1" value="${Math.max(0, opts[1][1]).toFixed(2)}"></div>
-        <div class="field"><label for="sR">Guardar para reponer mercadería <b id="sRL">30%</b></label><input id="sR" type="range" min="0" max="80" step="5" value="30"></div>
-        <div class="field"><label for="sA">Ahorro o emergencias <b id="sAL">10%</b></label><input id="sA" type="range" min="0" max="50" step="5" value="10"></div>
-        <div class="field"><label>¿Entre cuántas personas?</label>
+        <div class="grid2"><div class="field"><label for="sR">Para reponer <b id="sRL">30%</b></label><input id="sR" type="range" min="0" max="80" step="5" value="30"></div>
+        <div class="field"><label for="sA">Para ahorrar <b id="sAL">10%</b></label><input id="sA" type="range" min="0" max="50" step="5" value="10"></div></div>
+        <div class="field fila-p"><label>¿Entre cuántas personas?</label>
           <div class="qtyctl"><button type="button" id="sMinus" aria-label="Menos">${ic('minus', 'xs')}</button><span id="sNv" class="num">2</span><button type="button" id="sPlus" aria-label="Más">${ic('plus', 'xs')}</button></div></div>
         <div class="result-box" id="sRes"></div></div>`;
     let n = 2;
@@ -1390,6 +1406,9 @@
     const mb = $('#aiMic'); if (mb) mb.onclick = hablarAlAsistente;
     ui.chat.forEach(m => { m.visto = true; });        // la animación es solo para lo recién llegado
     view.scrollTop = view.scrollHeight;
+    // Una respuesta larga se lee desde su título, no desde el final
+    const ult = $('#chat').lastElementChild;
+    if (ult.offsetHeight > view.clientHeight - 230) view.scrollTop += ult.getBoundingClientRect().top - view.getBoundingClientRect().top - 12;
   }
   const PUNTOS = '<span class="puntos" role="status" aria-label="Escribiendo"><i></i><i></i><i></i></span>';
   function askAI(q) {
@@ -1505,6 +1524,10 @@
     return orden ? responder(orden, q) : null;
   }
   // Calcula la respuesta de una orden (src/ia/ordenes.js) con los datos del celular
+  // Respuestas fáciles de leer: título, una fila por dato (nombre y cifra en negrita) y un consejo al final
+  const rTitulo = t => `<b class="r-t">${t}</b>`;
+  const rFilas = l => `<div class="r-lista">${l.map(([n, v, nota]) => `<div class="r-fila"><span class="r-n">${n}${nota ? `<small>${nota}</small>` : ''}</span><span class="r-v num">${v}</span></div>`).join('')}</div>`;
+  const rNota = t => `<div class="r-p">${t}</div>`;
   function responder(orden, q) {
     const t = norm(q);
     const last30 = salesBetween(Date.now() - 30 * DAY, Date.now() + DAY);
@@ -1517,18 +1540,23 @@
     if (orden === 'reponer' && !S.products.length) return 'Todavía no tienes productos en tu lista. Agrégalos en Inventario.';
     if (orden === 'menos_vendido') {
       const b = productStats(last30).filter(filt).sort((a, b) => a.total - b.total).slice(0, 4);
-      return `En los últimos 30 días, lo que menos se mueve es:\n${b.map(x => `• ${esc(fullName(x.p))}: ${x.qty} und (${money(x.total)})`).join('\n')}\n\nPonlos más a la vista o arma un combo con algo que se venda bien.`;
+      return rTitulo('Lo que menos se vende (últimos 30 días)') + rFilas(b.map(x => [esc(fullName(x.p)), money(x.total), `${x.qty} vendidos`])) + rNota('Ponlos <b>más a la vista</b> o arma un combo con algo que se venda bien.');
     }
     if (orden === 'mas_vendido') {
       const top = productStats(week).filter(filt).sort((a, b) => b.total - a.total).slice(0, 5);
-      return `Esta semana lo que más vendiste${onlySoda ? ' en gaseosas' : ''} fue:\n${top.map((x, i) => `${i + 1}. ${esc(fullName(x.p))}: ${x.qty} und, ${money(x.total)}`).join('\n')}\n\nQue no te falten.`;
+      return rTitulo(`Lo más vendido esta semana${onlySoda ? ' en gaseosas' : ''}`) + rFilas(top.map((x, i) => [`${i + 1}. ${esc(fullName(x.p))}`, money(x.total), `${x.qty} vendidos`])) + rNota('<b>Que no te falten.</b>');
     }
     if (orden === 'reponer') {
-      const st = productStats(salesBetween(Date.now() - 14 * DAY, Date.now() + DAY));
-      const rows = lowStock().map(p => { const s = st.find(x => x.p.id === p.id); const perDay = s.qty / 14;
+      const ult14 = salesBetween(Date.now() - 14 * DAY, Date.now() + DAY);
+      const st = productStats(ult14);
+      // Una bodega con 3 días de uso se promedia entre 3, no entre 14
+      const primera = Math.min(...S.sales.map(x => x.ts)), dias = Math.min(14, Math.max(1, Math.ceil((Date.now() - primera) / DAY)));
+      const rows = lowStock().map(p => { const s = st.find(x => x.p.id === p.id); const perDay = s.qty / dias;
         const sug = Math.max(p.min * 2 - p.stock, Math.ceil(perDay * 7) - p.stock, 1); return { p, sug, cost: sug * p.cost }; });
       if (!rows.length) return 'Todo tu inventario está por encima del mínimo.';
-      return `Tienes ${rows.length} productos por acabarse. Para una semana te sugiero pedir:\n${rows.map(r => `• ${esc(fullName(r.p))}: hay ${r.p.stock}, pide ${r.sug}`).join('\n')}\n\nCosto aproximado del pedido: <b>${money(rows.reduce((a, r) => a + r.cost, 0))}</b>`;
+      return rTitulo(`${rows.length === 1 ? '1 producto' : rows.length + ' productos'} por acabarse`) +
+        rFilas(rows.map(r => [esc(fullName(r.p)), `Pide ${r.sug}<small class="r-rec">RECOMENDACIÓN</small>`, r.p.stock > 0 ? `<b class="r-poco">Quedan ${r.p.stock}</b>` : '<b class="r-nada">Agotado</b>'])) +
+        rNota(`${ult14.length ? `Es lo que sugiero para <b>una semana</b>, según tus ventas de ${dias === 1 ? 'hoy' : `los últimos ${dias} días`}.` : 'Es para pasar el mínimo: todavía no tengo ventas para calcular mejor.'} Te costaría unos <b>${money(rows.reduce((a, r) => a + r.cost, 0))}</b>.`);
     }
     if (orden === 'ganancia') {
       if (window.CaseritoAsistente.periodoNoSoportado(q)) return 'Todavía solo sé calcular hoy, ayer, los últimos 7 días y este mes.';
@@ -1536,24 +1564,25 @@
       const [a, b] = { hoy: [hoy, hoy + DAY], ayer: [hoy - DAY, hoy], semana: [hoy - 6 * DAY, hoy + DAY], mes: [monthStart(), Date.now() + DAY] }[per];
       const cuando = { hoy: 'Hoy llevas', ayer: 'Ayer tuviste', semana: 'En los últimos 7 días tuviste', mes: `En ${MONTHS[new Date().getMonth()]} llevas` }[per];
       const m = summarize(salesBetween(a, b)); const g = expensesBetween(a, b);
-      return `${cuando}:\n• Ventas: ${money(m.total)}\n• Ganancia de productos: ${money(m.profit)} (${pct(m.profit / (m.total || 1))})\n• Gastos anotados: ${money(g)}\n• <b>Ganancia neta: ${money(m.profit - g)}</b> (después de gastos)\n${per === 'mes' ? '\nPuedes repartirla en Calcular → Repartir.' : ''}`;
+      return rTitulo(cuando) + rFilas([['Ventas', money(m.total)], ['Ganancia de productos', money(m.profit), `${pct(m.profit / (m.total || 1))} de lo vendido`], ['Gastos anotados', money(g)],
+        ['<b>Ganancia neta</b>', `<span class="${m.profit - g < 0 ? 'down' : 'up'}">${money(m.profit - g)}</span>`, 'después de gastos']]) + (per === 'mes' ? rNota('Puedes repartirla en <b>Calcular → Repartir</b>.') : '');
     }
-    if (orden === 'ventas_hoy') { const d = summarize(salesBetween(dayStart(), dayStart() + DAY)); return `Hoy llevas ${d.count} ventas por ${money(d.total)} y una ganancia de ${money(d.profit)}.`; }
+    if (orden === 'ventas_hoy') { const d = summarize(salesBetween(dayStart(), dayStart() + DAY)); return rTitulo('Hoy llevas') + rFilas([['Ventas', money(d.total), `${d.count} ventas`], ['Ganancia', `<span class="up">${money(d.profit)}</span>`]]); }
     if (orden === 'horas_fuertes') {
       const h = Array(24).fill(0); last30.forEach(s => { h[new Date(s.ts).getHours()] += s.total; });
       const order = h.map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 3);
-      return `Tus horas fuertes de los últimos 30 días:\n${order.map(([i, v]) => `• ${i}:00 a ${i + 1}:00 → ${money(v)}`).join('\n')}\n\nTen las gaseosas heladas y el pan listos antes de esas horas.`;
+      return rTitulo('Tus horas fuertes (últimos 30 días)') + rFilas(order.filter(([, v]) => v > 0).map(([i, v]) => [`<b>${i}:00 a ${i + 1}:00</b>`, money(v)])) + rNota('Ten <b>todo surtido</b> antes de esas horas.');
     }
     if (orden === 'fiados') {
       const byC = {}; pendingFiado().forEach(s => { const c = s.customer || 'Sin nombre'; byC[c] = (byC[c] || 0) + s.total; });
       const e = Object.entries(byC).sort((a, b) => b[1] - a[1]);
-      return e.length ? `Te deben ${money(e.reduce((a, x) => a + x[1], 0))} en total:\n${e.map(([c, v]) => `• ${esc(c)}: ${money(v)}`).join('\n')}` : 'Nadie te debe nada.';
+      return e.length ? rTitulo(`Te deben ${money(e.reduce((a, x) => a + x[1], 0))} en total`) + rFilas(e.map(([c, v]) => [esc(c), money(v)])) : 'Nadie te debe nada.';
     }
     if (orden === 'formas_pago') {
       const by = {}; let tot = 0; last30.forEach(s => { by[s.method] = (by[s.method] || 0) + s.total; tot += s.total; });
-      return `Así te pagaron en los últimos 30 días:\n${Object.keys(METHODS).map(k => `• ${METHODS[k].n}: ${money(by[k] || 0)} (${pct((by[k] || 0) / (tot || 1))})`).join('\n')}`;
+      return rTitulo('Así te pagaron (últimos 30 días)') + rFilas(Object.keys(METHODS).map(k => [METHODS[k].n, money(by[k] || 0), pct((by[k] || 0) / (tot || 1))]));
     }
-    if (orden === 'consejos') return insights().map(x => '• ' + x).join('\n\n');
+    if (orden === 'consejos') return !insights().length ? 'Todavía no tengo datos para aconsejarte. Anota tus ventas y vuelve a preguntarme.' : rTitulo('Consejos para hoy') + insights().map(x => rNota(x)).join('');
     return NO_ENTENDI;
   }
   function insights() {
@@ -1562,11 +1591,11 @@
     if (low.length) out.push(`<b>${esc(fullName(low[0]))}</b> está por acabarse (quedan ${low[0].stock}).${low.length > 1 ? ` Hay ${low.length - 1} productos más con poco stock.` : ''}`);
     const st = productStats(salesBetween(Date.now() - 30 * DAY, Date.now() + DAY));
     const best = [...st].sort((a, b) => b.profit - a.profit)[0];
-    if (best && best.profit > 0) out.push(`Tu producto que más ganancia deja este mes es <b>${esc(fullName(best.p))}</b>: ${money(best.profit)}.`);
+    if (best && best.profit > 0) out.push(`Tu producto que más ganancia deja este mes es <b>${esc(fullName(best.p))}</b>: <b>${money(best.profit)}</b>.`);
     const thin = S.products.filter(p => p.price && (p.price - p.cost) / p.price < 0.15);
-    if (thin.length) out.push(`${thin.length} productos tienen margen menor a 15% (por ejemplo ${esc(fullName(thin[0]))}). Revisa si puedes subir unos céntimos.`);
+    if (thin.length) out.push(`${thin.length} productos te dejan <b>muy poca ganancia</b> (por ejemplo <b>${esc(fullName(thin[0]))}</b>). Revisa si puedes subir unos céntimos.`);
     const fi = pendingFiado().reduce((s, x) => s + x.total, 0);
-    if (fi > 50) out.push(`Tienes ${money(fi)} en fiados por cobrar.`);
+    if (fi > 50) out.push(`Tienes <b>${money(fi)}</b> en fiados por cobrar.`);
     return out;
   }
 
@@ -1575,10 +1604,11 @@
     sheet('¿Cómo uso Caserito?', `
       <ol class="help-list">
         <li><b>Vender:</b> toca los productos y luego <i>Cobrar</i>. Elige efectivo, Yape, Plin o fiado. Te calcula el vuelto.</li>
-        <li><b>Inventario:</b> tus productos ordenados por categoría y marca. Con <i>Agregar</i> eliges gaseosas del catálogo o creas las tuyas con foto. Con <i>Editar lista</i> quitas las que no vendes.</li>
+        <li><b>Inventario:</b> tus productos ordenados por categoría y marca. Con <i>Producto nuevo</i> agregas algo que todavía no vendes; con <i>Llegó mercadería</i> sumas unidades de lo que ya tienes. Con <i>Editar lista</i> quitas las que no vendes.</li>
         <li><b>Inicio:</b> <i>Resumen</i> muestra lo importante del día; <i>Reportes</i> tiene gráficos, lo más y menos vendido, entradas y salidas.</li>
         <li><b>Ocultar montos:</b> toca el ojo junto a las ventas de hoy si hay gente mirando.</li>
-        <li><b>Calcular:</b> calculadora, precio sugerido y reparto de ganancias.</li>
+        <li><b>Calcular:</b> calculadora, precio sugerido y reparto de ganancias. El % se calcula sobre el número anterior: 50 + 10% = 55.</li>
+        <li><b>Campanita:</b> los pagos de Yape y Plin que avisó tu celular, con nombre y monto (solo en la app de Android).</li>
         <li><b>¿Te equivocaste?</b> Casi todo se puede <i>Deshacer</i> desde el aviso de abajo (o en la pantalla de venta registrada), o anular una venta tocándola.</li>
       </ol>
       <p class="muted small">Tus datos se guardan solo en este celular.</p>`);
@@ -1619,6 +1649,46 @@
       });
     };
     pintar(await P.estado());
+  }
+
+  // ---------- Campanita: pagos de Yape/Plin que avisó el celular ----------
+  const PAGOS_VISTOS = 'caserito_pagos_vistos';     // hora del último pago ya mirado
+  const pluginPagos = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Pagos;
+  // El aviso dice por qué app llegó la plata, no el banco de quien paga
+  const origenPago = p => (p.billetera === 'Plin' ? 'Plin · BBVA' : esc(p.billetera));
+  const filaPagoRecibido = p => `<div class="li"><span class="circ pago-${p.billetera === 'Plin' ? 'plin' : 'yape'}">${ic('phone', 'sm')}</span><div class="main"><div class="name">${esc(p.nombre)}</div><div class="meta">${origenPago(p)} · ${timeStr(p.ts)}</div></div><div class="end num pago-monto">${money(p.monto)}</div></div>`;
+  let ultimoPago = null;                            // el más nuevo que ya se conoce en esta sesión
+  async function revisarPagos() {
+    const P = pluginPagos(); if (!P || document.hidden) return;
+    let e; try { e = await P.estado(); } catch (x) { return; }
+    const pagos = e.pagos || [], vistos = +localStorage.getItem(PAGOS_VISTOS) || 0;
+    const n = pagos.filter(p => p.ts > vistos).length, c = $('#bellN');
+    c.hidden = !n; c.textContent = n > 9 ? '9+' : n;
+    $('#bell').setAttribute('aria-label', n ? `Pagos recibidos: ${n} sin ver` : 'Pagos recibidos');
+    const nuevo = pagos[0];
+    // Solo si acaba de llegar: uno viejo podría confundirse con el del cliente que está al frente.
+    // No se tapa un aviso con "Deshacer": la campanita ya marca el pago
+    if (nuevo && ultimoPago !== null && nuevo.ts > ultimoPago && Date.now() - nuevo.ts < 6e4 && $('#toast').hidden) toast(`Aviso de ${origenPago(nuevo)}, ${timeStr(nuevo.ts)}: <b>${esc(nuevo.nombre)}</b>${S.hideAmounts ? '' : `, <b>${money(nuevo.monto)}</b>`}`, null, null, 6000);
+    ultimoPago = nuevo ? Math.max(nuevo.ts, ultimoPago || 0) : ultimoPago || 0;
+  }
+  async function openPagos() {
+    const P = pluginPagos();
+    if (!P) {
+      const t = Date.now();
+      return sheet('Pagos recibidos', `<div class="empty"><span class="circ">${ic('bell')}</span>Los pagos de Yape y Plin se ven aquí en la <b>app de Android</b>.<br>La página web no puede leer esos avisos.</div>
+        ${S.demo ? `<div class="sec-title"><h3>Así se verá (ejemplo, no son pagos reales)</h3></div><div class="list">${[{ ts: t, billetera: 'Yape', nombre: 'Giancarlo Q.', monto: 20 }, { ts: t - 9e5, billetera: 'Plin', nombre: 'Rosa M.', monto: 7.5 }].map(filaPagoRecibido).join('')}</div>` : ''}`);
+    }
+    let e; try { e = await P.estado(); } catch (x) { return toast('No se pudieron leer los avisos de pago. Intenta de nuevo.'); }
+    const pagos = e.pagos || [];
+    if (pagos[0]) localStorage.setItem(PAGOS_VISTOS, String(pagos[0].ts));
+    const dias = {}; pagos.forEach(p => { const d = dayStart(new Date(p.ts)); (dias[d] = dias[d] || []).push(p); });
+    const nombreDia = d => (d === dayStart() ? 'Hoy' : d === dayStart(new Date(Date.now() - DAY)) ? 'Ayer' : dateStr(d));
+    sheet('Pagos recibidos', `
+      ${e.activado && e.permiso ? '' : `<div class="alert-row" style="cursor:default"><span class="ai warn">${ic('help', 'sm')}</span><span class="t"><b>Los avisos no están activos</b><span>Actívalos para ver aquí quién te pagó y cuánto.</span></span></div><button class="btn block" data-action="aviso-pagos">Activar avisos</button>`}
+      ${pagos.length ? Object.keys(dias).sort((a, b) => b - a).map(d => `<div class="sec-title"><h3>${nombreDia(+d)}</h3><b class="num">${money(dias[d].reduce((s, p) => s + p.monto, 0))}</b></div><div class="list">${dias[d].slice(0, 40).map(filaPagoRecibido).join('')}</div>${dias[d].length > 40 ? `<p class="small muted">y ${dias[d].length - 40} pagos más de ese día, ya sumados arriba.</p>` : ''}`).join('') : '<div class="empty">Todavía no hay avisos de pago.</div>'}
+      <div class="spacer"></div><button class="btn light block" data-action="cuadre">${ic('check', 'sm')} Comparar con mis ventas</button>
+      <p class="small muted">Ante la duda, revisa el movimiento en tu Yape o en tu banco.</p>`);
+    revisarPagos();
   }
 
   // ---------- Cuadre del día: ventas anotadas como Yape/Plin contra los avisos que llegaron ----------
@@ -1736,7 +1806,7 @@
       listo(); render(); toast('Listo. Agrega tu primer producto en Inventario.', null, null, 6000);
     });
   }
-  iniciar().then(() => { render(); if (localStorage.getItem(BIENVENIDA)) bienvenida(); }, e => {
+  iniciar().then(() => { render(); revisarPagos(); setInterval(revisarPagos, 10000); document.addEventListener('visibilitychange', revisarPagos); if (localStorage.getItem(BIENVENIDA)) bienvenida(); }, e => {
     const conocido = e && e.name === 'ErrorDatos';
     if (!conocido) console.error(e);
     view.innerHTML = `<div class="empty" role="alert"><span class="circ">${ic('alert')}</span>${esc(conocido ? e.message : 'No se pudieron abrir tus datos. Cierra la app y vuelve a entrar.')}</div>`;

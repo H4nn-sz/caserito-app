@@ -11,3 +11,4 @@ test-results/
 .cache-voz/
 /vendor/
 /modelos/
+*.apk

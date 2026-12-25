@@ -1,2 +1,4 @@
 rembg[cpu]>=2.0.60
 pillow>=10
+numpy
+scipy
