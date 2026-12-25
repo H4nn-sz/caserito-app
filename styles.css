@@ -427,7 +427,7 @@ details > summary { min-height: 48px; line-height: 48px; }
 .calc-ant { font-size: 13px; color: var(--ink-3); min-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fila-p { flex-direction: row; align-items: center; justify-content: space-between; }
 main:has(.calc-pag) { padding-bottom: 88px; }
-@media (max-height: 720px) {
+@media (max-height: 790px) {
   .calc-pag h1 { display: none; }
   #calcBody .card { padding: 10px 12px; }
   #calcBody .field { margin-bottom: 6px; gap: 2px; }
