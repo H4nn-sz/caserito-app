@@ -409,3 +409,6 @@ details > summary { min-height: 48px; line-height: 48px; }
 .bienvenida h1, .bienvenida p { text-align: center; margin: 0; }
 .bienvenida .field { margin: 0; }
 .bienvenida .btn { min-height: 56px; flex: none; }
+/* Sin barra de desplazamiento a la vista: se desliza igual */
+.phone, .phone * { scrollbar-width: none; }
+.phone ::-webkit-scrollbar { display: none; }
