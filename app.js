@@ -29,6 +29,7 @@
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
     phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     check: '<path d="m5 12 5 5 9-10"/>',
@@ -285,7 +286,8 @@
     'calc-precio': v => { ui.calcPrecio = v; renderCalc(); },
     'calc-mode': v => { ui.calcMode = v; renderCalc(); },
     // Asistente
-    ask: v => askAI(v),
+    ask: v => askAI(v, true),
+    'ia-web': () => { ui.iaWeb = !ui.iaWeb; const b = $('#aiWeb'); b.classList.toggle('on', ui.iaWeb); b.setAttribute('aria-pressed', String(ui.iaWeb)); $('#aiQ').placeholder = ui.iaWeb ? '¿Qué busco en internet?' : 'Pregunta algo de tu bodega'; $('#aiQ').focus(); },
   };
 
   // =====================================================================
@@ -1396,10 +1398,10 @@
     if (!ui.chat.length) ui.chat.push({ who: 'bot', text: `Hola${S.ownerName ? ', ' + S.ownerName : ''}. Reviso las ventas, el inventario y los gastos de ${S.shopName} para responderte rápido. Toca una pregunta, escríbeme o háblame con el micrófono.` });
     view.innerHTML = `
       <div class="ai-head"><img src="icon.svg" alt="" width="44" height="44"><div><b>Asistente Caserito</b><div class="muted small">Responde con tus datos</div></div></div>
-      <div class="ai-note">${window.CaseritoIA.activa() ? 'IA activada: si la app no entiende tu pregunta, se la envía a la IA. Tus ventas no salen del celular.' : 'Las respuestas se calculan con tus datos dentro del celular. En Ajustes puedes activar la IA.'}</div>
+      <div class="ai-note">${window.CaseritoIA.activa() ? 'IA activada: puede equivocarse, y no cambia nada de tu app. No escribas datos personales de tus clientes.' : 'Las respuestas se calculan con tus datos dentro del celular. En Ajustes puedes activar la IA.'}</div>
       <div class="chat" id="chat">${ui.chat.map(m => `<div class="msg ${m.who}${m.visto ? '' : ' nuevo'}">${m.html || esc(m.text)}</div>`).join('')}</div>
       <div class="composer">
-        <div class="chips">${QUESTIONS.map(q => `<button class="chip" data-action="ask" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+        <div class="chips">${window.CaseritoIA.activa() ? `<button class="chip ${ui.iaWeb ? 'on' : ''}" id="aiWeb" data-action="ia-web" aria-pressed="${!!ui.iaWeb}">${ic('globe', 'xs')} Buscar en internet</button>` : ''}${QUESTIONS.map(q => `<button class="chip" data-action="ask" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
         <form id="aiF"><input id="aiQ" class="input" placeholder="Pregunta algo de tu bodega" aria-label="Escribe tu pregunta" autocomplete="off">${micAsistenteListo() ? `<button type="button" id="aiMic" class="btn light" aria-label="Hablar con el asistente" aria-pressed="false">${ic('mic', 'sm')}</button>` : ''}<button class="btn" aria-label="Enviar">${ic('send', 'sm')}</button></form>
       </div>`;
     $('#aiF').onsubmit = e => { e.preventDefault(); const q = $('#aiQ').value.trim(); if (q) askAI(q); };
@@ -1411,11 +1413,19 @@
     if (ult.offsetHeight > view.clientHeight - 230) view.scrollTop += ult.getBoundingClientRect().top - view.getBoundingClientRect().top - 12;
   }
   const PUNTOS = '<span class="puntos" role="status" aria-label="Escribiendo"><i></i><i></i><i></i></span>';
-  function askAI(q) {
-    const local = answer(q), conIA = !local && window.CaseritoIA.activa();
+  // Pide internet si tocó el botón, si lo dice, o si pregunta por el dólar
+  const pideInternet = q => /\b(b[uú]sca|averigua|investiga|consulta|mira)\w*\b.*\b(internet|web|google)\b|\bgooglea/i.test(q) || window.CaseritoComun.esDolar(q);
+  // toque: la pregunta vino de un botón de la app; esas se contestan al instante, sin gastar IA
+  function askAI(q, toque) {
+    const web = ui.iaWeb || pideInternet(q), IA = window.CaseritoIA.activa();
+    const local = web ? null : answer(q);
     const msg = { who: 'bot', html: PUNTOS };
+    ui.iaWeb = false;
     ui.chat.push({ who: 'me', text: q }); ui.chat.push(msg); renderAI();
-    if (conIA) preguntarIA(q, msg);
+    const A = window.CaseritoAsistente;
+    const fallo = e => { console.warn('IA', e); contestar(msg, `<i>${FALLA_IA.red}</i>\n\n${local || NO_ENTENDI}`); };
+    if (web) IA ? buscarWeb(q, msg).catch(fallo) : setTimeout(() => contestar(msg, 'Para buscar en internet, primero activa la IA en <b>Ajustes → Asistente con IA</b>.'), 450);
+    else if (IA && !(local && (toque || A.charla(q) || A.entenderCalculo(q)))) preguntarIA(q, msg, local).catch(fallo);
     else setTimeout(() => contestar(msg, local || NO_ENTENDI), 450);   // un momento de "escribiendo", para que no salte
   }
   // Cambia los puntitos por la respuesta, sin borrar lo que el vendedor esté escribiendo
@@ -1427,13 +1437,32 @@
     $('#aiQ').value = escrito;
     if (conFoco) $('#aiQ').focus();
   }
-  // La IA solo elige qué consultar; se dice qué entendió para que el vendedor note si se equivocó
-  async function preguntarIA(q, msg) {
-    const r = await window.CaseritoIA.preguntar(q);
-    let html;
-    if (r.orden && r.orden !== 'ninguna') html = `<i>Entendí que preguntas por ${window.CaseritoOrdenes.ORDENES[r.orden].texto}.</i>\n\n${responder(r.orden, q)}`;
-    else html = ({ cupo: 'Por hoy se acabaron las preguntas con IA.\n\n', codigo: 'El código de la IA no es válido. Revísalo en Ajustes.\n\n', red: 'No pude conectar con la IA.\n\n' }[r.error] || '') + NO_ENTENDI;
-    contestar(msg, html);
+  const FALLA_IA = { cupo: 'Por hoy se acabaron las preguntas con IA.', codigo: 'El código de la IA no es válido. Revísalo en Ajustes.', red: 'No pude conectar con la IA.', buscador: 'La búsqueda en internet todavía no está configurada.' };
+  // Texto de la IA → HTML seguro: primero se escapa todo, luego solo negritas y guiones
+  const textoIA = t => esc(t.trim()).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#+ */gm, '').replace(/^ *[-*•] +/gm, '• ').replace(/\n{3,}/g, '\n\n');
+  const BOTONES = { inicio: ['goto', 'Ir a Inicio', 'inicio'], vender: ['goto', 'Ir a Vender', 'vender'], inventario: ['goto', 'Ir a Inventario', 'inventario'], calcular: ['goto', 'Ir a Calcular', 'calcular'],
+    llego_mercaderia: ['restock', 'Llegó mercadería'], producto_nuevo: ['add-menu', 'Producto nuevo'], gasto: ['new-expense', 'Anotar gasto'], fiados: ['fiados', 'Ver fiados'], pagos_recibidos: ['pagos', 'Pagos recibidos'], cuadre: ['cuadre', 'Cuadre del día'], ajustes: ['settings', 'Abrir Ajustes'] };
+  const consultarDatos = window.CaseritoHerramientas.crear({ estado: () => S, money, pct, fullName, METHODS, salesBetween, summarize, expensesBetween, productStats, lowStock, pendingFiado, evalExpr, reponer: sugerirPedido });
+  // Conversa con la IA. Ella pide datos y la app los busca aquí; si dice una cifra que no salió de esos datos, se muestran los datos y no su texto.
+  async function preguntarIA(q, msg, local) {
+    const historial = ui.chat.slice(0, -2).filter(m => m.crudo).flatMap(m => [{ role: 'user', content: m.pregunta }, { role: 'assistant', content: m.crudo }]);
+    const r = await window.CaseritoIA.conversar({ historial, pregunta: q, consultar: consultarDatos, apodos: window.CaseritoHerramientas.apodos(S.sales, S.products) });
+    if (r.error) return contestar(msg, `<i>${FALLA_IA[r.error]}</i>\n\n${local || NO_ENTENDI}`);
+    const conDatos = r.consultas.filter(c => c.r.filas && c.r.filas.length);
+    let html = textoIA(r.texto);
+    if (r.comprobado) { msg.pregunta = q; msg.crudo = r.texto; }
+    else if (conDatos.length) html = `No pude comprobar una cifra de mi respuesta, así que te muestro tus datos:${conDatos.map(c => rTitulo(esc(c.r.titulo)) + rFilas(c.r.filas.slice(0, 12).map(f => f.map(x => esc(x)))) + (c.r.nota ? rNota(esc(c.r.nota)) : '')).join('')}`;
+    else html = local || 'No tengo ese dato en tu app, y prefiero no inventarlo.';
+    const b = [...new Set(r.consultas.map(c => c.r.boton).filter(Boolean))].slice(0, 2);
+    contestar(msg, html + b.map(k => `<button class="btn light block ia-ir" data-action="${BOTONES[k][0]}" data-v="${BOTONES[k][2] || ''}">${BOTONES[k][1]}</button>`).join(''));
+  }
+  async function buscarWeb(q, msg) {
+    const apodos = window.CaseritoHerramientas.apodos(S.sales, S.products);
+    if (apodos.nombra(q)) return contestar(msg, 'Tu pregunta lleva el nombre de un cliente tuyo, y no lo mando a internet. Escríbela sin el nombre.');
+    const r = await window.CaseritoIA.buscar(q, apodos);
+    if (r.error || typeof r.texto !== 'string') return contestar(msg, FALLA_IA[r.error] || FALLA_IA.red);
+    const f = (Array.isArray(r.fuentes) ? r.fuentes : []).filter(x => { try { return new URL(x.url).protocol === 'https:'; } catch (e) { return false; } }).slice(0, 5);
+    contestar(msg, `<span class="ia-web">${ic('globe', 'xs')} De internet: verifica antes de decidir</span>${textoIA(r.texto)}${f.length ? `<div class="ia-fuentes">${f.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.titulo)}<small>${esc(new URL(x.url).hostname.replace(/^www\./, ''))}</small></a>`).join('')}</div>` : ''}`);
   }
   // Hablarle al asistente: la misma voz de "Dictar venta" (Whisper dentro del celular; si no, el dictado del navegador).
   // Lo que entendió se muestra como tu mensaje, así ves si te entendió bien. Preguntar no cambia ningún dato.
@@ -1523,11 +1552,20 @@
     const orden = window.CaseritoAsistente.entenderReglas(q);
     return orden ? responder(orden, q) : null;
   }
-  // Calcula la respuesta de una orden (src/ia/ordenes.js) con los datos del celular
+  // Calcula la respuesta de una orden (responder()) con los datos del celular
   // Respuestas fáciles de leer: título, una fila por dato (nombre y cifra en negrita) y un consejo al final
   const rTitulo = t => `<b class="r-t">${t}</b>`;
   const rFilas = l => `<div class="r-lista">${l.map(([n, v, nota]) => `<div class="r-fila"><span class="r-n">${n}${nota ? `<small>${nota}</small>` : ''}</span><span class="r-v num">${v}</span></div>`).join('')}</div>`;
   const rNota = t => `<div class="r-p">${t}</div>`;
+  // Qué pedir para una semana, según las ventas de los últimos 14 días. Lo usan las reglas y la IA.
+  function sugerirPedido() {
+    const ult14 = salesBetween(Date.now() - 14 * DAY, Date.now() + DAY), st = productStats(ult14);
+    // Una bodega con 3 días de uso se promedia entre 3, no entre 14
+    const primera = Math.min(...S.sales.map(x => x.ts)), dias = Math.min(14, Math.max(1, Math.ceil((Date.now() - primera) / DAY)));
+    const rows = lowStock().map(p => { const perDay = st.find(x => x.p.id === p.id).qty / dias;
+      const sug = Math.max(p.min * 2 - p.stock, Math.ceil(perDay * 7) - p.stock, 1); return { p, sug, cost: sug * p.cost }; });
+    return { rows, dias, hayVentas: ult14.length > 0, total: rows.reduce((a, r) => a + r.cost, 0) };
+  }
   function responder(orden, q) {
     const t = norm(q);
     const last30 = salesBetween(Date.now() - 30 * DAY, Date.now() + DAY);
@@ -1547,16 +1585,11 @@
       return rTitulo(`Lo más vendido esta semana${onlySoda ? ' en gaseosas' : ''}`) + rFilas(top.map((x, i) => [`${i + 1}. ${esc(fullName(x.p))}`, money(x.total), `${x.qty} vendidos`])) + rNota('<b>Que no te falten.</b>');
     }
     if (orden === 'reponer') {
-      const ult14 = salesBetween(Date.now() - 14 * DAY, Date.now() + DAY);
-      const st = productStats(ult14);
-      // Una bodega con 3 días de uso se promedia entre 3, no entre 14
-      const primera = Math.min(...S.sales.map(x => x.ts)), dias = Math.min(14, Math.max(1, Math.ceil((Date.now() - primera) / DAY)));
-      const rows = lowStock().map(p => { const s = st.find(x => x.p.id === p.id); const perDay = s.qty / dias;
-        const sug = Math.max(p.min * 2 - p.stock, Math.ceil(perDay * 7) - p.stock, 1); return { p, sug, cost: sug * p.cost }; });
+      const { rows, dias, hayVentas, total } = sugerirPedido();
       if (!rows.length) return 'Todo tu inventario está por encima del mínimo.';
       return rTitulo(`${rows.length === 1 ? '1 producto' : rows.length + ' productos'} por acabarse`) +
         rFilas(rows.map(r => [esc(fullName(r.p)), `Pide ${r.sug}<small class="r-rec">RECOMENDACIÓN</small>`, r.p.stock > 0 ? `<b class="r-poco">Quedan ${r.p.stock}</b>` : '<b class="r-nada">Agotado</b>'])) +
-        rNota(`${ult14.length ? `Es lo que sugiero para <b>una semana</b>, según tus ventas de ${dias === 1 ? 'hoy' : `los últimos ${dias} días`}.` : 'Es para pasar el mínimo: todavía no tengo ventas para calcular mejor.'} Te costaría unos <b>${money(rows.reduce((a, r) => a + r.cost, 0))}</b>.`);
+        rNota(`${hayVentas ? `Es lo que sugiero para <b>una semana</b>, según tus ventas de ${dias === 1 ? 'hoy' : `los últimos ${dias} días`}.` : 'Es para pasar el mínimo: todavía no tengo ventas para calcular mejor.'} Te costaría unos <b>${money(total)}</b>.`);
     }
     if (orden === 'ganancia') {
       if (window.CaseritoAsistente.periodoNoSoportado(q)) return 'Todavía solo sé calcular hoy, ayer, los últimos 7 días y este mes.';
@@ -1729,9 +1762,10 @@
       <div class="field"><label id="stTemaT">Apariencia (solo en este celular)</label>
         <div class="seg" role="radiogroup" aria-labelledby="stTemaT">${[['claro', 'Claro'], ['oscuro', 'Oscuro'], ['auto', 'Automático']].map(([v, t]) => { const on = window.CaseritoTema.preferencia() === v; return `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" data-modo="${v}">${t}</button>`; }).join('')}</div></div>
       <details class="field"><summary>Asistente con IA</summary>
-        <p class="small muted">Si la app no entiende una pregunta, la envía a este servidor. Solo viaja lo que escribes: no pongas datos de tus clientes. Déjalo vacío para apagarlo.</p>
+        <p class="small muted">Conversa contigo usando los datos de tu app y busca en internet si se lo pides. Necesita internet.</p>
         <div class="field"><label for="stIaU">Dirección del servidor</label><input id="stIaU" class="input" type="url" inputmode="url" autocomplete="off" value="${esc(window.CaseritoIA.config().url)}" placeholder="https://…"></div>
         <div class="field"><label for="stIaC">Código de acceso</label><input id="stIaC" class="input" autocomplete="off" value="${esc(window.CaseritoIA.config().codigo)}"></div>
+        <label class="ia-acepto"><input type="checkbox" id="stIaA" ${window.CaseritoIA.config().acepto ? 'checked' : ''}><span>Acepto que, al preguntar, se envíen fuera del Perú <b>mi pregunta y los datos de mi bodega que hagan falta</b> (ventas, productos, montos, gastos y notas). Los clientes registrados viajan como "Cliente 1", pero otros nombres que yo escriba sí se envían. Si busco en internet, la pregunta va a un buscador externo que puede usarla para mejorar su servicio.</span></label>
         <button id="stIaOk" class="btn light block">Guardar IA</button>
       </details>
       <div class="spacer"></div>
@@ -1748,7 +1782,9 @@
         closeSheet(); render(); toast('Guardado');
       });
       $('#stIaOk').onclick = () => {
-        if (!window.CaseritoIA.guardar($('#stIaU').value, $('#stIaC').value)) return toast('La dirección debe empezar con https://');
+        if ($('#stIaU').value.trim() && !$('#stIaA').checked) toast('Para usar la IA, marca la casilla de aceptación');
+        if (!window.CaseritoIA.guardar($('#stIaU').value, $('#stIaC').value, $('#stIaA').checked)) return toast('La dirección debe empezar con https://');
+        if ($('#stIaU').value.trim() && !$('#stIaA').checked) return;
         closeSheet(); render(); toast(window.CaseritoIA.activa() ? 'IA activada' : 'IA apagada');
       };
       document.querySelectorAll('button[data-modo]').forEach(b => b.onclick = () => {

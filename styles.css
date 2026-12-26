@@ -462,3 +462,11 @@ main:has(.calc-pag) { padding-bottom: 88px; }
 .inv-dos .btn { flex-direction: column; gap: 2px; padding: 10px 6px; min-height: 60px; }
 .inv-dos b { display: flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; }
 .inv-dos small { font-size: 12px; font-weight: 500; }
+/* Asistente con IA */
+.ia-web { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--warn); margin-bottom: 6px; }
+.ia-fuentes { margin-top: 10px; border-top: 1px solid var(--line); }
+.ia-fuentes a { display: flex; flex-direction: column; justify-content: center; min-height: 48px; color: var(--brand); font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.ia-fuentes small { color: var(--ink-2); font-weight: 500; }
+.ia-ir { margin-top: 10px; }
+.ia-acepto { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; margin-bottom: 12px; min-height: 48px; }
+.ia-acepto input { width: 24px; height: 24px; flex: none; accent-color: var(--brand); }

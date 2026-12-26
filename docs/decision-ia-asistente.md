@@ -1,6 +1,10 @@
 # Qué IA usar en el asistente
 
-**Fecha:** 06/12/2026. **Estado:** propuesta, a confirmar con la evaluación de 20 preguntas (issue #9).
+**Fecha:** 06/12/2026. **Estado:** reemplazada el 26/12/2026; lo vigente es:
+
+> **Decisión del dueño (26/12/2026):** una IA que converse, conozca toda la app y busque en internet cuando se lo pidan. Gemma 4 26B en Cloudflare + Tavily, con las reglas como respaldo sin internet. Groq se descarta: su plan gratis bajó a 100 pedidos al día. Cómo funciona: [`server/README.md`](../server/README.md). Con esto, si el usuario acepta, los datos que hagan falta para responder sí viajan al servidor (sin nombres de clientes).
+
+Lo que sigue es el análisis anterior.
 
 ## Lo que pide el dueño
 - Que el asistente sea **muy inteligente y no se equivoque**: un error es crítico.

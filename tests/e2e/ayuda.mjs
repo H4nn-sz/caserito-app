@@ -5,7 +5,7 @@ export const test = base.extend({
   page: async ({ page }, usar) => {
     const errores = [];
     page.on('pageerror', e => errores.push(e.message));
-    page.on('console', m => { if (m.type() === 'error') errores.push(m.text()); });
+    page.on('console', m => { if (m.type() === 'error' && !m.location().url.includes(':8787')) errores.push(m.text()); });      // 8787: servidor de IA de mentira, que a propósito falla
     await page.goto('/');
     await page.locator('#bvDemo').click();      // primer arranque: se prueba con datos de ejemplo
     await expect(page.locator('nav')).toBeVisible();

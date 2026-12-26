@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 25/12/2026. Sirve para continuar el trabajo en una conversación nueva sin leer las anteriores.
+**Actualizado:** 26/12/2026. Sirve para continuar el trabajo en una conversación nueva sin leer las anteriores.
 Quien termine un cambio importante actualiza este documento en el mismo commit.
 
 ## 1. Visión
@@ -42,7 +42,7 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 
 ## 4. Lo que todavía NO es real
 
-- **La IA del asistente está integrada pero apagada de fábrica** (issue #9): las reglas responden primero y, si no entienden, Qwen elige qué consultar. Probada solo en la computadora con `qwen3:4b` (20 de 24 preguntas; las 4 fallas dijeron "no entendí"). Para celulares falta publicar `server/` ([pasos](../server/README.md)) y revisión de seguridad. El dictado de ventas sigue con reglas.
+- **La IA del asistente conversa, conoce toda la app y busca en internet si se lo piden** (issue #9). Apagada de fábrica. Pide los datos a la app con consultas de solo lectura y la app comprueba sus cifras; si falla o se acaba el cupo, responden las reglas. Probada solo en la computadora con un modelo local; falta publicar `server/` con Gemma 4 ([pasos](../server/README.md)) y probar en celulares.
 - **No hay base de datos ni nube.** Cada celular guarda lo suyo; si se desinstala la app, se pierde.
 - La app ya guarda solo por `src/data/` (fase 1 lista), pero sigue en `localStorage`: falta SQLite (issue #4, fase 2). Medido en el navegador: con unas 60 ventas al día, **a los 14–18 meses se llena**.
 
@@ -62,7 +62,7 @@ Web publicada: https://h4nn-sz.github.io/caserito-app/
 
 ### Por decidir
 - **Base de datos.** Aprobada y en curso: SQLite en el celular y Supabase en la nube. Fase 1 hecha; sigue la fase 2. Plan en [`plan-base-de-datos.md`](plan-base-de-datos.md).
-- **IA del asistente:** qué modelo y dónde corre. En ORB se usaron Qwen local y Claude Haiku en la nube.
+- **IA del asistente:** decidido por el dueño el 26/12/2026: una IA que converse y busque en internet. Se eligió Gemma 4 26B en Cloudflare (gratis con límite diario) y Tavily para buscar.
 - **Marca y landing** (PR [#11](https://github.com/H4nn-sz/caserito-app/pull/11), ya unido): falta elegir el logo y después cambiar el ícono y los colores de la app.
 
 ### Mascota

@@ -70,7 +70,7 @@
   // Periodos que la app todavía no sabe calcular: mejor decirlo que contestar con otro periodo
   const periodoNoSoportado = texto => /\b(pasad[oa]|anterior|ano|anual|anteayer|quincena|enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre)\b/.test(norm(texto));
 
-  // Qué orden (src/ia/ordenes.js) contesta la pregunta según las reglas; null si no la entienden.
+  // Qué orden (responder() en app.js) contesta la pregunta según las reglas; null si no la entienden.
   function entenderReglas(texto) {
     const t = norm(texto);
     if (/(menos|lento|no se vende|peor)/.test(t)) return 'menos_vendido';

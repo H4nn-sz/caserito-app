@@ -3,12 +3,13 @@ name = "caserito-ia"
 main = "worker.mjs"
 compatibility_date = "2026-12-01"
 
-# Segundo cupo gratuito: Qwen en Cloudflare Workers AI
+# La IA: Gemma 4 en Cloudflare Workers AI (10 000 neuronas gratis al día para toda la cuenta)
 [ai]
 binding = "AI"
 
 [vars]
-TOPE_DIARIO = "25"
+TOPE_DIARIO = "15"      # preguntas al día por código
+TOPE_INTERNET = "5"     # búsquedas en internet al día por código
 
 # Para que el tope diario por usuario se respete de verdad, crear el KV (ver README) y quitar los #:
 # [[kv_namespaces]]
